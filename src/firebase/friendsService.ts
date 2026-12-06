@@ -6,6 +6,7 @@ import {
   getDocs,
   limit,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -26,6 +27,7 @@ import type {
   FriendSharedProgress,
   Friendship,
   ReaderDirectoryEntry,
+  SocialReaction,
 } from '@/src/types/friends';
 import {
   auth,
@@ -40,20 +42,30 @@ import {
   buildFriendCodeLookupPayload,
   buildFriendSharedProgressPayload,
   buildReaderDirectoryPayload,
+  buildSocialReactionDocId,
+  buildSocialReactionPayload,
   computeFriendSharedBooksDiff,
   FRIEND_SEARCH_MAX_RESULTS,
   FRIEND_SEARCH_MIN_CHARS,
+  FRIEND_SOCIAL_REACTIONS_FETCH_LIMIT,
   generateDeterministicFriendCode,
   getCanonicalPairUids,
   getFriendPairId,
   isValidFriendBookReactionType,
   isValidFriendCode,
   isValidFriendUid,
+  isValidSocialReactionType,
+  isValidSocialSourceContext,
+  isValidSocialTargetType,
   normalizeFriendCode,
   normalizeNicknameForSearch,
   sanitizeFriendCoverUrl,
   sanitizeFriendNickname,
   sanitizeFriendPawnId,
+  sanitizeSocialColorHex,
+  sanitizeSocialTargetId,
+  sanitizeSocialTargetTitle,
+  SOCIAL_REACTIONS_MAX_LIMIT,
 } from './friendsHelpers';
 
 export * from './friendsHelpers';
@@ -926,16 +938,56 @@ export async function fetchFriendSharedShelf(friendUid: string): Promise<{
   }
 }
 
+function parseSocialReactionDoc(
+  docId: string,
+  targetUid: string,
+  data: Record<string, unknown>
+): SocialReaction | null {
+  const reactorUid = typeof data.reactorUid === 'string' ? data.reactorUid : '';
+  if (!isValidFriendUid(reactorUid) || reactorUid === targetUid) return null;
+  if (
+    !isValidSocialTargetType(data.targetType) ||
+    !isValidSocialReactionType(data.reactionType) ||
+    !isValidSocialSourceContext(data.sourceContext)
+  ) {
+    return null;
+  }
+  const targetId =
+    typeof data.targetId === 'string' ? sanitizeSocialTargetId(data.targetId) : '';
+  if (!targetId) return null;
+  return {
+    id: docId,
+    targetUid,
+    reactorUid,
+    reactorNickname: sanitizeFriendNickname(String(data.reactorNickname ?? '')),
+    reactorPawnId: sanitizeFriendPawnId(data.reactorPawnId),
+    reactorColorHex: sanitizeSocialColorHex(data.reactorColorHex),
+    targetType: data.targetType,
+    targetId,
+    targetTitle: sanitizeSocialTargetTitle(String(data.targetTitle ?? '')),
+    reactionType: data.reactionType,
+    sourceContext: data.sourceContext,
+    clubId:
+      data.sourceContext === 'club' && typeof data.clubId === 'string'
+        ? data.clubId
+        : null,
+    createdAt: timestampToIso(data.createdAt),
+  };
+}
+
 /**
  * Toggles a lightweight `'loved'` ("Amei") or `'want_to_read'` ("Quero!") reaction
- * on an accepted friend's shared book.
+ * on an accepted friend's shared book, atomically mirroring to `/users/{bookOwnerUid}/socialReactions`
+ * so the book owner sees the reaction immediately in their Library and Feed.
  */
 export async function toggleFriendBookReaction(params: {
   bookOwnerUid: string;
   bookId: string;
+  bookTitle?: string;
   reactorUid: string;
   reactorNickname: string;
   reactorPawnId: PawnId;
+  reactorColorHex?: string | null;
   reactionType: FriendBookReactionType;
   currentlyActive: boolean;
 }): Promise<void> {
@@ -957,13 +1009,38 @@ export async function toggleFriendBookReaction(params: {
     reactionId
   );
 
+  const socialPayload = buildSocialReactionPayload({
+    targetUid: params.bookOwnerUid,
+    reactorUid: params.reactorUid,
+    reactorNickname: params.reactorNickname,
+    reactorPawnId: params.reactorPawnId,
+    reactorColorHex: params.reactorColorHex ?? null,
+    targetType: 'friend_book',
+    targetId: params.bookId,
+    targetTitle: params.bookTitle || 'Livro compartilhado',
+    reactionType: params.reactionType,
+    sourceContext: 'friends',
+    clubId: null,
+  });
+  const socialRef = doc(
+    db,
+    'users',
+    params.bookOwnerUid,
+    'socialReactions',
+    socialPayload.id
+  );
+
   try {
     if (params.currentlyActive) {
-      await deleteDoc(reactionRef);
+      const batch = writeBatch(db);
+      batch.delete(reactionRef);
+      batch.delete(socialRef);
+      await batch.commit();
       return;
     }
 
-    await setDoc(reactionRef, {
+    const batch = writeBatch(db);
+    batch.set(reactionRef, {
       id: reactionId,
       bookId: params.bookId,
       bookOwnerUid: params.bookOwnerUid,
@@ -973,6 +1050,11 @@ export async function toggleFriendBookReaction(params: {
       reactionType: params.reactionType,
       createdAt: serverTimestamp(),
     });
+    batch.set(socialRef, {
+      ...socialPayload,
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(
       error,
@@ -981,3 +1063,161 @@ export async function toggleFriendBookReaction(params: {
     );
   }
 }
+
+/**
+ * Persists or removes a Friends Feed activity like (`targetType: 'feed_activity'`)
+ * directly in the recipient's `/users/{targetUid}/socialReactions/{reactionId}`.
+ */
+export async function toggleSocialFeedReaction(params: {
+  targetUid: string;
+  eventId: string;
+  eventTitle: string;
+  reactorUid: string;
+  reactorNickname: string;
+  reactorPawnId: PawnId;
+  reactorColorHex?: string | null;
+  currentlyActive: boolean;
+}): Promise<{ active: boolean; reaction: SocialReaction | null }> {
+  if (!isVerifiedSignedInAs(params.reactorUid)) {
+    return { active: params.currentlyActive, reaction: null };
+  }
+  if (!isValidFriendUid(params.targetUid) || params.targetUid === params.reactorUid) {
+    return { active: false, reaction: null };
+  }
+
+  const payload = buildSocialReactionPayload({
+    targetUid: params.targetUid,
+    reactorUid: params.reactorUid,
+    reactorNickname: params.reactorNickname,
+    reactorPawnId: params.reactorPawnId,
+    reactorColorHex: params.reactorColorHex ?? null,
+    targetType: 'feed_activity',
+    targetId: params.eventId,
+    targetTitle: params.eventTitle,
+    reactionType: 'like',
+    sourceContext: 'friends',
+    clubId: null,
+  });
+
+  const socialRef = doc(
+    db,
+    'users',
+    params.targetUid,
+    'socialReactions',
+    payload.id
+  );
+
+  try {
+    if (params.currentlyActive) {
+      await deleteDoc(socialRef);
+      return { active: false, reaction: null };
+    }
+
+    await setDoc(socialRef, {
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+
+    return {
+      active: true,
+      reaction: {
+        ...payload,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  } catch (error) {
+    const code = extractFirebaseErrorCode(error);
+    if (code === 'permission-denied') {
+      return { active: params.currentlyActive, reaction: null };
+    }
+    handleFirestoreError(
+      error,
+      params.currentlyActive ? OperationType.DELETE : OperationType.WRITE,
+      `users/${params.targetUid}/socialReactions/${payload.id}`
+    );
+  }
+}
+
+/**
+ * Single Spark-safe real-time listener for all social reactions received by the signed-in user
+ * (Friends Feed likes, friend shelf book reactions, and club book reactions).
+ */
+export function subscribeOwnSocialReactions(
+  uid: string,
+  onUpdate: (reactions: SocialReaction[]) => void,
+  onError?: (error: unknown) => void
+): Unsubscribe {
+  if (!isVerifiedSignedInAs(uid)) {
+    onUpdate([]);
+    return () => {};
+  }
+
+  const q = query(
+    collection(db, 'users', uid, 'socialReactions'),
+    orderBy('createdAt', 'desc'),
+    limit(SOCIAL_REACTIONS_MAX_LIMIT)
+  );
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items: SocialReaction[] = [];
+      snapshot.forEach((docSnap) => {
+        const parsed = parseSocialReactionDoc(
+          docSnap.id,
+          uid,
+          docSnap.data() as Record<string, unknown>
+        );
+        if (parsed) items.push(parsed);
+      });
+      items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      onUpdate(items);
+    },
+    (error) => {
+      onError?.(error);
+    }
+  );
+}
+
+/**
+ * On-demand bounded fetch of recent social reactions on accepted friends' activities
+ * so the Friends Feed displays persisted likes and who else reacted.
+ */
+export async function fetchFriendsSocialReactions(
+  friendUids: string[]
+): Promise<SocialReaction[]> {
+  if (!auth.currentUser || auth.currentUser.emailVerified !== true) return [];
+  const uniqueUids = Array.from(new Set(friendUids))
+    .filter(isValidFriendUid)
+    .slice(0, 20);
+  if (uniqueUids.length === 0) return [];
+
+  const lists = await Promise.all(
+    uniqueUids.map(async (friendUid) => {
+      try {
+        const q = query(
+          collection(db, 'users', friendUid, 'socialReactions'),
+          orderBy('createdAt', 'desc'),
+          limit(FRIEND_SOCIAL_REACTIONS_FETCH_LIMIT)
+        );
+        const snap = await getDocs(q);
+        const parsedList: SocialReaction[] = [];
+        snap.forEach((docSnap) => {
+          const parsed = parseSocialReactionDoc(
+            docSnap.id,
+            friendUid,
+            docSnap.data() as Record<string, unknown>
+          );
+          if (parsed) parsedList.push(parsed);
+        });
+        return parsedList;
+      } catch {
+        return [];
+      }
+    })
+  );
+
+  return lists.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export { buildSocialReactionDocId };

@@ -76,11 +76,13 @@ import {
   getPersistedPlayerTimeZone,
   hasPendingCloudSyncFlag,
   hasPreDemoBackup,
+  loadCachedPlanEntitlement,
   loadCoinWallet,
   loadExistingLocalSave,
   loadGameSave,
   parseImportedSave,
   restorePreDemoBackup,
+  saveCachedPlanEntitlement,
   saveCoinWallet,
   saveGameData,
   savePreDemoBackup,
@@ -101,7 +103,10 @@ import {
   consumeNextSessionBoostForMission,
   evaluateStreakRescueEligibility,
   getCosmeticDefinition,
+  getEquippedAccessoryForPlan,
+  getEquippedPawnColorVariants,
   getProtectedStreakDateKeys,
+  PAWN_DEFAULT_COLOR_METADATA,
   purchaseCoinCosmetic,
   purchaseNextSessionBoost,
   purchaseRouletteReroll,
@@ -128,6 +133,7 @@ import {
   bootstrapUserCloudSession,
   completeGoogleRedirectIfPending,
   confirmUseCloudOnly,
+  ensureAutoOnboardedGoogleSave,
   fetchLatestUserCloudSave,
   getCloudSyncStateKey,
   importSaveIntoCloudAccount,
@@ -159,6 +165,7 @@ import type {
 } from '@/src/types/game';
 import {
   canUsePawnColorCustomization,
+  canUsePremiumAccessories,
   canUserUseMultiClub,
   createDefaultFreeEntitlement,
   isPawnUnlockedForPlan,
@@ -174,7 +181,11 @@ import { DesktopSidebarNav } from '@/src/components/DesktopSidebarNav';
 import { OnboardingView } from '@/src/components/OnboardingView';
 import { PremiumFeatureModal } from '@/src/components/PremiumFeatureModal';
 import { CoinShopModal } from '@/src/components/coins/CoinShopModal';
-import { MascotColorProvider } from '@/src/components/CharacterMascots';
+import {
+  MascotColorProvider,
+  resolveMascotImageSrc,
+} from '@/src/components/CharacterMascots';
+import { preloadRecoloredMascot } from '@/src/components/mascotColorRecolor';
 import {
   JourneyView,
   type JourneyFocusRequest,
@@ -201,7 +212,12 @@ import {
   type FriendSharedProgress,
   type Friendship,
   type ReaderDirectoryEntry,
+  type SocialReaction,
 } from '@/src/types/friends';
+import {
+  countUnreadSocialReactions,
+  groupReceivedBookReactionsByBookId,
+} from '@/src/firebase/friendsHelpers';
 import {
   extractFriendCodeFromInput,
   fetchFriendsSharedProgress,
@@ -211,6 +227,7 @@ import {
   getCounterpartFromFriendship,
   subscribeOwnFriendRequests,
   subscribeOwnFriendships,
+  subscribeOwnSocialReactions,
   syncOwnFriendSharedBooks,
   syncOwnFriendSharedProgress,
   syncOwnReaderDirectory,
@@ -381,12 +398,36 @@ export default function App() {
   }, []);
 
   const [planEntitlement, setPlanEntitlement] = useState<UserPlanEntitlement>(
-    () => createDefaultFreeEntitlement()
+    () => loadCachedPlanEntitlement(saveData.profile.id)
   );
   const [planEntitlementResolvedForUid, setPlanEntitlementResolvedForUid] =
-    useState<string | null>(null);
+    useState<string | null>(() =>
+      saveData.profile.id && isMultiClubCreator(saveData.profile.id)
+        ? saveData.profile.id
+        : null
+    );
   const planTierRef = useRef(planEntitlement.tier);
   planTierRef.current = planEntitlement.tier;
+
+  // Pre-warm the persistent recolor cache for the active mascot's equipped color immediately
+  useEffect(() => {
+    const safePawn = sanitizePawnIdForPlan(
+      saveData.profile.pawnId,
+      planEntitlement.tier
+    );
+    const activeColors = getEquippedPawnColorVariants(
+      coinWallet,
+      safePawn,
+      planEntitlement.tier
+    );
+    if (activeColors.length > 0) {
+      preloadRecoloredMascot(
+        resolveMascotImageSrc(safePawn),
+        safePawn,
+        activeColors
+      );
+    }
+  }, [saveData.profile.pawnId, planEntitlement.tier, coinWallet]);
 
   const [premiumModalState, setPremiumModalState] = useState<{
     open: boolean;
@@ -458,6 +499,14 @@ export default function App() {
   const [friendsProgressByUid, setFriendsProgressByUid] = useState<
     Record<string, FriendSharedProgress>
   >({});
+  const [ownSocialReactions, setOwnSocialReactions] = useState<SocialReaction[]>(
+    []
+  );
+  const [socialReactionsLastSeenMs, setSocialReactionsLastSeenMs] =
+    useState<number>(0);
+  const [pendingOpenLibraryBookId, setPendingOpenLibraryBookId] = useState<
+    string | null
+  >(null);
   const lastFriendProgressFingerprintRef = useRef<string | null>(null);
   const lastFriendBooksFingerprintRef = useRef<string | null>(null);
 
@@ -471,6 +520,9 @@ export default function App() {
   });
   const [challengesTab, setChallengesTab] = useState<ChallengesTab>('bingo');
   const [returnScreen, setReturnScreen] = useState<ScreenId | null>(null);
+  const [showEntryGate, setShowEntryGate] = useState(false);
+  const [explicitGoogleSetup, setExplicitGoogleSetup] = useState(false);
+  const explicitGoogleSetupRef = useRef(false);
   const currentScreenRef = useRef<ScreenId>(currentScreen);
   currentScreenRef.current = currentScreen;
   const [clubSectionRequest, setClubSectionRequest] =
@@ -675,13 +727,23 @@ export default function App() {
       saveRef.current = next;
       saveGameData(next);
       setSaveData(next);
+      // Synchronously align coinWallet to the active playerId in the same render batch
+      // so mascot colors & accessories never flash a previous account's state.
+      const nextWallet =
+        coinWalletRef.current.playerId === next.profile.id
+          ? coinWalletRef.current
+          : loadCoinWallet(next.profile.id);
+      if (nextWallet !== coinWalletRef.current) {
+        coinWalletRef.current = nextWallet;
+        setCoinWallet(nextWallet);
+      }
       // Silently seed already-earned celebrations on remote snapshot / account switch
       // so cloud sync or reload never re-triggers full-screen celebrations.
       const nextTz = getPersistedPlayerTimeZone(next.profile.id);
       const nextStreak = computeReadingStreak({
         missionHistory: next.missionHistory,
         archivedSessions: archivedReadingSessionsRef.current,
-        protectedDateKeys: getProtectedStreakDateKeys(coinWalletRef.current),
+        protectedDateKeys: getProtectedStreakDateKeys(nextWallet),
         timeZone: nextTz,
         nowMs: Date.now(),
       });
@@ -1015,6 +1077,8 @@ export default function App() {
         setCloudError(null);
         setCloudDiagnostic(null);
         setCloudStatus('signed_out');
+        explicitGoogleSetupRef.current = false;
+        setExplicitGoogleSetup(false);
 
         if (getActivePlayerId() !== DEFAULT_PLAYER_ID) {
           setActivePlayerId(DEFAULT_PLAYER_ID);
@@ -1046,9 +1110,29 @@ export default function App() {
       setCloudDiagnostic(null);
       setCloudStatus('connecting');
 
-      const guestLocalSave = loadExistingLocalSave(DEFAULT_PLAYER_ID);
+      // Hydrate this UID's cached local save, wallet, and verified plan immediately
+      // before the Firestore bootstrap round-trip completes so UI never flashes stale/local_reader cosmetics.
+      const cachedUidSaveOnAuth = loadExistingLocalSave(nextUser.uid);
+      const cachedPlanOnAuth = loadCachedPlanEntitlement(nextUser.uid);
+      setPlanEntitlement(cachedPlanOnAuth);
+      planTierRef.current = cachedPlanOnAuth.tier;
+      if (
+        cachedUidSaveOnAuth &&
+        saveRef.current.profile.id !== nextUser.uid
+      ) {
+        applyLocalOnlySave(cachedUidSaveOnAuth);
+      } else if (coinWalletRef.current.playerId !== nextUser.uid) {
+        const uidWallet = loadCoinWallet(nextUser.uid);
+        coinWalletRef.current = uidWallet;
+        setCoinWallet(uidWallet);
+      }
 
-      void bootstrapUserCloudSession(nextUser, guestLocalSave)
+      const guestLocalSave = loadExistingLocalSave(DEFAULT_PLAYER_ID);
+      const wantsExplicitSetup = explicitGoogleSetupRef.current;
+
+      void bootstrapUserCloudSession(nextUser, guestLocalSave, {
+        autoOnboard: !wantsExplicitSetup,
+      })
         .then((result) => {
           if (!active || authSessionEpochRef.current !== epoch) return;
 
@@ -1059,20 +1143,28 @@ export default function App() {
             return;
           }
 
-          // Reconcile any unsynced offline progress cached under this same UID
+          // Reconcile any unsynced offline progress OR more recent local profile/mascot edit cached under this same UID
           const cachedUidSave = loadExistingLocalSave(nextUser.uid);
           const hadPendingOffline = hasPendingCloudSyncFlag(nextUser.uid);
+          const localProfileNewerThanCloud = Boolean(
+            cachedUidSave &&
+              (cachedUidSave.profile.updatedAt || '') >
+                (result.saveData.profile.updatedAt || '')
+          );
 
           if (
-            hadPendingOffline &&
             cachedUidSave &&
+            (hadPendingOffline || localProfileNewerThanCloud) &&
             hasUnmergedLocalProgress(result.saveData, cachedUidSave)
           ) {
-            const reconciled = mergeLocalAndCloudSaves(
+            const reconciledRaw = mergeLocalAndCloudSaves(
               result.saveData,
               cachedUidSave,
               nextUser.uid
             );
+            const { saveData: reconciled } = wantsExplicitSetup
+              ? { saveData: reconciledRaw }
+              : ensureAutoOnboardedGoogleSave(reconciledRaw, nextUser);
             cloudRevisionRef.current = result.revision;
             setCloudRevision(result.revision);
             setCloudMigratedFromLocal(result.migratedFromLocal);
@@ -1081,12 +1173,21 @@ export default function App() {
               nextUser.uid
             );
             applyLocalOnlySave(reconciled, { clearModals: true });
+            setShowEntryGate(false);
+            if (reconciled.onboarded) {
+              explicitGoogleSetupRef.current = false;
+              setExplicitGoogleSetup(false);
+            }
             cloudReadyRef.current = true;
             attachCloudListener(nextUser, epoch);
             scheduleCloudSync(reconciled, { immediate: true });
             showToast('Progresso offline reconciliado com sua conta Google!');
             return;
           }
+
+          const { saveData: finalSave, didAutoOnboard } = wantsExplicitSetup
+            ? { saveData: result.saveData, didAutoOnboard: false }
+            : ensureAutoOnboardedGoogleSave(result.saveData, nextUser);
 
           cloudRevisionRef.current = result.revision;
           setCloudRevision(result.revision);
@@ -1096,11 +1197,19 @@ export default function App() {
             nextUser.uid
           );
           setPendingCloudSyncFlag(nextUser.uid, false);
-          applyLocalOnlySave(result.saveData, { clearModals: true });
+          applyLocalOnlySave(finalSave, { clearModals: true });
+          setShowEntryGate(false);
+          if (finalSave.onboarded) {
+            explicitGoogleSetupRef.current = false;
+            setExplicitGoogleSetup(false);
+          }
           cloudReadyRef.current = true;
           setCloudStatus('synced');
           setLastSyncedAt(new Date().toISOString());
           attachCloudListener(nextUser, epoch);
+          if (didAutoOnboard) {
+            scheduleCloudSync(finalSave, { immediate: true });
+          }
         })
         .catch((err) => {
           if (!active || authSessionEpochRef.current !== epoch) return;
@@ -1134,9 +1243,33 @@ export default function App() {
   // E3A: Derived active club identity, privacy flag, explorer markers, and serialized publisher
   const activeClubId =
     clubMembership?.status === 'active' ? clubMembership.activeClubId : null;
+  const resolvedClubMembers = useMemo(() => {
+    const uid = cloudUser?.uid;
+    if (!uid) return clubMembers;
+    const livePawn = sanitizePawnIdForPlan(
+      saveData.profile.pawnId,
+      planEntitlement.tier
+    );
+    const liveName = saveData.profile.name.trim();
+    return clubMembers.map((member) =>
+      member.uid === uid
+        ? {
+            ...member,
+            pawnId: livePawn,
+            nickname: liveName || member.nickname,
+          }
+        : member
+    );
+  }, [
+    clubMembers,
+    cloudUser?.uid,
+    saveData.profile.pawnId,
+    saveData.profile.name,
+    planEntitlement.tier,
+  ]);
   const ownClubMember = useMemo(
-    () => clubMembers.find((m) => m.uid === cloudUser?.uid) ?? null,
-    [clubMembers, cloudUser?.uid]
+    () => resolvedClubMembers.find((m) => m.uid === cloudUser?.uid) ?? null,
+    [resolvedClubMembers, cloudUser?.uid]
   );
   const isOwnActiveClubMember = Boolean(
     activeClub &&
@@ -1173,6 +1306,60 @@ export default function App() {
     ).length;
   }, [friendRequests, cloudUser?.uid]);
 
+  const unreadSocialReactionsCount = useMemo(
+    () =>
+      countUnreadSocialReactions(ownSocialReactions, socialReactionsLastSeenMs),
+    [ownSocialReactions, socialReactionsLastSeenMs]
+  );
+
+  const friendsNavAlertCount =
+    incomingFriendRequestsCount + unreadSocialReactionsCount;
+
+  const handleMarkSocialReactionsSeen = useCallback(() => {
+    const uid = cloudUser?.uid;
+    const now = Date.now();
+    setSocialReactionsLastSeenMs(now);
+    if (uid && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(
+          `lendora_social_reactions_seen_ms_v1:${uid}`,
+          String(now)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [cloudUser?.uid]);
+
+  const playerColorHex = useMemo(() => {
+    const safePawn = sanitizePawnIdForPlan(
+      saveData.profile.pawnId,
+      planEntitlement.tier
+    );
+    const equippedVariants = getEquippedPawnColorVariants(
+      coinWallet,
+      safePawn,
+      planEntitlement.tier
+    );
+    if (equippedVariants.length > 0) {
+      const def = getCosmeticDefinition(equippedVariants[0]);
+      if (def?.swatchHex) return def.swatchHex;
+    }
+    return PAWN_DEFAULT_COLOR_METADATA[safePawn]?.swatchHex ?? null;
+  }, [saveData.profile.pawnId, planEntitlement.tier, coinWallet]);
+
+  const receivedBookReactionsByBookId = useMemo(() => {
+    const activeMemberUids = clubMembers
+      .filter((m) => m.status === 'active')
+      .map((m) => m.uid);
+    return groupReceivedBookReactionsByBookId({
+      socialReactions: ownSocialReactions,
+      clubSharedBooks,
+      activeClubMemberUids: activeMemberUids,
+      ownerUid: cloudUser?.uid ?? null,
+    });
+  }, [ownSocialReactions, clubSharedBooks, clubMembers, cloudUser?.uid]);
+
   const journeyExplorerMarkers = useMemo(() => {
     const seenUids = new Set<string>();
     const merged = [...clubExplorerMarkers];
@@ -1204,9 +1391,23 @@ export default function App() {
       setFriendRequests([]);
       setFriendships([]);
       setFriendsProgressByUid({});
+      setOwnSocialReactions([]);
+      setSocialReactionsLastSeenMs(0);
       lastFriendProgressFingerprintRef.current = null;
       lastFriendBooksFingerprintRef.current = null;
       return;
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const storedSeen = window.localStorage.getItem(
+          `lendora_social_reactions_seen_ms_v1:${uid}`
+        );
+        const parsed = storedSeen ? Number(storedSeen) : 0;
+        setSocialReactionsLastSeenMs(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
+      } catch {
+        setSocialReactionsLastSeenMs(0);
+      }
     }
 
     let cancelled = false;
@@ -1234,11 +1435,15 @@ export default function App() {
     const unsubFriends = subscribeOwnFriendships(uid, (items) => {
       if (!cancelled) setFriendships(items);
     });
+    const unsubReactions = subscribeOwnSocialReactions(uid, (items) => {
+      if (!cancelled) setOwnSocialReactions(items);
+    });
 
     return () => {
       cancelled = true;
       unsubReqs();
       unsubFriends();
+      unsubReactions();
     };
   }, [cloudUser?.uid, cloudUser?.emailVerified, friendsCloudReady]);
 
@@ -1654,16 +1859,21 @@ export default function App() {
     }
 
     if (isMultiClubCreator(cloudUser.uid)) {
-      setPlanEntitlement(resolveUserPlanEntitlement(cloudUser.uid, null));
+      const creatorPlan = resolveUserPlanEntitlement(cloudUser.uid, null);
+      saveCachedPlanEntitlement(cloudUser.uid, creatorPlan);
+      setPlanEntitlement(creatorPlan);
       setPlanEntitlementResolvedForUid(cloudUser.uid);
       return;
     }
 
-    // Strict Free default while checking whether this specific UID has a manual Premium doc
-    setPlanEntitlement(createDefaultFreeEntitlement());
+    // Hydrate last verified entitlement from localStorage during server verification so Premium
+    // mascot colors & Mundo Bruxo accessories never flash back to Free on startup.
+    const cachedPlan = loadCachedPlanEntitlement(cloudUser.uid);
+    setPlanEntitlement(cachedPlan);
     setPlanEntitlementResolvedForUid(null);
     void fetchUserPlanEntitlement(cloudUser.uid).then((resolved) => {
       if (!cancelled) {
+        saveCachedPlanEntitlement(cloudUser.uid, resolved);
         setPlanEntitlement(resolved);
         setPlanEntitlementResolvedForUid(cloudUser.uid);
       }
@@ -2486,11 +2696,19 @@ export default function App() {
       saveRef.current = scopedNext;
       saveGameData(scopedNext);
       setSaveData(scopedNext);
+      const nextWallet =
+        coinWalletRef.current.playerId === scopedNext.profile.id
+          ? coinWalletRef.current
+          : loadCoinWallet(scopedNext.profile.id);
+      if (nextWallet !== coinWalletRef.current) {
+        coinWalletRef.current = nextWallet;
+        setCoinWallet(nextWallet);
+      }
       const nextTz = getPersistedPlayerTimeZone(scopedNext.profile.id);
       const nextStreak = computeReadingStreak({
         missionHistory: scopedNext.missionHistory,
         archivedSessions: archivedReadingSessionsRef.current,
-        protectedDateKeys: getProtectedStreakDateKeys(coinWalletRef.current),
+        protectedDateKeys: getProtectedStreakDateKeys(nextWallet),
         timeZone: nextTz,
         nowMs: Date.now(),
       });
@@ -2515,28 +2733,42 @@ export default function App() {
   );
 
   // Google Auth & Cloud Sync UI Handlers
-  const handleSignInGoogle = useCallback(async () => {
-    if (isReadingModeLocked(saveRef.current)) {
-      showToast('Pause o Modo Leitura antes de conectar sua conta Google.');
-      return;
-    }
-    setAuthBusy(true);
-    setCloudError(null);
-    setShowRedirectFallback(false);
-    try {
-      await signInWithGooglePopup();
-    } catch (err) {
-      const authErr = err as CloudAuthError;
-      setCloudError(
-        authErr?.message || formatCloudErrorForUser(err)
-      );
-      if (authErr?.canFallbackToRedirect) {
-        setShowRedirectFallback(true);
+  const startGoogleSignIn = useCallback(
+    async (options?: { allowSetup?: boolean }) => {
+      if (isReadingModeLocked(saveRef.current)) {
+        showToast('Pause o Modo Leitura antes de conectar sua conta Google.');
+        return;
       }
-    } finally {
-      setAuthBusy(false);
-    }
-  }, [showToast]);
+      const allowSetup = Boolean(options?.allowSetup);
+      explicitGoogleSetupRef.current = allowSetup;
+      setExplicitGoogleSetup(allowSetup);
+      setAuthBusy(true);
+      setCloudError(null);
+      setShowRedirectFallback(false);
+      try {
+        await signInWithGooglePopup();
+      } catch (err) {
+        explicitGoogleSetupRef.current = false;
+        setExplicitGoogleSetup(false);
+        const authErr = err as CloudAuthError;
+        setCloudError(authErr?.message || formatCloudErrorForUser(err));
+        if (authErr?.canFallbackToRedirect) {
+          setShowRedirectFallback(true);
+        }
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [showToast]
+  );
+
+  const handleSignInGoogle = useCallback(async () => {
+    await startGoogleSignIn({ allowSetup: false });
+  }, [startGoogleSignIn]);
+
+  const handleSignInGoogleForSetup = useCallback(async () => {
+    await startGoogleSignIn({ allowSetup: true });
+  }, [startGoogleSignIn]);
 
   const handleSignInGoogleRedirect = useCallback(async () => {
     if (isReadingModeLocked(saveRef.current)) {
@@ -2571,13 +2803,24 @@ export default function App() {
         await flushPendingCloudSync();
       }
       await signOutFromGoogle();
-      showToast('Sessão Google encerrada. Você está no modo local.');
+      setShowEntryGate(true);
+      setCurrentScreen('board');
+      showToast('Sessão encerrada. Escolha como deseja entrar no Lendora.');
     } catch (err) {
       setCloudError(formatCloudErrorForUser(err));
     } finally {
       setAuthBusy(false);
     }
   }, [flushPendingCloudSync, showToast]);
+
+  const handleOpenEntryScreen = useCallback(() => {
+    if (isReadingModeLocked(saveRef.current)) {
+      showToast('Pause a sessão de leitura antes de voltar à tela inicial.');
+      return;
+    }
+    setShowEntryGate(true);
+    setCurrentScreen('board');
+  }, [showToast]);
 
   const handleResolveImportOrMerge = useCallback(async () => {
     if (!cloudConflict) return;
@@ -2601,6 +2844,7 @@ export default function App() {
       );
       setPendingCloudSyncFlag(cloudConflict.user.uid, false);
       applyLocalOnlySave(committed.saveData, { clearModals: true });
+      setShowEntryGate(false);
       setCloudConflict(null);
       cloudReadyRef.current = true;
       setCloudStatus('synced');
@@ -2640,6 +2884,7 @@ export default function App() {
         );
         setPendingCloudSyncFlag(cloudConflict.user.uid, false);
         applyLocalOnlySave(remoteSave, { clearModals: true });
+        setShowEntryGate(false);
         setCloudConflict(null);
         cloudReadyRef.current = true;
         setCloudStatus('synced');
@@ -2662,6 +2907,7 @@ export default function App() {
       );
       setPendingCloudSyncFlag(cloudConflict.user.uid, false);
       applyLocalOnlySave(committed.saveData, { clearModals: true });
+      setShowEntryGate(false);
       setCloudConflict(null);
       cloudReadyRef.current = true;
       setCloudStatus('synced');
@@ -3606,6 +3852,7 @@ export default function App() {
             (ownClubMember?.nickname || saveRef.current.profile.name).trim() ||
             'Leitor',
           reactorPawnId: ownClubMember?.pawnId || saveRef.current.profile.pawnId,
+          reactorColorHex: playerColorHex,
           targetBook: book,
           reactionType,
           currentlyActive,
@@ -3630,6 +3877,7 @@ export default function App() {
       clubBookReactionsByBookId,
       ownClubMember?.nickname,
       ownClubMember?.pawnId,
+      playerColorHex,
       showToast,
     ]
   );
@@ -4186,20 +4434,30 @@ export default function App() {
     };
   }, [saveData.bingo.cells, saveData.personalRewards]);
 
-  if (!saveData.onboarded) {
+  if (!saveData.onboarded || (showEntryGate && !cloudUser)) {
     return (
       <>
         <OnboardingView
-          key={cloudUser?.uid || 'local'}
+          key={showEntryGate ? 'gate' : 'onboard'}
           cloudUser={cloudUser}
           authBusy={authBusy}
+          cloudConnecting={cloudStatus === 'connecting'}
+          allowGoogleSetup={explicitGoogleSetup}
           authError={cloudError}
           showRedirectFallback={showRedirectFallback}
           hasPendingClubInvite={Boolean(pendingInviteToken)}
+          hasExistingLocalSave={saveData.onboarded}
+          existingLocalPlayerName={saveData.profile.name}
           planTier={planEntitlement.tier}
           onRequestPremium={handleOpenPremiumModal}
           onSignInGoogle={handleSignInGoogle}
+          onSignInGoogleForSetup={handleSignInGoogleForSetup}
           onSignInGoogleRedirect={handleSignInGoogleRedirect}
+          onSignOutGoogle={handleSignOutGoogle}
+          onContinueLocal={() => {
+            setShowEntryGate(false);
+            setCurrentScreen('board');
+          }}
           onComplete={(input) => {
             const safeInput = {
               ...input,
@@ -4209,9 +4467,12 @@ export default function App() {
                 'owl'
               ),
             };
+            explicitGoogleSetupRef.current = false;
+            setExplicitGoogleSetup(false);
             commitState((prev) => completeOnboarding(prev, safeInput), {
               immediateCloudSync: true,
             });
+            setShowEntryGate(false);
             soundFX.playFanfare();
             if (pendingInviteToken) {
               setCurrentScreen('club');
@@ -4415,6 +4676,13 @@ export default function App() {
       handleOpenPremiumModal('pawn_colors', def.name);
       return;
     }
+    if (
+      def?.requiresPremium &&
+      !canUsePremiumAccessories(planEntitlement.tier)
+    ) {
+      handleOpenPremiumModal('premium_accessories', def.name);
+      return;
+    }
     const res = purchaseCoinCosmetic(coinWalletRef.current, id, {
       planTier: planEntitlement.tier,
     });
@@ -4422,7 +4690,21 @@ export default function App() {
       showToast(res.error ?? 'Não foi possível desbloquear este item.');
       return;
     }
-    commitCoinWallet(res.nextWallet);
+    const persistedWallet = commitCoinWallet(res.nextWallet);
+    if (def?.kind === 'pawn_color' && def.pawnId) {
+      const nextColors = getEquippedPawnColorVariants(
+        persistedWallet,
+        def.pawnId,
+        planEntitlement.tier
+      );
+      if (nextColors.length > 0) {
+        preloadRecoloredMascot(
+          resolveMascotImageSrc(def.pawnId),
+          def.pawnId,
+          nextColors
+        );
+      }
+    }
     soundFX.playChime();
     showToast(
       def
@@ -4440,10 +4722,31 @@ export default function App() {
       handleOpenPremiumModal('pawn_colors', def.name);
       return;
     }
+    if (
+      def?.requiresPremium &&
+      !canUsePremiumAccessories(planEntitlement.tier)
+    ) {
+      handleOpenPremiumModal('premium_accessories', def.name);
+      return;
+    }
     const nextWallet = toggleEquipCoinCosmetic(coinWalletRef.current, id, {
       planTier: planEntitlement.tier,
     });
-    commitCoinWallet(nextWallet);
+    const persistedWallet = commitCoinWallet(nextWallet);
+    if (def?.kind === 'pawn_color' && def.pawnId) {
+      const nextColors = getEquippedPawnColorVariants(
+        persistedWallet,
+        def.pawnId,
+        planEntitlement.tier
+      );
+      if (nextColors.length > 0) {
+        preloadRecoloredMascot(
+          resolveMascotImageSrc(def.pawnId),
+          def.pawnId,
+          nextColors
+        );
+      }
+    }
     soundFX.playChime();
   };
 
@@ -4939,7 +5242,10 @@ export default function App() {
           : undefined
       }
       equippedFrameId={coinWallet.equippedFrameId}
-      equippedAccessoryId={coinWallet.equippedAccessoryId}
+      equippedAccessoryId={getEquippedAccessoryForPlan(
+        coinWallet,
+        planEntitlement.tier
+      )}
     >
     <div className="min-h-screen lendora-canvas flex flex-col lg:flex-row">
       {/* Mobile / Tablet Compact Top Bar (< 1024px) */}
@@ -4968,7 +5274,7 @@ export default function App() {
         activeMission={activeMission}
         formattedTimer={formattedTimer}
         isMissionTimerFinished={isMissionTimerFinished}
-        friendsAlertCount={incomingFriendRequestsCount}
+        friendsAlertCount={friendsNavAlertCount}
         clubAlertCount={(pendingInviteToken ? 1 : 0) + activeIncomingNudges.length}
         clubNudgeCount={activeIncomingNudges.length}
         challengesAlertCount={navAlertStats.challengesAlertCount}
@@ -5001,7 +5307,7 @@ export default function App() {
             <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5">
               <ClubNudgeBanner
                 nudges={activeIncomingNudges}
-                members={clubMembers}
+                members={resolvedClubMembers}
                 clubName={activeClub?.name ?? null}
                 onStartReading={handleReadFromClubNudge}
                 onDismiss={handleDismissClubNudges}
@@ -5144,6 +5450,9 @@ export default function App() {
             isReadingLocked={isReadingModeLocked(saveData)}
             hasActiveClub={Boolean(activeClub && activeClub.status === 'active')}
             activeClubName={activeClub?.name ?? null}
+            bookReactionsByBookId={receivedBookReactionsByBookId}
+            initialOpenedBookId={pendingOpenLibraryBookId}
+            onClearInitialOpenedBookId={() => setPendingOpenLibraryBookId(null)}
             onAddBook={(input) => {
               if (isReadingModeLocked(saveRef.current)) {
                 showToast('Modo Leitura ativo — pause a sessão para cadastrar livros.');
@@ -5152,6 +5461,12 @@ export default function App() {
               const { prevState, nextState } = commitState((prev) =>
                 addBook(prev, input)
               );
+              if (input.status === 'completed') {
+                showToast(
+                  `"${input.title}" adicionado ao acervo como Lido (sem pontuação).`
+                );
+                return;
+              }
               soundFX.playChime();
               const newPrompts = getNewlyEligiblePrompts(prevState, nextState);
               if (newPrompts.length > 0) {
@@ -5206,12 +5521,26 @@ export default function App() {
                 saveData.profile.pawnId,
                 planEntitlement.tier
               )}
+              playerColorHex={playerColorHex}
               sharedBooksCount={ownSharedBooksCount}
               directoryEntry={friendDirectoryEntry}
               privacySettings={friendPrivacySettings}
               friendRequests={friendRequests}
               friendships={friendships}
               friendsProgressByUid={friendsProgressByUid}
+              ownSocialReactions={ownSocialReactions}
+              unreadSocialReactionsCount={unreadSocialReactionsCount}
+              ownTrailSummary={{
+                currentTile: saveData.board.currentTile,
+                lapsCompleted: saveData.board.lapsCompleted,
+                totalSteps: saveData.board.totalSteps,
+                updatedAt: saveData.profile.updatedAt,
+              }}
+              onMarkReactionsSeen={handleMarkSocialReactionsSeen}
+              onOpenBookFromReaction={(bookId) => {
+                setPendingOpenLibraryBookId(bookId);
+                handleNavigate('library');
+              }}
               initialFriendCode={pendingFriendCode}
               onClearInitialFriendCode={() => setPendingFriendCode(null)}
               onUpdatePrivacySettings={handleUpdateFriendPrivacySettings}
@@ -5263,7 +5592,7 @@ export default function App() {
             userActiveClubs={userActiveClubs}
             switchingClubBusy={switchingClubBusy}
             onSwitchActiveClub={handleSwitchActiveClub}
-            members={clubMembers}
+            members={resolvedClubMembers}
             progressByUid={clubProgressByUid}
             clubSyncStatus={clubSyncStatus}
             ownSnapshot={ownSharedSnapshot}
@@ -5360,6 +5689,7 @@ export default function App() {
             onSignInGoogle={handleSignInGoogle}
             onSignInGoogleRedirect={handleSignInGoogleRedirect}
             onSignOutGoogle={handleSignOutGoogle}
+            onOpenEntryScreen={handleOpenEntryScreen}
             onRetryCloudSync={handleRetryCloudSync}
             onReloadFromCloud={handleReloadFromCloud}
             onOpenCloudImport={(initialJson) => {
@@ -5385,8 +5715,9 @@ export default function App() {
               if (safePatch.demoSpeedTimer && !current.profile.demoSpeedTimer) {
                 savePreDemoBackup(current);
               }
-              const { nextState } = commitState((prev) =>
-                updatePlayerProfile(prev, safePatch)
+              const { nextState } = commitState(
+                (prev) => updatePlayerProfile(prev, safePatch),
+                { immediateCloudSync: true }
               );
               soundFX.playChime();
 
@@ -5477,7 +5808,7 @@ export default function App() {
           isMissionTimerFinished={isMissionTimerFinished}
           onNavigate={handleNavigate}
           onTapReadCenter={handleTapReadCenter}
-          friendsAlertCount={incomingFriendRequestsCount}
+          friendsAlertCount={friendsNavAlertCount}
           clubAlertCount={(pendingInviteToken ? 1 : 0) + activeIncomingNudges.length}
           clubNudgeCount={activeIncomingNudges.length}
           challengesAlertCount={navAlertStats.challengesAlertCount}

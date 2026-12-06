@@ -150,6 +150,35 @@ export interface FriendBookReactionSummary {
   reactedWantToReadByMe: boolean;
 }
 
+export type SocialReactionTargetType =
+  | 'friend_book'
+  | 'club_book'
+  | 'feed_activity';
+
+export type SocialReactionType = 'like' | 'loved' | 'want_to_read';
+
+export type SocialReactionSourceContext = 'friends' | 'club';
+
+/**
+ * Recipient-indexed social reaction persisted at `/users/{targetUid}/socialReactions/{reactionId}`.
+ * Enables real-time delivery to the book/activity owner across Friends Feed, Club, and Library.
+ */
+export interface SocialReaction {
+  id: string;
+  targetUid: string;
+  reactorUid: string;
+  reactorNickname: string;
+  reactorPawnId: PawnId;
+  reactorColorHex: string | null;
+  targetType: SocialReactionTargetType;
+  targetId: string;
+  targetTitle: string;
+  reactionType: SocialReactionType;
+  sourceContext: SocialReactionSourceContext;
+  clubId: string | null;
+  createdAt: string;
+}
+
 export interface FriendSearchResult {
   uid: string;
   nickname: string;

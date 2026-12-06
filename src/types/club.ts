@@ -430,8 +430,8 @@ export interface ClubBookReactionSummary {
   totalCount: number;
   currentUserLoved: boolean;
   currentUserWanted: boolean;
-  loveReactors: Array<{ uid: string; nickname: string }>;
-  wantReactors: Array<{ uid: string; nickname: string }>;
+  loveReactors: Array<{ uid: string; nickname: string; pawnId?: PawnId }>;
+  wantReactors: Array<{ uid: string; nickname: string; pawnId?: PawnId }>;
 }
 
 export const CLUB_EMBLEM_IDS: ClubEmblemId[] = CLUB_EMBLEM_OPTIONS.map(

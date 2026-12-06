@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  BookmarkPlus,
   BookOpen,
   Calendar,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   Edit3,
   Gift,
   Headphones,
+  Heart,
   History,
   Save,
   Sparkles,
@@ -38,6 +40,8 @@ import type {
   PersonalRewardRecord,
   RewardLedgerEntry,
 } from '@/src/types/game';
+import type { SocialReaction } from '@/src/types/friends';
+import { PawnAvatar } from '@/src/components/IllustratedIcons';
 import { BookCategoryField } from './BookCategoryField';
 import { BookCoverArtwork } from './BookCoverArtwork';
 import { BookCoverSelector } from './BookCoverSelector';
@@ -78,6 +82,7 @@ interface BookDetailSheetProps {
   isReadingLocked: boolean;
   hasActiveClub?: boolean;
   activeClubName?: string | null;
+  bookReactions?: SocialReaction[];
   onClose: () => void;
   onUpdateBook: (bookId: string, patch: BookUpdatePatch) => void;
   onCompleteBook: (bookId: string) => void;
@@ -96,6 +101,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
   isReadingLocked,
   hasActiveClub = false,
   activeClubName = null,
+  bookReactions = [],
   onClose,
   onUpdateBook,
   onCompleteBook,
@@ -242,6 +248,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
     // Evaluate whether changing totalPages affects completion condition
     if (parsedPages !== book.totalPages) {
+      if (book.historicalArchive) {
+        commitEdits();
+        return;
+      }
       if (book.completionRewardClaimed) {
         setPendingPagesImpactConfirm(
           `Este livro já foi concluído. Alterar o total de páginas de ${book.totalPages} para ${parsedPages} ajustará o registro da ficha, mantendo a conclusão e a recompensa de +${GAME_CONFIG.bookRewards.completionSteps} casas intactas (sem reverter nem duplicar). Deseja confirmar?`
@@ -259,6 +269,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
     commitEdits();
   };
 
+  const isHistoricalArchive = Boolean(book.historicalArchive);
   const canDelete = !book.completionRewardClaimed && !book.epicRewardClaimed;
 
   return (
@@ -271,12 +282,12 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="collectible-card w-full sm:max-w-3xl max-h-[93vh] sm:max-h-[90vh] rounded-t-2xl sm:rounded-2xl bg-[#FAF5E8] border-2 border-[#231B15] flex flex-col overflow-hidden animate-card-reveal">
+      <div className="collectible-card w-full sm:max-w-3xl max-h-[93dvh] sm:max-h-[90vh] rounded-t-2xl sm:rounded-2xl bg-[#FAF5E8] border-2 border-[#231B15] flex flex-col overflow-hidden animate-card-reveal">
         {/* Top Folio Bar */}
-        <div className="px-4 sm:px-6 py-3.5 border-b-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center justify-between gap-3 shrink-0">
+        <div className="relative z-20 px-4 sm:px-6 py-3.5 border-b-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#F5CE52] truncate">
-              Ficha do Livro · {BOOK_STATUS_LABELS[book.status]}
+              Ficha do Livro · {isHistoricalArchive ? 'Lido (acervo histórico)' : BOOK_STATUS_LABELS[book.status]}
               {book.format === 'audiobook' ? ' · Audiolivro' : ''}
             </p>
             <h2
@@ -311,7 +322,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
         </div>
 
         {/* Scrollable Sheet Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
           {isReadingLocked && (
             <div className="p-3 rounded-xl border-2 border-[#231B15] bg-[#F5CE52]/25 text-xs font-semibold text-[#231B15]">
               Modo Leitura em andamento — pause o cronômetro para alterar detalhes ou concluir este livro.
@@ -345,7 +356,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
               {/* Cover Preview + Core Identity Fields */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                <div className="sm:col-span-4 flex flex-col items-center space-y-2.5">
+                <div className="sm:col-span-4 flex flex-col items-center space-y-2.5 relative z-0 isolate">
                   <div className="w-36 sm:w-40">
                     <BookCoverArtwork
                       book={{
@@ -589,7 +600,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
             <>
               {/* Hero Identification Split */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                <div className="sm:col-span-4 flex flex-col items-center">
+                <div className="sm:col-span-4 flex flex-col items-center relative z-0 isolate">
                   <div className="w-40 sm:w-44">
                     <BookCoverArtwork
                       book={book}
@@ -729,7 +740,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   />
                 </div>
 
-                {!book.completionRewardClaimed && (
+                {!book.completionRewardClaimed && !isHistoricalArchive && (
                   <div className="space-y-4 pt-1">
                     {/* Quick page update controls */}
                     <div className="flex flex-wrap items-center gap-2">
@@ -825,6 +836,8 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 className={
                   book.completionRewardClaimed
                     ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center gap-3'
+                    : isHistoricalArchive
+                    ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] text-[#231B15] flex items-center gap-3'
                     : 'p-4 sm:p-5 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] space-y-3'
                 }
               >
@@ -835,6 +848,16 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       <p className="font-bold">Livro Concluído!</p>
                       <p className="opacity-90">
                         Recompensa de +{GAME_CONFIG.bookRewards.completionSteps} casas creditada no tabuleiro. Você ainda pode editar detalhes, capa e avaliação livremente.
+                      </p>
+                    </div>
+                  </>
+                ) : isHistoricalArchive ? (
+                  <>
+                    <CheckCircle2 className="w-6 h-6 shrink-0 text-[#145338]" aria-hidden="true" />
+                    <div className="text-xs sm:text-sm">
+                      <p className="font-bold text-[#145338]">Acervo histórico · Livro já lido</p>
+                      <p className="text-[#5C4C40]">
+                        Cadastrado diretamente como Lido para compor sua estante, sem moedas, XP ou avanço no tabuleiro. Você pode editar detalhes, capa e avaliação livremente.
                       </p>
                     </div>
                   </>
@@ -893,6 +916,103 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* Reações recebidas de amigos e clubes neste livro */}
+              {(bookReactions.length > 0 || book.sharedWithClub) && (
+                <section
+                  data-testid="book-detail-reactions"
+                  className="rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2">
+                      <Heart
+                        className="w-4 h-4 fill-[#B83220] text-[#B83220]"
+                        aria-hidden="true"
+                      />
+                      <h4 className="font-display text-base font-bold text-[#231915]">
+                        Reações de amigos e clubes
+                      </h4>
+                    </div>
+                    {bookReactions.length > 0 && (
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold">
+                        {bookReactions.filter((r) => r.reactionType === 'loved').length > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] tabular-nums">
+                            <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
+                            <span>
+                              {bookReactions.filter((r) => r.reactionType === 'loved').length} Amei
+                            </span>
+                          </span>
+                        )}
+                        {bookReactions.filter((r) => r.reactionType === 'want_to_read').length > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5CE52]/45 text-[#231B15] tabular-nums">
+                            <BookmarkPlus className="w-3 h-3 text-[#145338]" aria-hidden="true" />
+                            <span>
+                              {bookReactions.filter((r) => r.reactionType === 'want_to_read').length} Quero!
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {bookReactions.length === 0 ? (
+                    <p className="text-xs text-[#554238]">
+                      Este livro está visível para seus amigos e clubes. Quando alguém reagir com &ldquo;Amei&rdquo; ou &ldquo;Quero!&rdquo;, o nome e mascote aparecerão aqui.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-[#231915]/10">
+                      {bookReactions.map((reaction) => {
+                        const isWant = reaction.reactionType === 'want_to_read';
+                        const dateLabel = formatBookDatePtBr(reaction.createdAt);
+                        return (
+                          <li
+                            key={reaction.id}
+                            data-testid={`book-detail-reaction-item-${reaction.id}`}
+                            className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <PawnAvatar
+                                pawnId={reaction.reactorPawnId}
+                                outlineColor={reaction.reactorColorHex ?? undefined}
+                                size="sm"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-xs sm:text-[13px] font-bold text-[#231915] truncate">
+                                  {reaction.reactorNickname}
+                                </p>
+                                <p className="text-[11px] text-[#554238]">
+                                  {reaction.sourceContext === 'club' ? 'Clube' : 'Amigo'}
+                                  {dateLabel ? ` · ${dateLabel}` : ''}
+                                </p>
+                              </div>
+                            </div>
+
+                            <span
+                              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${
+                                isWant
+                                  ? 'border-[#231B15]/25 bg-[#F5CE52]/45 text-[#145338]'
+                                  : 'border-[#B83220]/30 bg-[#FEE2E2] text-[#B91C1C]'
+                              }`}
+                            >
+                              {isWant ? (
+                                <>
+                                  <BookmarkPlus className="w-3 h-3" aria-hidden="true" />
+                                  <span>Quero!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
+                                  <span>Amei</span>
+                                </>
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              )}
 
               {/* Reading History Section */}
               <section

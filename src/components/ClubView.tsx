@@ -1223,7 +1223,7 @@ export const ClubView: React.FC<ClubViewProps> = ({
       </div>
 
       <div className="p-3 rounded-xl border border-[#231915]/20 bg-[#f9f1de] flex items-center gap-3">
-        <PawnAvatar pawnId={profile.pawnId} size="sm" />
+        <PawnAvatar pawnId={profile.pawnId} size="sm" isCurrentUser={true} />
         <div className="min-w-0 text-xs">
           <p className="font-bold text-[#231915] truncate">
             Você entrará como Fundador: {profile.name}
@@ -1500,7 +1500,7 @@ export const ClubView: React.FC<ClubViewProps> = ({
               </div>
 
               <div className="p-3 rounded-xl border border-[#187a4e]/30 bg-white/80 flex items-center gap-3">
-                <PawnAvatar pawnId={profile.pawnId} size="sm" />
+                <PawnAvatar pawnId={profile.pawnId} size="sm" isCurrentUser={true} />
                 <div className="min-w-0 text-xs">
                   <p className="font-bold text-[#231915] truncate">
                     Solicitando como: {profile.name}

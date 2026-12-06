@@ -984,6 +984,7 @@ export function summarizeClubBookReactionsByBookId(params: {
       entry.loveReactors.push({
         uid: r.reactorUid,
         nickname: r.reactorNickname,
+        pawnId: r.reactorPawnId,
       });
       if (params.currentUserUid && r.reactorUid === params.currentUserUid) {
         entry.currentUserLoved = true;
@@ -993,6 +994,7 @@ export function summarizeClubBookReactionsByBookId(params: {
       entry.wantReactors.push({
         uid: r.reactorUid,
         nickname: r.reactorNickname,
+        pawnId: r.reactorPawnId,
       });
       if (params.currentUserUid && r.reactorUid === params.currentUserUid) {
         entry.currentUserWanted = true;

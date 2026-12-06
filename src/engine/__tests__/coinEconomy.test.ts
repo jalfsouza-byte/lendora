@@ -8,6 +8,7 @@ import {
   COIN_SHOP_CONFIG,
   PAWN_DEFAULT_COLOR_METADATA,
   acceptChallengeChest,
+  canUseCosmeticForPlan,
   claimChallengeChestReward,
   computeCoinsForReadingSession,
   consumeNextSessionBoostForMission,
@@ -17,11 +18,15 @@ import {
   evaluateChallengeChestStatus,
   evaluateStreakRescueEligibility,
   getChallengeChestOperationId,
+  getClassicMascotAccessoryCatalog,
+  getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
   getMascotAccessoryCatalog,
+  getMundoBruxoAccessoryCatalog,
   getPawnColorCatalog,
   getProtectedStreakDateKeys,
   hasReachedChallengeChest,
+  isPremiumExclusiveCosmetic,
   mergeCoinWallets,
   purchaseCoinCosmetic,
   purchaseNextSessionBoost,
@@ -43,7 +48,9 @@ import {
   createDefaultSaveData,
   grantBoardReward,
   markBingoCell,
+  mergeLocalAndCloudSaves,
   startNewBingoRound,
+  updatePlayerProfile,
 } from '@/src/engine/gameEngine';
 import {
   computeReadingStreak,
@@ -51,12 +58,24 @@ import {
   type ArchivedReadingSession,
 } from '@/src/engine/readingStreak';
 import {
+  clearRecolorCachesForTesting,
+  getCachedRecoloredMascotSrc,
   getPremiumFallbackSvgPalette,
   remapPixelForPawnVariant,
   rgbToHsl,
+  seedRecoloredMascotCache,
 } from '@/src/components/mascotColorRecolor';
+import {
+  DEFAULT_PLAYER_ID,
+  clearCachedPlanEntitlement,
+  loadCachedPlanEntitlement,
+  saveCachedPlanEntitlement,
+} from '@/src/storage/persistence';
 import type { ActiveMission, Book } from '@/src/types/game';
-import { canUsePawnColorCustomization } from '@/src/types/plan';
+import {
+  canUsePawnColorCustomization,
+  canUsePremiumAccessories,
+} from '@/src/types/plan';
 
 function makeCompletedMission(params: {
   id: string;
@@ -816,7 +835,10 @@ test('CoinShopModal editorial storefront and ProfileView Perfil/Configurações 
   assert.match(profileSrc, /data-testid=\{`profile-buy-color-\$\{item\.id\}`\}/);
   assert.match(profileSrc, /data-testid=\{`profile-equip-color-\$\{item\.id\}`\}/);
   assert.match(profileSrc, /data-testid="profile-plan-badge"/);
-  assert.match(profileSrc, /data-testid="profile-open-coin-shop"/);
+  assert.equal(profileSrc.includes('data-testid="profile-open-coin-shop"'), false);
+  assert.equal(profileSrc.includes('data-testid="profile-metrics-strip"'), false);
+  assert.match(profileSrc, /aria-label="Configurações"/);
+  assert.match(profileSrc, /title="Configurações"/);
   // Clean profile without "Título na guilda" or technical hex codes
   assert.equal(profileSrc.includes('Título na guilda'), false);
   assert.equal(profileSrc.includes('profile-reader-title'), false);
@@ -898,53 +920,192 @@ test('Compact non-overlapping TopNav header with icon-only CloudSyncBadge and ar
 });
 
 test('Mascot bust accessories replace paid seals with 1-accessory cap, legacy seal sanitization, and zero step or points advantage', () => {
-  // Paid seals are removed from the catalog; 6 bust accessories (30..60 coins) replace them
+  // Paid seals are removed from the catalog; 13 bust/mascot accessories (6 classic + 7 magic-school, 30..60 coins) replace them
   const legacySeals = COIN_COSMETIC_CATALOG.filter(
     (item) => (item.kind as string) === 'seal'
   );
   assert.equal(legacySeals.length, 0);
 
   const accessories = getMascotAccessoryCatalog();
-  assert.equal(accessories.length, 6);
+  assert.equal(accessories.length, 13);
   for (const acc of accessories) {
     assert.equal(acc.kind, 'accessory');
     assert.ok(acc.cost >= 30 && acc.cost <= 60);
+    // Strict trademark-free copy across every accessory name and description
+    assert.doesNotMatch(
+      `${acc.name} ${acc.description}`,
+      /harry|potter|hogwarts|gryffindor|grifin[óo]ria|slytherin|sonserina|ravenclaw|corvinal|hufflepuff|lufa-lufa/i
+    );
+  }
+
+  // Classic vs Mundo Bruxo catalog split: 6 classic (Free + Premium) + 7 Mundo Bruxo (Premium exclusive)
+  const classicAccessories = getClassicMascotAccessoryCatalog();
+  const mundoBruxoAccessories = getMundoBruxoAccessoryCatalog();
+  assert.equal(classicAccessories.length, 6);
+  assert.equal(mundoBruxoAccessories.length, 7);
+  assert.equal(canUsePremiumAccessories('free'), false);
+  assert.equal(canUsePremiumAccessories('premium'), true);
+
+  for (const acc of classicAccessories) {
+    assert.equal(isPremiumExclusiveCosmetic(acc), false);
+    assert.equal(canUseCosmeticForPlan(acc, 'free'), true);
+    assert.equal(canUseCosmeticForPlan(acc, 'premium'), true);
+  }
+
+  // All 7 magic-school inspired accessories are registered in the Mundo Bruxo Premium collection
+  const magicSchoolIds = [
+    'acc_glasses_round_scholar',
+    'acc_tie_house_burgundy_gold',
+    'acc_tie_house_emerald_silver',
+    'acc_tie_house_sapphire_bronze',
+    'acc_tie_house_amber_obsidian',
+    'acc_scarf_academy_striped',
+    'acc_hat_apprentice',
+  ] as const;
+  for (const id of magicSchoolIds) {
+    const def = mundoBruxoAccessories.find((item) => item.id === id);
+    assert.ok(def, `Magic-school accessory ${id} must exist in Mundo Bruxo catalog`);
+    assert.equal(def.kind, 'accessory');
+    assert.equal(def.collection, 'mundo_bruxo');
+    assert.equal(def.requiresPremium, true);
+    assert.equal(isPremiumExclusiveCosmetic(def), true);
+    assert.equal(canUseCosmeticForPlan(def, 'free'), false);
+    assert.equal(canUseCosmeticForPlan(def, 'premium'), true);
   }
 
   let wallet = creditCoinsIdempotent(createDefaultCoinWallet('p_trail_cosmetics'), {
     operationId: 'seed:trail-cosmetics',
     source: 'session',
-    amount: 300,
+    amount: 500,
     title: 'Seed',
   }).nextWallet;
 
-  // Buy & auto-equip first bust accessory and editorial frame
-  const buyAcc1 = purchaseCoinCosmetic(wallet, 'acc_bowtie_emerald');
+  // Buy & auto-equip first classic bust accessory and editorial frame (available on Free)
+  const buyAcc1 = purchaseCoinCosmetic(wallet, 'acc_bowtie_emerald', { planTier: 'free' });
   assert.equal(buyAcc1.ok, true);
   assert.equal(buyAcc1.nextWallet.equippedAccessoryId, 'acc_bowtie_emerald');
+  assert.equal(getEquippedAccessoryForPlan(buyAcc1.nextWallet, 'free'), 'acc_bowtie_emerald');
 
   // Re-purchasing the same accessory is idempotent and does not charge again
-  const duplicateBuy = purchaseCoinCosmetic(buyAcc1.nextWallet, 'acc_bowtie_emerald');
+  const duplicateBuy = purchaseCoinCosmetic(buyAcc1.nextWallet, 'acc_bowtie_emerald', { planTier: 'free' });
   assert.equal(duplicateBuy.ok, false);
   assert.equal(duplicateBuy.nextWallet.balance, buyAcc1.nextWallet.balance);
 
-  const buyFrame = purchaseCoinCosmetic(buyAcc1.nextWallet, 'frame_royal_edition');
+  const buyFrame = purchaseCoinCosmetic(buyAcc1.nextWallet, 'frame_royal_edition', { planTier: 'free' });
   assert.equal(buyFrame.ok, true);
   assert.equal(buyFrame.nextWallet.equippedFrameId, 'frame_royal_edition');
 
-  // Buying/equipping a second accessory swaps the active bust accessory (max 1 equipped at a time)
-  const buyAcc2 = purchaseCoinCosmetic(buyFrame.nextWallet, 'acc_scarf_guild');
+  // Buying/equipping a second classic accessory swaps the active bust accessory (max 1 equipped at a time)
+  const buyAcc2 = purchaseCoinCosmetic(buyFrame.nextWallet, 'acc_scarf_guild', { planTier: 'free' });
   assert.equal(buyAcc2.ok, true);
   assert.equal(buyAcc2.nextWallet.equippedAccessoryId, 'acc_scarf_guild');
   assert.equal(buyAcc2.nextWallet.equippedFrameId, 'frame_royal_edition');
 
+  // Free user (explicit 'free' OR omitted planTier -> fail-closed) CANNOT buy Mundo Bruxo accessories
+  const blockedBuyExplicitFree = purchaseCoinCosmetic(
+    buyAcc2.nextWallet,
+    'acc_glasses_round_scholar',
+    { planTier: 'free' }
+  );
+  assert.equal(blockedBuyExplicitFree.ok, false);
+  assert.equal(blockedBuyExplicitFree.coinsSpent, 0);
+  assert.equal(blockedBuyExplicitFree.nextWallet.balance, buyAcc2.nextWallet.balance);
+  assert.equal(blockedBuyExplicitFree.nextWallet.equippedAccessoryId, 'acc_scarf_guild');
+  assert.equal(
+    blockedBuyExplicitFree.nextWallet.ownedCosmeticIds.includes('acc_glasses_round_scholar'),
+    false
+  );
+
+  const blockedBuyDefaultOmitted = purchaseCoinCosmetic(
+    buyAcc2.nextWallet,
+    'acc_hat_apprentice'
+  );
+  assert.equal(blockedBuyDefaultOmitted.ok, false);
+  assert.equal(blockedBuyDefaultOmitted.coinsSpent, 0);
+  assert.equal(blockedBuyDefaultOmitted.nextWallet.balance, buyAcc2.nextWallet.balance);
+  assert.equal(
+    blockedBuyDefaultOmitted.nextWallet.ownedCosmeticIds.includes('acc_hat_apprentice'),
+    false
+  );
+
+  // Premium user CAN purchase Mundo Bruxo accessories with coins, respecting 1-equipped cap & wallet merge
+  const buyGlasses = purchaseCoinCosmetic(
+    buyAcc2.nextWallet,
+    'acc_glasses_round_scholar',
+    { planTier: 'premium' }
+  );
+  assert.equal(buyGlasses.ok, true);
+  assert.equal(
+    buyGlasses.nextWallet.equippedAccessoryId,
+    'acc_glasses_round_scholar'
+  );
+  assert.equal(
+    getEquippedAccessoryForPlan(buyGlasses.nextWallet, 'premium'),
+    'acc_glasses_round_scholar'
+  );
+  // If plan lapses to Free, Premium-only accessory is not rendered as equipped
+  assert.equal(getEquippedAccessoryForPlan(buyGlasses.nextWallet, 'free'), null);
+
+  // Free user CANNOT equip a Mundo Bruxo accessory even if already owned, though unequipping it is allowed
+  const unequippedPremiumOnFree = toggleEquipCoinCosmetic(
+    buyGlasses.nextWallet,
+    'acc_glasses_round_scholar',
+    { planTier: 'free' }
+  );
+  assert.equal(unequippedPremiumOnFree.equippedAccessoryId, null);
+
+  const blockedEquipOnFree = toggleEquipCoinCosmetic(
+    unequippedPremiumOnFree,
+    'acc_glasses_round_scholar',
+    { planTier: 'free' }
+  );
+  assert.equal(blockedEquipOnFree.equippedAccessoryId, null);
+
+  const reEquippedOnPremium = toggleEquipCoinCosmetic(
+    unequippedPremiumOnFree,
+    'acc_glasses_round_scholar',
+    { planTier: 'premium' }
+  );
+  assert.equal(reEquippedOnPremium.equippedAccessoryId, 'acc_glasses_round_scholar');
+
+  const buyHat = purchaseCoinCosmetic(
+    buyGlasses.nextWallet,
+    'acc_hat_apprentice',
+    { planTier: 'premium' }
+  );
+  assert.equal(buyHat.ok, true);
+  assert.equal(buyHat.nextWallet.equippedAccessoryId, 'acc_hat_apprentice');
+
+  const remoteWallet = purchaseCoinCosmetic(
+    buyAcc1.nextWallet,
+    'acc_tie_house_sapphire_bronze',
+    { planTier: 'premium' }
+  ).nextWallet;
+  const mergedWallet = mergeCoinWallets(
+    buyHat.nextWallet,
+    remoteWallet,
+    'p_trail_cosmetics'
+  );
+  assert.equal(
+    mergedWallet.ownedCosmeticIds.includes('acc_glasses_round_scholar'),
+    true
+  );
+  assert.equal(
+    mergedWallet.ownedCosmeticIds.includes('acc_hat_apprentice'),
+    true
+  );
+  assert.equal(
+    mergedWallet.ownedCosmeticIds.includes('acc_tie_house_sapphire_bronze'),
+    true
+  );
+
   // Toggling off the active accessory leaves null (0 accessories equipped)
-  const unequippedAcc = toggleEquipCoinCosmetic(buyAcc2.nextWallet, 'acc_scarf_guild');
+  const unequippedAcc = toggleEquipCoinCosmetic(buyAcc2.nextWallet, 'acc_scarf_guild', { planTier: 'free' });
   assert.equal(unequippedAcc.equippedAccessoryId, null);
   assert.equal(unequippedAcc.equippedFrameId, 'frame_royal_edition');
 
-  // Re-equipping an already owned accessory works without spending coins
-  const reEquipped = toggleEquipCoinCosmetic(unequippedAcc, 'acc_bowtie_emerald');
+  // Re-equipping an already owned classic accessory works without spending coins
+  const reEquipped = toggleEquipCoinCosmetic(unequippedAcc, 'acc_bowtie_emerald', { planTier: 'free' });
   assert.equal(reEquipped.equippedAccessoryId, 'acc_bowtie_emerald');
   assert.equal(reEquipped.balance, unequippedAcc.balance);
 
@@ -965,8 +1126,10 @@ test('Mascot bust accessories replace paid seals with 1-accessory cap, legacy se
     false
   );
 
-  // Board progression with equipped cosmetics produces the exact same step gain as unequipped state
+  // Board progression with equipped cosmetics produces the exact same step gain as unequipped state and preserves GameSaveData v6 19 keys
   const baseSave = createDefaultSaveData();
+  assert.equal(baseSave.version, 6);
+  assert.equal(Object.keys(baseSave).length, 19);
   const afterReward = grantBoardReward(baseSave, {
     operationId: 'test:trail-cosmetics-neutral',
     source: 'mission',
@@ -977,6 +1140,51 @@ test('Mascot bust accessories replace paid seals with 1-accessory cap, legacy se
   assert.equal(afterReward.nextState.board.totalSteps, baseSave.board.totalSteps + 2);
   assert.equal(Object.keys(afterReward.nextState).length, 19);
   assert.equal(afterReward.nextState.version, 6);
+});
+
+test('Mundo Bruxo special shop section and Premium upgrade gating are wired across Shop, App, Profile, and Premium modal', () => {
+  const shopSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/coins/CoinShopModal.tsx'),
+    'utf8'
+  );
+  const appSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/App.tsx'),
+    'utf8'
+  );
+  const profileSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProfileView.tsx'),
+    'utf8'
+  );
+  const premiumModalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PremiumFeatureModal.tsx'),
+    'utf8'
+  );
+
+  // Shop displays special Mundo Bruxo · Premium showcase + locked Free CTA + classic accessories section
+  assert.match(shopSrc, /data-testid="coin-shop-mundo-bruxo-section"/);
+  assert.match(shopSrc, /data-testid="coin-shop-mundo-bruxo-badge"/);
+  assert.match(shopSrc, /Mundo Bruxo · Premium/);
+  assert.match(shopSrc, /data-testid="coin-shop-classic-accessories-section"/);
+  assert.match(shopSrc, /data-testid=\{`coin-locked-premium-cosmetic-\$\{item\.id\}`\}/);
+  assert.match(shopSrc, /onRequestPremium\?\.\('premium_accessories'/);
+
+  // App gates both buy & equip handlers and passes plan-filtered accessory to MascotColorProvider
+  assert.match(appSrc, /canUsePremiumAccessories\(planEntitlement\.tier\)/);
+  assert.match(appSrc, /handleOpenPremiumModal\('premium_accessories'/);
+  assert.match(
+    appSrc,
+    /equippedAccessoryId=\{getEquippedAccessoryForPlan\(\s*coinWallet,\s*planEntitlement\.tier\s*\)\}/
+  );
+
+  // Profile filters equipped accessory for plan and locks Mundo Bruxo items on Free accounts
+  assert.match(
+    profileSrc,
+    /getEquippedAccessoryForPlan\(\s*coinWallet,\s*planTier\s*\)/
+  );
+  assert.match(profileSrc, /onRequestPremium\?\.\(\s*'premium_accessories'/);
+
+  // Premium modal renders contextual copy for premium_accessories
+  assert.match(premiumModalSrc, /highlightedFeature === 'premium_accessories'/);
 });
 
 test('Premium collector mascots (Lobo Encadernador & Tartaruga Astrônoma) receive noble presentation across Selector, Profile, Shop, and Board without hex clutter or step advantage', () => {
@@ -1580,6 +1788,221 @@ test('Map Challenge Chests: stay outside 160-tile count, unlock on reach/pass, s
   assert.match(appSrc, /onAcceptChallengeChest=\{handleAcceptChallengeChest\}/);
   assert.match(appSrc, /onSkipChallengeChest=\{handleSkipChallengeChest\}/);
   assert.match(appSrc, /onClaimChallengeChest=\{handleClaimChallengeChest\}/);
+});
+
+test('Flash-free startup hydration & timestamp-respecting merges preserve latest mascot, color, and accessory without overwriting newer edits', () => {
+  const uid = 'uid_flash_free_test';
+
+  // 1. mergeCoinWallets respects updatedAt: newer local edits (including explicit unequip & default color reset) are never overwritten by older state
+  let baseWallet = creditCoinsIdempotent(createDefaultCoinWallet(uid), {
+    operationId: 'seed:flash-free',
+    source: 'session',
+    amount: 400,
+    title: 'Seed',
+    nowIso: '2026-06-01T10:00:00.000Z',
+  }).nextWallet;
+  baseWallet = purchaseCoinCosmetic(baseWallet, 'acc_glasses_round_scholar', {
+    planTier: 'premium',
+    nowIso: '2026-06-01T10:01:00.000Z',
+  }).nextWallet;
+  baseWallet = purchaseCoinCosmetic(baseWallet, 'pawn_color_owl_gray', {
+    planTier: 'premium',
+    nowIso: '2026-06-01T10:02:00.000Z',
+  }).nextWallet;
+
+  // Older snapshot has glasses + gray owl; newer snapshot equips pointed hat + resets owl to default color
+  const olderSnapshot = baseWallet;
+  let newerSnapshot = purchaseCoinCosmetic(olderSnapshot, 'acc_hat_apprentice', {
+    planTier: 'premium',
+    nowIso: '2026-06-01T10:05:00.000Z',
+  }).nextWallet;
+  newerSnapshot = resetPawnDefaultColor(newerSnapshot, 'owl', {
+    planTier: 'premium',
+    nowIso: '2026-06-01T10:06:00.000Z',
+  });
+
+  // Merging (primary=older, secondary=newer) MUST keep newer's hat and default owl (no resurrection of gray owl!)
+  const mergedNewerSecondary = mergeCoinWallets(olderSnapshot, newerSnapshot, uid);
+  assert.equal(mergedNewerSecondary.equippedAccessoryId, 'acc_hat_apprentice');
+  assert.deepEqual(mergedNewerSecondary.equippedPawnColors.owl ?? [], []);
+
+  // Explicitly unequipping accessory in newer snapshot MUST stay null after merge with older snapshot
+  const unequippedNewer = toggleEquipCoinCosmetic(
+    newerSnapshot,
+    'acc_hat_apprentice',
+    {
+      planTier: 'premium',
+      nowIso: '2026-06-01T10:07:00.000Z',
+    }
+  );
+  assert.equal(unequippedNewer.equippedAccessoryId, null);
+  const mergedUnequip = mergeCoinWallets(olderSnapshot, unequippedNewer, uid);
+  assert.equal(mergedUnequip.equippedAccessoryId, null);
+
+  // Untouched default wallet created later NEVER wipes an existing populated wallet's cosmetics
+  const untouchedDefault = createDefaultCoinWallet(uid);
+  const mergedWithDefault = mergeCoinWallets(untouchedDefault, olderSnapshot, uid);
+  assert.equal(mergedWithDefault.equippedAccessoryId, 'acc_glasses_round_scholar');
+  assert.deepEqual(mergedWithDefault.equippedPawnColors.owl, ['pawn_color_owl_gray']);
+
+  // 2. mergeLocalAndCloudSaves preserves newer local mascot pawnId based on profile.updatedAt while preserving GameSaveData v6 19 keys
+  const baseSave = grantBoardReward(createDefaultSaveData(uid), {
+    operationId: 'seed:flash-free-step',
+    source: 'mission',
+    sourceId: 's1',
+    title: 'Sessão',
+    steps: 3,
+  }).nextState;
+  const olderCloudSave = {
+    ...baseSave,
+    onboarded: true,
+    profile: {
+      ...baseSave.profile,
+      pawnId: 'owl' as const,
+      name: 'Leitor Antigo',
+      updatedAt: '2026-06-01T10:00:00.000Z',
+    },
+  };
+  const newerLocalSave = {
+    ...updatePlayerProfile(olderCloudSave, {
+      pawnId: 'fox',
+      name: 'Leitor Atualizado',
+    }),
+    profile: {
+      ...olderCloudSave.profile,
+      pawnId: 'fox' as const,
+      name: 'Leitor Atualizado',
+      updatedAt: '2026-06-01T10:10:00.000Z',
+    },
+  };
+  const mergedNewerLocalMascot = mergeLocalAndCloudSaves(
+    olderCloudSave,
+    newerLocalSave,
+    uid
+  );
+  assert.equal(mergedNewerLocalMascot.profile.pawnId, 'fox');
+  assert.equal(mergedNewerLocalMascot.profile.name, 'Leitor Atualizado');
+  assert.equal(mergedNewerLocalMascot.version, 6);
+  assert.equal(Object.keys(mergedNewerLocalMascot).length, 19);
+
+  // Conversely, when cloud profile is newer, cloud pawnId wins
+  const newerCloudSave = {
+    ...olderCloudSave,
+    profile: {
+      ...olderCloudSave.profile,
+      pawnId: 'cat' as const,
+      updatedAt: '2026-06-01T10:20:00.000Z',
+    },
+  };
+  const mergedNewerCloudMascot = mergeLocalAndCloudSaves(
+    newerCloudSave,
+    newerLocalSave,
+    uid
+  );
+  assert.equal(mergedNewerCloudMascot.profile.pawnId, 'cat');
+
+  // 3. Synchronous localStorage plan entitlement & recolor cache hydration (with clean in-memory Storage mock)
+  const memStore = new Map<string, string>();
+  const prevWindow = (globalThis as Record<string, unknown>).window;
+  const prevLocalStorage = (globalThis as Record<string, unknown>).localStorage;
+  const mockStorage = {
+    getItem: (k: string) => memStore.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      memStore.set(k, String(v));
+    },
+    removeItem: (k: string) => {
+      memStore.delete(k);
+    },
+    clear: () => memStore.clear(),
+    key: (i: number) => Array.from(memStore.keys())[i] ?? null,
+    get length() {
+      return memStore.size;
+    },
+  };
+  (globalThis as Record<string, unknown>).window = globalThis;
+  (globalThis as Record<string, unknown>).localStorage = mockStorage;
+  try {
+    // Uncached / local_reader strictly defaults to Free
+    assert.equal(loadCachedPlanEntitlement(DEFAULT_PLAYER_ID).tier, 'free');
+    assert.equal(loadCachedPlanEntitlement(uid).tier, 'free');
+
+    // Verified Premium entitlement caches synchronously & survives reload
+    saveCachedPlanEntitlement(uid, {
+      tier: 'premium',
+      source: 'manual_admin',
+      updatedAt: '2026-06-01T10:00:00.000Z',
+      note: 'verified',
+      updatedByUid: 'admin_1',
+      isCreatorOverride: false,
+    });
+    assert.equal(loadCachedPlanEntitlement(uid).tier, 'premium');
+
+    // Server revocation immediately overwrites cached entitlement back to Free
+    saveCachedPlanEntitlement(uid, {
+      tier: 'free',
+      source: 'default',
+      updatedAt: null,
+      note: null,
+      updatedByUid: null,
+      isCreatorOverride: false,
+    });
+    assert.equal(loadCachedPlanEntitlement(uid).tier, 'free');
+    clearCachedPlanEntitlement(uid);
+
+    // Persistent recolor cache hydrates synchronously from localStorage
+    const sampleDataUrl =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    seedRecoloredMascotCache(
+      '/mascots/coruja.png',
+      'owl',
+      ['pawn_color_owl_gray'],
+      sampleDataUrl
+    );
+    const hitBeforeClear = getCachedRecoloredMascotSrc(
+      '/mascots/coruja.png',
+      'owl',
+      ['pawn_color_owl_gray']
+    );
+    assert.equal(hitBeforeClear, sampleDataUrl);
+    clearRecolorCachesForTesting();
+    assert.equal(
+      getCachedRecoloredMascotSrc('/mascots/coruja.png', 'owl', [
+        'pawn_color_owl_gray',
+      ]),
+      null
+    );
+  } finally {
+    (globalThis as Record<string, unknown>).window = prevWindow;
+    (globalThis as Record<string, unknown>).localStorage = prevLocalStorage;
+  }
+
+  // 4. Source safeguards across App, CharacterMascots, and FriendsView
+  const appSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/App.tsx'),
+    'utf8'
+  );
+  const mascotsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/CharacterMascots.tsx'),
+    'utf8'
+  );
+  const friendsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/FriendsView.tsx'),
+    'utf8'
+  );
+
+  assert.match(appSrc, /loadCachedPlanEntitlement\(saveData\.profile\.id\)/);
+  assert.match(appSrc, /saveCachedPlanEntitlement\(cloudUser\.uid, resolved\)/);
+  assert.match(appSrc, /localProfileNewerThanCloud/);
+  assert.match(
+    appSrc,
+    /updatePlayerProfile\(prev, safePatch\),\s*\{\s*immediateCloudSync:\s*true\s*\}/
+  );
+  assert.match(appSrc, /const resolvedClubMembers = useMemo/);
+  assert.match(
+    mascotsSrc,
+    /data-recolor-pending=\{isRecolorPending \? 'true' : undefined\}/
+  );
+  assert.match(friendsSrc, /actorPawnId:\s*playerPawnId/);
 });
 
 

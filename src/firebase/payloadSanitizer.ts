@@ -323,6 +323,7 @@ export function sanitizeGameSaveForCloud(
       coverUrl: safeCover,
       rating: safeRating,
       sharedWithClub: Boolean(b.sharedWithClub),
+      ...(b.historicalArchive ? { historicalArchive: true } : {}),
       createdAt: clampString(b.createdAt || new Date().toISOString(), 64),
       updatedAt: clampString(
         b.updatedAt || b.completedAt || b.startedAt || b.createdAt || new Date().toISOString(),

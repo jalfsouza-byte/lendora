@@ -20,7 +20,16 @@ import type {
   FriendSharedProgress,
   Friendship,
   ReaderDirectoryEntry,
+  SocialReaction,
+  SocialReactionSourceContext,
+  SocialReactionTargetType,
+  SocialReactionType,
 } from '@/src/types/friends';
+import type { ClubSharedBook } from '@/src/types/club';
+import {
+  extractClubBookReactionsFromSharedDocs,
+  isClubChallengeMetaSharedBookDoc,
+} from './clubSharedBooksHelpers';
 
 export const FRIEND_SEARCH_MIN_CHARS = 2;
 export const FRIEND_SEARCH_MAX_RESULTS = 8;
@@ -642,4 +651,309 @@ export function isValidFriendBookReactionType(
   raw: unknown
 ): raw is FriendBookReactionType {
   return VALID_REACTION_TYPES.has(raw as FriendBookReactionType);
+}
+
+export const SOCIAL_REACTIONS_MAX_LIMIT = 80;
+export const FRIEND_SOCIAL_REACTIONS_FETCH_LIMIT = 30;
+
+const VALID_SOCIAL_TARGET_TYPES: ReadonlySet<SocialReactionTargetType> = new Set([
+  'friend_book',
+  'club_book',
+  'feed_activity',
+]);
+
+const VALID_SOCIAL_REACTION_TYPES: ReadonlySet<SocialReactionType> = new Set([
+  'like',
+  'loved',
+  'want_to_read',
+]);
+
+const VALID_SOCIAL_SOURCE_CONTEXTS: ReadonlySet<SocialReactionSourceContext> =
+  new Set(['friends', 'club']);
+
+const TARGET_TYPE_SHORT_CODE: Record<SocialReactionTargetType, string> = {
+  friend_book: 'fb',
+  club_book: 'cb',
+  feed_activity: 'fa',
+};
+
+const REACTION_TYPE_SHORT_CODE: Record<SocialReactionType, string> = {
+  like: 'lk',
+  loved: 'lv',
+  want_to_read: 'wt',
+};
+
+function fnv1aHex(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+export function isValidSocialTargetType(
+  raw: unknown
+): raw is SocialReactionTargetType {
+  return VALID_SOCIAL_TARGET_TYPES.has(raw as SocialReactionTargetType);
+}
+
+export function isValidSocialReactionType(
+  raw: unknown
+): raw is SocialReactionType {
+  return VALID_SOCIAL_REACTION_TYPES.has(raw as SocialReactionType);
+}
+
+export function isValidSocialSourceContext(
+  raw: unknown
+): raw is SocialReactionSourceContext {
+  return VALID_SOCIAL_SOURCE_CONTEXTS.has(raw as SocialReactionSourceContext);
+}
+
+export function sanitizeSocialColorHex(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : null;
+}
+
+export function sanitizeSocialTargetId(raw: string): string {
+  const cleaned = String(raw ?? '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_:-]/g, '_')
+    .slice(0, 128);
+  return cleaned || 'item';
+}
+
+export function sanitizeSocialTargetTitle(raw: string, fallback = 'Atividade'): string {
+  const cleaned = String(raw ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 140);
+  return cleaned || fallback;
+}
+
+/**
+ * Deterministic, collision-safe, rules-compliant doc ID for `/users/{targetUid}/socialReactions/{id}`.
+ * Strictly matches `^${reactorUid}__[a-zA-Z0-9_-]+$` and stays well under 128 chars.
+ */
+export function buildSocialReactionDocId(params: {
+  reactorUid: string;
+  targetType: SocialReactionTargetType;
+  targetId: string;
+  reactionType: SocialReactionType;
+}): string {
+  const targetId = sanitizeSocialTargetId(params.targetId);
+  const hash = fnv1aHex(`${params.targetType}:${targetId}`);
+  const tail = targetId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(-18);
+  const tCode = TARGET_TYPE_SHORT_CODE[params.targetType] ?? 'fa';
+  const rCode = REACTION_TYPE_SHORT_CODE[params.reactionType] ?? 'lk';
+  const raw = `${params.reactorUid}__${tCode}_${hash}_${tail}_${rCode}`;
+  return raw.slice(0, 128);
+}
+
+/**
+ * Builds the strict 12-key non-timestamp payload (+ createdAt = 13 keys) for `/users/{targetUid}/socialReactions/{id}`.
+ */
+export function buildSocialReactionPayload(params: {
+  targetUid: string;
+  reactorUid: string;
+  reactorNickname: string;
+  reactorPawnId: PawnId;
+  reactorColorHex?: string | null;
+  targetType: SocialReactionTargetType;
+  targetId: string;
+  targetTitle: string;
+  reactionType: SocialReactionType;
+  sourceContext: SocialReactionSourceContext;
+  clubId?: string | null;
+}): Omit<SocialReaction, 'createdAt'> {
+  const safeTargetId = sanitizeSocialTargetId(params.targetId);
+  const id = buildSocialReactionDocId({
+    reactorUid: params.reactorUid,
+    targetType: params.targetType,
+    targetId: safeTargetId,
+    reactionType: params.reactionType,
+  });
+  const sourceContext: SocialReactionSourceContext =
+    params.sourceContext === 'club' ? 'club' : 'friends';
+  const clubId =
+    sourceContext === 'club' && typeof params.clubId === 'string' && params.clubId.trim().length >= 8
+      ? params.clubId.trim().slice(0, 64)
+      : null;
+
+  return {
+    id,
+    targetUid: params.targetUid,
+    reactorUid: params.reactorUid,
+    reactorNickname: sanitizeFriendNickname(params.reactorNickname),
+    reactorPawnId: sanitizeFriendPawnId(params.reactorPawnId),
+    reactorColorHex: sanitizeSocialColorHex(params.reactorColorHex),
+    targetType: params.targetType,
+    targetId: safeTargetId,
+    targetTitle: sanitizeSocialTargetTitle(
+      params.targetTitle,
+      params.targetType === 'feed_activity' ? 'Atividade na trilha' : 'Livro compartilhado'
+    ),
+    reactionType: params.reactionType,
+    sourceContext,
+    clubId,
+  };
+}
+
+/**
+ * Rule-mirror validator for `/users/{userId}/socialReactions/{reactionId}`.
+ */
+export function isValidSocialReactionPayload(
+  data: Record<string, unknown>,
+  targetUid: string,
+  reactionId: string
+): boolean {
+  const keys = Object.keys(data);
+  if (keys.length !== 13) return false;
+  if (data.id !== reactionId || data.targetUid !== targetUid) return false;
+  if (!isValidFriendUid(data.reactorUid) || data.reactorUid === targetUid) {
+    return false;
+  }
+  const reactorUid = data.reactorUid as string;
+  if (!new RegExp(`^${reactorUid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}__[a-zA-Z0-9_-]+$`).test(reactionId)) {
+    return false;
+  }
+  if (reactionId.length > 128) return false;
+  if (
+    typeof data.reactorNickname !== 'string' ||
+    data.reactorNickname.length < 1 ||
+    data.reactorNickname.length > 40
+  ) {
+    return false;
+  }
+  if (!VALID_PAWNS.has(data.reactorPawnId as PawnId)) return false;
+  if (
+    data.reactorColorHex !== null &&
+    (typeof data.reactorColorHex !== 'string' ||
+      !/^#[0-9a-fA-F]{6}$/.test(data.reactorColorHex))
+  ) {
+    return false;
+  }
+  if (!isValidSocialTargetType(data.targetType)) return false;
+  if (
+    typeof data.targetId !== 'string' ||
+    data.targetId.length < 1 ||
+    data.targetId.length > 128 ||
+    !/^[a-zA-Z0-9_:-]+$/.test(data.targetId)
+  ) {
+    return false;
+  }
+  if (
+    typeof data.targetTitle !== 'string' ||
+    data.targetTitle.length < 1 ||
+    data.targetTitle.length > 140
+  ) {
+    return false;
+  }
+  if (!isValidSocialReactionType(data.reactionType)) return false;
+  if (!isValidSocialSourceContext(data.sourceContext)) return false;
+  if (data.sourceContext === 'friends' && data.clubId !== null) return false;
+  if (
+    data.sourceContext === 'club' &&
+    (typeof data.clubId !== 'string' ||
+      data.clubId.length < 8 ||
+      data.clubId.length > 64 ||
+      !/^[a-zA-Z0-9_-]+$/.test(data.clubId))
+  ) {
+    return false;
+  }
+  return Boolean(data.createdAt);
+}
+
+/**
+ * Merges persisted recipient `SocialReaction` records for books (`friend_book` / `club_book`)
+ * with live active club reactions from `clubSharedBooks` (for legacy/immediate coverage),
+ * keyed by the owner's local `book.id` (`sourceBookId`).
+ */
+export function groupReceivedBookReactionsByBookId(params: {
+  socialReactions: SocialReaction[];
+  clubSharedBooks?: ClubSharedBook[];
+  activeClubMemberUids?: Iterable<string>;
+  ownerUid?: string | null;
+}): Record<string, SocialReaction[]> {
+  const byBookId: Record<string, SocialReaction[]> = {};
+  const seenKeys = new Set<string>();
+
+  const pushReaction = (bookId: string, item: SocialReaction) => {
+    if (!bookId) return;
+    const dedupeKey = `${bookId}::${item.reactorUid}::${item.reactionType}`;
+    if (seenKeys.has(dedupeKey)) return;
+    seenKeys.add(dedupeKey);
+    const list = byBookId[bookId] ?? (byBookId[bookId] = []);
+    list.push(item);
+  };
+
+  for (const r of params.socialReactions) {
+    if (r.targetType !== 'friend_book' && r.targetType !== 'club_book') continue;
+    pushReaction(r.targetId, r);
+  }
+
+  // Fallback merge from live clubSharedBooks stream (covers pre-existing club reactions too)
+  if (params.ownerUid && params.clubSharedBooks && params.clubSharedBooks.length > 0) {
+    const bookBySharedId = new Map<string, ClubSharedBook>();
+    for (const doc of params.clubSharedBooks) {
+      if (isClubChallengeMetaSharedBookDoc(doc)) continue;
+      if (doc.ownerUid === params.ownerUid) {
+        bookBySharedId.set(doc.id, doc);
+      }
+    }
+
+    const clubReactions = extractClubBookReactionsFromSharedDocs({
+      sharedBooks: params.clubSharedBooks,
+      activeMemberUids: params.activeClubMemberUids,
+    });
+    for (const cr of clubReactions) {
+      if (cr.targetOwnerUid !== params.ownerUid) continue;
+      const targetBook = bookBySharedId.get(cr.targetBookId);
+      if (!targetBook) continue;
+      const reactionType: SocialReactionType =
+        cr.reactionType === 'love' ? 'loved' : 'want_to_read';
+      pushReaction(targetBook.sourceBookId, {
+        id: buildSocialReactionDocId({
+          reactorUid: cr.reactorUid,
+          targetType: 'club_book',
+          targetId: targetBook.sourceBookId,
+          reactionType,
+        }),
+        targetUid: params.ownerUid,
+        reactorUid: cr.reactorUid,
+        reactorNickname: cr.reactorNickname,
+        reactorPawnId: cr.reactorPawnId,
+        reactorColorHex: null,
+        targetType: 'club_book',
+        targetId: targetBook.sourceBookId,
+        targetTitle: targetBook.title,
+        reactionType,
+        sourceContext: 'club',
+        clubId: cr.clubId,
+        createdAt: cr.updatedAt,
+      });
+    }
+  }
+
+  for (const list of Object.values(byBookId)) {
+    list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  return byBookId;
+}
+
+export function countUnreadSocialReactions(
+  reactions: SocialReaction[],
+  lastSeenMs: number
+): number {
+  if (!reactions.length) return 0;
+  let count = 0;
+  for (const r of reactions) {
+    const ms = Date.parse(r.createdAt);
+    if (Number.isFinite(ms) && ms > lastSeenMs) {
+      count += 1;
+    }
+  }
+  return count;
 }

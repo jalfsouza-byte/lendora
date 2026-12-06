@@ -343,11 +343,93 @@ export function getPremiumFallbackSvgPalette(
 }
 
 // =============================================================================
-// Browser Canvas Cache (zero extra network calls, runs once per variant combo)
+// Browser Canvas Cache + Persistent localStorage LRU (0ms synchronous hydration
+// on reload — eliminates temporary flash of uncolored default mascot PNG)
 // =============================================================================
+
+const RECOLOR_STORAGE_KEY = 'aventura_entre_paginas:mascot_recolor_cache_v1';
+const RECOLOR_STORAGE_MAX_ENTRIES = 6;
 
 const recolorDataUrlCache = new Map<string, string>();
 const recolorInFlight = new Map<string, Promise<string>>();
+
+interface PersistedRecolorCacheEntry {
+  key: string;
+  dataUrl: string;
+  ts: number;
+}
+
+function readPersistedRecolorEntries(): PersistedRecolorCacheEntry[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return [];
+  }
+  try {
+    const raw = localStorage.getItem(RECOLOR_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is PersistedRecolorCacheEntry =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof item.key === 'string' &&
+        typeof item.dataUrl === 'string' &&
+        item.dataUrl.startsWith('data:image/') &&
+        typeof item.ts === 'number'
+    );
+  } catch {
+    return [];
+  }
+}
+
+function readPersistedRecolorDataUrl(cacheKey: string): string | null {
+  const entries = readPersistedRecolorEntries();
+  const match = entries.find((item) => item.key === cacheKey);
+  return match ? match.dataUrl : null;
+}
+
+function writePersistedRecolorDataUrl(cacheKey: string, dataUrl: string): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
+  if (!dataUrl.startsWith('data:image/')) return;
+  try {
+    const existing = readPersistedRecolorEntries().filter(
+      (item) => item.key !== cacheKey
+    );
+    const next: PersistedRecolorCacheEntry[] = [
+      { key: cacheKey, dataUrl, ts: Date.now() },
+      ...existing,
+    ].slice(0, RECOLOR_STORAGE_MAX_ENTRIES);
+
+    // Gracefully shed oldest entries if localStorage quota is tight
+    for (let limit = next.length; limit >= 1; limit -= 1) {
+      try {
+        localStorage.setItem(
+          RECOLOR_STORAGE_KEY,
+          JSON.stringify(next.slice(0, limit))
+        );
+        return;
+      } catch {
+        // retry with fewer cached entries
+      }
+    }
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+export function clearRecolorCachesForTesting(): void {
+  recolorDataUrlCache.clear();
+  recolorInFlight.clear();
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(RECOLOR_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 export function getRecolorCacheKey(
   imageSrc: string,
@@ -364,11 +446,28 @@ export function getCachedRecoloredMascotSrc(
   activeVariants: readonly PawnColorCosmeticId[]
 ): string | null {
   if (!activeVariants || activeVariants.length === 0) return imageSrc;
-  return (
-    recolorDataUrlCache.get(
-      getRecolorCacheKey(imageSrc, pawnId, activeVariants)
-    ) ?? null
-  );
+  const cacheKey = getRecolorCacheKey(imageSrc, pawnId, activeVariants);
+  const memHit = recolorDataUrlCache.get(cacheKey);
+  if (memHit) return memHit;
+
+  const persistedHit = readPersistedRecolorDataUrl(cacheKey);
+  if (persistedHit) {
+    recolorDataUrlCache.set(cacheKey, persistedHit);
+    return persistedHit;
+  }
+  return null;
+}
+
+export function seedRecoloredMascotCache(
+  imageSrc: string,
+  pawnId: PawnId,
+  activeVariants: readonly PawnColorCosmeticId[],
+  dataUrl: string
+): void {
+  if (!activeVariants || activeVariants.length === 0) return;
+  const cacheKey = getRecolorCacheKey(imageSrc, pawnId, activeVariants);
+  recolorDataUrlCache.set(cacheKey, dataUrl);
+  writePersistedRecolorDataUrl(cacheKey, dataUrl);
 }
 
 export function recolorMascotImageDataUrl(
@@ -380,7 +479,7 @@ export function recolorMascotImageDataUrl(
     return Promise.resolve(imageSrc);
   }
   const cacheKey = getRecolorCacheKey(imageSrc, pawnId, activeVariants);
-  const cached = recolorDataUrlCache.get(cacheKey);
+  const cached = getCachedRecoloredMascotSrc(imageSrc, pawnId, activeVariants);
   if (cached) return Promise.resolve(cached);
 
   const pending = recolorInFlight.get(cacheKey);
@@ -395,8 +494,8 @@ export function recolorMascotImageDataUrl(
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        // Render at up to 320px for crisp Retina avatars with instant <5ms pixel processing
-        const maxDim = 320;
+        // Render at up to 280px for crisp Retina avatars with instant <5ms pixel processing & compact localStorage footprint
+        const maxDim = 280;
         const scale = Math.min(
           1,
           maxDim / Math.max(img.naturalWidth || maxDim, img.naturalHeight || maxDim)
@@ -433,6 +532,7 @@ export function recolorMascotImageDataUrl(
         ctx.putImageData(imageData, 0, 0);
         const dataUrl = canvas.toDataURL('image/png');
         recolorDataUrlCache.set(cacheKey, dataUrl);
+        writePersistedRecolorDataUrl(cacheKey, dataUrl);
         resolve(dataUrl);
       } catch {
         resolve(imageSrc);
@@ -450,3 +550,15 @@ export function recolorMascotImageDataUrl(
   recolorInFlight.set(cacheKey, task);
   return task;
 }
+
+export function preloadRecoloredMascot(
+  imageSrc: string,
+  pawnId: PawnId,
+  activeVariants: readonly PawnColorCosmeticId[]
+): void {
+  if (!activeVariants || activeVariants.length === 0) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (getCachedRecoloredMascotSrc(imageSrc, pawnId, activeVariants)) return;
+  void recolorMascotImageDataUrl(imageSrc, pawnId, activeVariants).catch(() => {});
+}
+

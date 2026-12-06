@@ -2,6 +2,8 @@ import type { PawnId } from '@/src/types/game';
 
 export type CoinCosmeticKind = 'accessory' | 'frame' | 'pawn_color';
 
+export type CoinCosmeticCollection = 'classic' | 'mundo_bruxo';
+
 export type PawnColorSlot = 'primary_color' | 'metallic_finish';
 
 export type MascotAccessoryCosmeticId =
@@ -10,7 +12,14 @@ export type MascotAccessoryCosmeticId =
   | 'acc_necklace_medallion'
   | 'acc_necklace_pearls'
   | 'acc_scarf_guild'
-  | 'acc_vest_chronicle';
+  | 'acc_vest_chronicle'
+  | 'acc_glasses_round_scholar'
+  | 'acc_tie_house_burgundy_gold'
+  | 'acc_tie_house_emerald_silver'
+  | 'acc_tie_house_sapphire_bronze'
+  | 'acc_tie_house_amber_obsidian'
+  | 'acc_scarf_academy_striped'
+  | 'acc_hat_apprentice';
 
 export type PawnColorCosmeticId =
   | 'pawn_color_owl_gray'
@@ -46,6 +55,10 @@ export interface CoinCosmeticDefinition {
   colorSlot?: PawnColorSlot;
   /** Visual swatch color representing the new color applied */
   swatchHex?: string;
+  /** Optional special thematic collection (e.g. 'mundo_bruxo') */
+  collection?: CoinCosmeticCollection;
+  /** True when purchasing/equipping this cosmetic requires an active Premium plan */
+  requiresPremium?: boolean;
   /** True for Wolf / Turtle color variants whose base mascot is Premium */
   requiresPremiumPawn?: boolean;
 }

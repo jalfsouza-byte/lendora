@@ -95,6 +95,10 @@ export const PremiumFeatureModal: React.FC<PremiumFeatureModalProps> = ({
       ? contextLabel
         ? `Cor "${contextLabel}" é exclusiva Premium`
         : 'Variações de cor são exclusivas Premium'
+      : highlightedFeature === 'premium_accessories'
+      ? contextLabel
+        ? `${contextLabel} é exclusivo Premium`
+        : 'Coleção Mundo Bruxo é exclusiva Premium'
       : highlightedFeature === 'dual_clubs'
       ? 'Clube próprio + 1 externo é Premium'
       : isPremium

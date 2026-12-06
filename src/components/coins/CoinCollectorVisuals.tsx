@@ -45,11 +45,73 @@ export const CoinIcon: React.FC<{ className?: string }> = ({
   </svg>
 );
 
+export type MascotAccessoryPlacement = 'bust' | 'eyes' | 'head';
+
 export interface MascotBustAccessoryCalibration {
   /** Vertical offset in viewBox (0..100) units to sit cleanly below each mascot's chin */
   offsetY: number;
   /** Subtle uniform scale around (50, 64) to match shoulder/chest proportion */
   scale: number;
+}
+
+export interface MascotEyesAccessoryCalibration {
+  leftCx: number;
+  rightCx: number;
+  cy: number;
+  radius: number;
+  bridgeArcY: number;
+  templeSpread: number;
+  /** Thin dark ink rim with optional subtle antique brass inner glint for mascots that already feature dark eye outlines */
+  brassHighlight: boolean;
+}
+
+export interface MascotHeadAccessoryCalibration {
+  cx: number;
+  brimY: number;
+  scale: number;
+  rotateDeg: number;
+}
+
+interface HouseTiePalette {
+  bladeFill: string;
+  knotFill: string;
+  stripeFill: string;
+  stripeAccentFill: string;
+}
+
+const HOUSE_TIE_PALETTES: Partial<Record<MascotAccessoryCosmeticId, HouseTiePalette>> = {
+  acc_tie_house_burgundy_gold: {
+    bladeFill: '#7A1C24',
+    knotFill: '#92232D',
+    stripeFill: '#F2C14E',
+    stripeAccentFill: '#FAF0C8',
+  },
+  acc_tie_house_emerald_silver: {
+    bladeFill: '#14593C',
+    knotFill: '#1B6E4B',
+    stripeFill: '#DCE2E8',
+    stripeAccentFill: '#F6F8FA',
+  },
+  acc_tie_house_sapphire_bronze: {
+    bladeFill: '#1D4273',
+    knotFill: '#27548F',
+    stripeFill: '#C88446',
+    stripeAccentFill: '#E8B67D',
+  },
+  acc_tie_house_amber_obsidian: {
+    bladeFill: '#E5AE24',
+    knotFill: '#F2BE38',
+    stripeFill: '#2B2521',
+    stripeAccentFill: '#4A403A',
+  },
+};
+
+export function getAccessoryPlacement(
+  accessoryId: CoinCosmeticId | string | null | undefined
+): MascotAccessoryPlacement {
+  if (accessoryId === 'acc_glasses_round_scholar') return 'eyes';
+  if (accessoryId === 'acc_hat_apprentice') return 'head';
+  return 'bust';
 }
 
 /**
@@ -77,6 +139,104 @@ export function getAccessoryBustCalibration(
   }
 }
 
+/**
+ * Calibrated eye-frame coordinates per mascot (in 100×100 square bust space)
+ * so classic thin-rimmed round glasses frame each mascot's eyes cleanly
+ * without obstructing pupils, expressions, beaks, snouts, or whiskers.
+ */
+export function getAccessoryEyesCalibration(
+  pawnId: PawnId
+): MascotEyesAccessoryCalibration {
+  switch (pawnId) {
+    case 'fox':
+      return {
+        leftCx: 40.4,
+        rightCx: 59.6,
+        cy: 43.0,
+        radius: 6.8,
+        bridgeArcY: 41.6,
+        templeSpread: 6.5,
+        brassHighlight: false,
+      };
+    case 'cat':
+      return {
+        leftCx: 41.0,
+        rightCx: 59.0,
+        cy: 37.5,
+        radius: 7.0,
+        bridgeArcY: 36.2,
+        templeSpread: 6.4,
+        brassHighlight: false,
+      };
+    case 'frog':
+      return {
+        leftCx: 37.6,
+        rightCx: 62.4,
+        cy: 23.8,
+        radius: 5.7,
+        bridgeArcY: 22.0,
+        templeSpread: 4.0,
+        brassHighlight: false,
+      };
+    case 'wolf':
+      return {
+        leftCx: 42.0,
+        rightCx: 58.0,
+        cy: 36.6,
+        radius: 7.1,
+        bridgeArcY: 35.4,
+        templeSpread: 5.4,
+        brassHighlight: true,
+      };
+    case 'turtle':
+      return {
+        leftCx: 39.8,
+        rightCx: 60.2,
+        cy: 32.6,
+        radius: 7.3,
+        bridgeArcY: 31.2,
+        templeSpread: 5.0,
+        brassHighlight: false,
+      };
+    case 'owl':
+    default:
+      return {
+        leftCx: 42.1,
+        rightCx: 57.9,
+        cy: 33.6,
+        radius: 7.3,
+        bridgeArcY: 32.6,
+        templeSpread: 4.8,
+        brassHighlight: true,
+      };
+  }
+}
+
+/**
+ * Calibrated crown placement per mascot (in 100×100 square bust space)
+ * so the discreet pointed apprentice hat sits between ears/eye-bumps or atop
+ * the smooth dome without conflicting with ears, beak, snout, or turtle shell.
+ */
+export function getAccessoryHeadCalibration(
+  pawnId: PawnId
+): MascotHeadAccessoryCalibration {
+  switch (pawnId) {
+    case 'fox':
+      return { cx: 50, brimY: 23.0, scale: 0.64, rotateDeg: -3 };
+    case 'cat':
+      return { cx: 50, brimY: 22.5, scale: 0.62, rotateDeg: -3 };
+    case 'frog':
+      return { cx: 50, brimY: 20.5, scale: 0.56, rotateDeg: -5 };
+    case 'wolf':
+      return { cx: 50, brimY: 19.0, scale: 0.62, rotateDeg: -3 };
+    case 'turtle':
+      return { cx: 50, brimY: 18.0, scale: 0.76, rotateDeg: -4 };
+    case 'owl':
+    default:
+      return { cx: 50, brimY: 16.5, scale: 0.66, rotateDeg: -4 };
+  }
+}
+
 function isMascotAccessoryId(
   id: CoinCosmeticId | string | null | undefined
 ): id is MascotAccessoryCosmeticId {
@@ -86,13 +246,110 @@ function isMascotAccessoryId(
 }
 
 /**
- * Crisp standalone editorial inline SVG icon representing a mascot bust accessory
+ * Crisp standalone editorial inline SVG icon representing a mascot accessory
  * (used in Profile badges and compact labels).
  */
 export const MascotAccessoryGlyph: React.FC<{
   accessoryId: CoinCosmeticId;
   className?: string;
 }> = ({ accessoryId, className = 'w-5 h-5' }) => {
+  if (accessoryId === 'acc_glasses_round_scholar') {
+    return (
+      <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+        <line x1="2.5" y1="15.5" x2="5" y2="15.5" stroke="#231B15" strokeWidth="1.9" strokeLinecap="round" />
+        <line x1="27" y1="15.5" x2="29.5" y2="15.5" stroke="#231B15" strokeWidth="1.9" strokeLinecap="round" />
+        <circle cx="10.2" cy="16" r="5.3" fill="#FAF5E8" fillOpacity="0.45" stroke="#231B15" strokeWidth="2" />
+        <circle cx="21.8" cy="16" r="5.3" fill="#FAF5E8" fillOpacity="0.45" stroke="#231B15" strokeWidth="2" />
+        <path d="M15.4 15.5Q16 14.3 16.6 15.5" fill="none" stroke="#231B15" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M7.8 13.7a2.8 2.8 0 0 1 2.2-1" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M19.4 13.7a2.8 2.8 0 0 1 2.2-1" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  const houseTie = HOUSE_TIE_PALETTES[accessoryId as MascotAccessoryCosmeticId];
+  if (houseTie) {
+    return (
+      <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+        <polygon
+          points="13.5,10.5 18.5,10.5 21.2,23 16,28.2 10.8,23"
+          fill={houseTie.bladeFill}
+          stroke="#231B15"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <line x1="12.7" y1="15.2" x2="19.2" y2="13.2" stroke={houseTie.stripeFill} strokeWidth="2.3" />
+        <line x1="11.9" y1="20.1" x2="20.1" y2="17.8" stroke={houseTie.stripeFill} strokeWidth="2.3" />
+        <line x1="13.0" y1="24.5" x2="19.4" y2="22.6" stroke={houseTie.stripeFill} strokeWidth="2" />
+        <polygon
+          points="11.8,4.8 20.2,4.8 18.5,10.8 13.5,10.8"
+          fill={houseTie.knotFill}
+          stroke="#231B15"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (accessoryId === 'acc_scarf_academy_striped') {
+    return (
+      <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+        <path
+          d="M17.5 15h7v10.8l-1.4-1.2-1.4 1.3-1.4-1.3-1.4 1.3-1.4-1.2V15Z"
+          fill="#7A1C24"
+          stroke="#231B15"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <rect x="18.5" y="18.2" width="5" height="2.4" fill="#F2C14E" />
+        <rect x="18.5" y="22.1" width="5" height="2" fill="#F2C14E" />
+        <rect
+          x="4.5"
+          y="9.2"
+          width="23"
+          height="8"
+          rx="4"
+          fill="#7A1C24"
+          stroke="#231B15"
+          strokeWidth="2"
+        />
+        <rect x="9.2" y="10.2" width="3.2" height="6" fill="#F2C14E" />
+        <rect x="15.4" y="10.2" width="3.2" height="6" fill="#F2C14E" />
+        <rect x="21.5" y="10.2" width="2.8" height="6" fill="#F2C14E" />
+      </svg>
+    );
+  }
+
+  if (accessoryId === 'acc_hat_apprentice') {
+    return (
+      <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+        <path
+          d="M4 23.2Q16 26.8 28 23.2Q28.8 20.6 24.4 19.6Q16 17.8 7.6 19.6Q3.2 20.6 4 23.2Z"
+          fill="#382B47"
+          stroke="#231B15"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8.8 19.8C10.5 12.6 13.5 7 19.2 5.4C22.2 4.5 24 6.6 22.3 8.8C20.8 10.6 21.8 15.2 23.4 19.8Z"
+          fill="#473759"
+          stroke="#231B15"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9.6 19.4Q16 21 22.6 19.4L21.9 16.5Q16 18 10.3 16.5Z"
+          fill="#E5B53B"
+          stroke="#231B15"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <rect x="14.2" y="16.8" width="3.6" height="2.8" rx="0.6" fill="#FAF5E8" stroke="#231B15" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
   if (accessoryId === 'acc_bowtie_emerald') {
     return (
       <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
@@ -252,9 +509,9 @@ export const MascotAccessoryGlyph: React.FC<{
 };
 
 /**
- * Lightweight inline SVG bust accessory worn directly on the mascot's neck/chest.
- * Calibrated per mascot to sit strictly below the chin without obscuring faces
- * or altering the original mascot artwork. Purely visual (zero gameplay bonus).
+ * Lightweight inline SVG accessory worn directly on the mascot bust/eyes/head.
+ * Calibrated per mascot to sit cleanly without obscuring expressions or altering
+ * the original mascot artwork. Purely visual (zero gameplay bonus).
  */
 export const MascotBustAccessoryOverlay: React.FC<{
   pawnId: PawnId;
@@ -262,11 +519,337 @@ export const MascotBustAccessoryOverlay: React.FC<{
   compact?: boolean;
 }> = ({ pawnId, accessoryId, compact = false }) => {
   if (!isMascotAccessoryId(accessoryId)) return null;
-  const { offsetY, scale } = getAccessoryBustCalibration(pawnId);
+  const placement = getAccessoryPlacement(accessoryId);
   const strokeW = compact ? 2.8 : 2.3;
 
+  if (placement === 'eyes' && accessoryId === 'acc_glasses_round_scholar') {
+    const cal = getAccessoryEyesCalibration(pawnId);
+    const rimStrokeW = compact ? 2.1 : 1.7;
+    const leftInnerX = cal.leftCx + cal.radius;
+    const rightInnerX = cal.rightCx - cal.radius;
+    const leftOuterX = cal.leftCx - cal.radius;
+    const rightOuterX = cal.rightCx + cal.radius;
+
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        data-testid="mascot-bust-accessory-overlay"
+        data-accessory-id={accessoryId}
+        data-accessory-placement="eyes"
+        className="pointer-events-none absolute inset-0 w-full h-full z-10 overflow-visible"
+      >
+        <g>
+          {/* Subtle temple arms hugging the sides of the head */}
+          <line
+            x1={Math.max(18, leftOuterX - cal.templeSpread)}
+            y1={cal.cy - 0.6}
+            x2={leftOuterX}
+            y2={cal.cy - 0.3}
+            stroke="#231B15"
+            strokeWidth={rimStrokeW}
+            strokeLinecap="round"
+          />
+          <line
+            x1={rightOuterX}
+            y1={cal.cy - 0.3}
+            x2={Math.min(82, rightOuterX + cal.templeSpread)}
+            y2={cal.cy - 0.6}
+            stroke="#231B15"
+            strokeWidth={rimStrokeW}
+            strokeLinecap="round"
+          />
+
+          {/* Curved nose bridge */}
+          <path
+            d={`M ${leftInnerX} ${cal.cy - 0.2} Q 50 ${cal.bridgeArcY} ${rightInnerX} ${cal.cy - 0.2}`}
+            fill="none"
+            stroke="#231B15"
+            strokeWidth={rimStrokeW}
+            strokeLinecap="round"
+          />
+
+          {/* Left & right thin-rimmed circular lenses (transparent so eyes stay 100% expressive) */}
+          <circle
+            cx={cal.leftCx}
+            cy={cal.cy}
+            r={cal.radius}
+            fill="#FAF5E8"
+            fillOpacity="0.12"
+            stroke="#231B15"
+            strokeWidth={rimStrokeW}
+          />
+          <circle
+            cx={cal.rightCx}
+            cy={cal.cy}
+            r={cal.radius}
+            fill="#FAF5E8"
+            fillOpacity="0.12"
+            stroke="#231B15"
+            strokeWidth={rimStrokeW}
+          />
+
+          {/* Subtle antique-brass inner rim accent for crisp separation on mascots with dark eye rings */}
+          {cal.brassHighlight && (
+            <>
+              <circle
+                cx={cal.leftCx}
+                cy={cal.cy}
+                r={cal.radius + 0.9}
+                fill="none"
+                stroke="#E5B53B"
+                strokeWidth={compact ? 1.15 : 0.95}
+                opacity="0.92"
+              />
+              <circle
+                cx={cal.rightCx}
+                cy={cal.cy}
+                r={cal.radius + 0.9}
+                fill="none"
+                stroke="#E5B53B"
+                strokeWidth={compact ? 1.15 : 0.95}
+                opacity="0.92"
+              />
+              <path
+                d={`M ${leftInnerX} ${cal.cy - 0.2} Q 50 ${cal.bridgeArcY} ${rightInnerX} ${cal.cy - 0.2}`}
+                fill="none"
+                stroke="#E5B53B"
+                strokeWidth={compact ? 1.0 : 0.85}
+                strokeLinecap="round"
+              />
+            </>
+          )}
+
+          {/* Crisp tiny upper-left glass specular glint (far from center pupils) */}
+          <path
+            d={`M ${cal.leftCx - cal.radius * 0.56} ${cal.cy - cal.radius * 0.36} A ${cal.radius * 0.65} ${cal.radius * 0.65} 0 0 1 ${cal.leftCx - cal.radius * 0.16} ${cal.cy - cal.radius * 0.64}`}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity="0.7"
+            strokeWidth={compact ? 1.15 : 1.0}
+            strokeLinecap="round"
+          />
+          <path
+            d={`M ${cal.rightCx - cal.radius * 0.56} ${cal.cy - cal.radius * 0.36} A ${cal.radius * 0.65} ${cal.radius * 0.65} 0 0 1 ${cal.rightCx - cal.radius * 0.16} ${cal.cy - cal.radius * 0.64}`}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity="0.7"
+            strokeWidth={compact ? 1.15 : 1.0}
+            strokeLinecap="round"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  if (placement === 'head' && accessoryId === 'acc_hat_apprentice') {
+    const headCal = getAccessoryHeadCalibration(pawnId);
+    const hatStrokeW = compact ? 3.2 : 2.6;
+
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        data-testid="mascot-bust-accessory-overlay"
+        data-accessory-id={accessoryId}
+        data-accessory-placement="head"
+        className="pointer-events-none absolute inset-0 w-full h-full z-10 overflow-visible"
+      >
+        <g
+          transform={`translate(${headCal.cx} ${headCal.brimY}) rotate(${headCal.rotateDeg}) scale(${headCal.scale}) translate(-50 0)`}
+        >
+          {/* Curved felt brim */}
+          <path
+            d="M27.5 1.2Q50 6 72.5 1.2Q74.4 -2.8 66.8 -4.6Q50 -7.6 33.2 -4.6Q25.6 -2.8 27.5 1.2Z"
+            fill="#382B47"
+            stroke="#231B15"
+            strokeWidth={hatStrokeW}
+            strokeLinejoin="round"
+          />
+          {/* Gently bent pointed wizard cone */}
+          <path
+            d="M35.5 -4.2C38.5 -14.5 43.8 -23.5 53.5 -26.2C58.8 -27.7 62.6 -24.2 59.5 -20.2C56.8 -16.8 59.4 -10.2 64.5 -4.2Z"
+            fill="#473759"
+            stroke="#231B15"
+            strokeWidth={hatStrokeW}
+            strokeLinejoin="round"
+          />
+          {/* Cozy stitched crown highlight crease */}
+          <path
+            d="M42.5 -10.5C45.2 -16.2 48.8 -20.5 53.8 -22.2"
+            fill="none"
+            stroke="#6A5682"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          {/* Warm golden apprentice hatband */}
+          <path
+            d="M36.4 -4.2Q50 -1.2 63.6 -4.2L62.3 -8.8Q50 -6 37.7 -8.8Z"
+            fill="#E5B53B"
+            stroke="#231B15"
+            strokeWidth={compact ? 2.4 : 2.0}
+            strokeLinejoin="round"
+          />
+          {/* Center brass buckle */}
+          <rect
+            x="46.6"
+            y="-8.2"
+            width="6.8"
+            height="5.2"
+            rx="1.2"
+            fill="#FAF5E8"
+            stroke="#231B15"
+            strokeWidth={compact ? 2.1 : 1.7}
+          />
+          <rect
+            x="48.5"
+            y="-6.9"
+            width="3"
+            height="2.6"
+            rx="0.5"
+            fill="#382B47"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  const { offsetY, scale } = getAccessoryBustCalibration(pawnId);
+
+  const renderHouseTie = (palette: HouseTiePalette) => (
+    <g>
+      {/* Tapered house tie blade */}
+      <polygon
+        points="46.2,65.2 53.8,65.2 56.8,79.2 50,85 43.2,79.2"
+        fill={palette.bladeFill}
+        stroke="#231B15"
+        strokeWidth={strokeW}
+        strokeLinejoin="round"
+      />
+      {/* Crisp alternating diagonal house stripes (mathematically bounded inside the blade, zero clipPath IDs) */}
+      <line
+        x1="46.1"
+        y1="70.4"
+        x2="54.2"
+        y2="68.2"
+        stroke={palette.stripeFill}
+        strokeWidth="2.35"
+        strokeLinecap="butt"
+      />
+      <line
+        x1="45.1"
+        y1="75.3"
+        x2="55.3"
+        y2="72.6"
+        stroke={palette.stripeFill}
+        strokeWidth="2.35"
+        strokeLinecap="butt"
+      />
+      <line
+        x1="44.3"
+        y1="79.7"
+        x2="55.9"
+        y2="76.7"
+        stroke={palette.stripeFill}
+        strokeWidth="2.2"
+        strokeLinecap="butt"
+      />
+      {/* Delicate secondary thread glint beside middle house stripe */}
+      <line
+        x1="45.6"
+        y1="72.8"
+        x2="54.7"
+        y2="70.4"
+        stroke={palette.stripeAccentFill}
+        strokeWidth="0.9"
+        opacity="0.7"
+      />
+      {/* Re-stroke blade perimeter cleanly over stripe ends so #231B15 ink outline stays razor-sharp */}
+      <polygon
+        points="46.2,65.2 53.8,65.2 56.8,79.2 50,85 43.2,79.2"
+        fill="none"
+        stroke="#231B15"
+        strokeWidth={strokeW}
+        strokeLinejoin="round"
+      />
+      {/* Classic school collar knot */}
+      <polygon
+        points="44.6,59.8 55.4,59.8 53.7,66 46.3,66"
+        fill={palette.knotFill}
+        stroke="#231B15"
+        strokeWidth={strokeW}
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+
   const renderBustPiece = () => {
+    const houseTiePalette = HOUSE_TIE_PALETTES[accessoryId];
+    if (houseTiePalette) {
+      return renderHouseTie(houseTiePalette);
+    }
+
     switch (accessoryId) {
+      case 'acc_scarf_academy_striped':
+        return (
+          <g>
+            {/* Draped knit tail on right chest with two-color academy blocks & fringe tassels */}
+            <path
+              d="M54.5 67.2h10.2v13.2h-10.2V67.2Z"
+              fill="#7A1C24"
+              stroke="#231B15"
+              strokeWidth={strokeW}
+              strokeLinejoin="round"
+            />
+            <rect x="55.6" y="70.8" width="8" height="2.8" fill="#F2C14E" />
+            <rect x="55.6" y="76.2" width="8" height="2.6" fill="#F2C14E" />
+            {/* Re-stroke tail outline cleanly */}
+            <path
+              d="M54.5 67.2h10.2v13.2h-10.2V67.2Z"
+              fill="none"
+              stroke="#231B15"
+              strokeWidth={strokeW}
+              strokeLinejoin="round"
+            />
+            {/* Cozy gold fringe tassels */}
+            <path
+              d="M56.2 80.6v3.4M58.5 80.6v3.7M60.8 80.6v3.7M63.1 80.6v3.4"
+              stroke="#231B15"
+              strokeWidth={compact ? 2.4 : 2.1}
+              strokeLinecap="round"
+            />
+            <path
+              d="M56.2 80.8v3M58.5 80.8v3.3M60.8 80.8v3.3M63.1 80.8v3"
+              stroke="#F2C14E"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+            />
+            {/* Snug curved neck wrap below chin */}
+            <path
+              d="M28 60.8C36 65.2 64 65.2 72 60.8C74.2 63.8 73.4 68.8 70.2 70.3C61.8 73.8 38.2 73.8 29.8 70.3C26.6 68.8 25.8 63.8 28 60.8Z"
+              fill="#7A1C24"
+              stroke="#231B15"
+              strokeWidth={strokeW}
+              strokeLinejoin="round"
+            />
+            {/* Bold two-tone gold knit bands across collar wrap */}
+            <path
+              d="M36.5 63.8v7.1M44.2 64.9v7.2M52.4 64.9v7.2M60.8 64.2v7.0"
+              stroke="#F2C14E"
+              strokeWidth="3.3"
+              strokeLinecap="butt"
+            />
+            {/* Clean outer dark ink outline over bands */}
+            <path
+              d="M28 60.8C36 65.2 64 65.2 72 60.8C74.2 63.8 73.4 68.8 70.2 70.3C61.8 73.8 38.2 73.8 29.8 70.3C26.6 68.8 25.8 63.8 28 60.8Z"
+              fill="none"
+              stroke="#231B15"
+              strokeWidth={strokeW}
+              strokeLinejoin="round"
+            />
+          </g>
+        );
+
       case 'acc_bowtie_emerald':
         return (
           <g>
@@ -504,6 +1087,7 @@ export const MascotBustAccessoryOverlay: React.FC<{
       aria-hidden="true"
       data-testid="mascot-bust-accessory-overlay"
       data-accessory-id={accessoryId}
+      data-accessory-placement="bust"
       className="pointer-events-none absolute inset-0 w-full h-full z-10 overflow-visible"
     >
       <g

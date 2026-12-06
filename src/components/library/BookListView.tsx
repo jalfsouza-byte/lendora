@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChevronRight, Headphones, Star, Users } from 'lucide-react';
+import { ChevronRight, Headphones, Heart, Star, Users } from 'lucide-react';
 import type { Book } from '@/src/types/game';
+import type { SocialReaction } from '@/src/types/friends';
 import { BookCoverArtwork } from './BookCoverArtwork';
 import {
   BOOK_STATUS_LABELS,
@@ -11,12 +12,14 @@ import {
 interface BookListViewProps {
   books: Book[];
   selectedBookId: string | null;
+  bookReactionsByBookId?: Record<string, SocialReaction[]>;
   onSelectBook: (bookId: string) => void;
 }
 
 export const BookListView: React.FC<BookListViewProps> = ({
   books,
   selectedBookId,
+  bookReactionsByBookId = {},
   onSelectBook,
 }) => {
   return (
@@ -30,6 +33,11 @@ export const BookListView: React.FC<BookListViewProps> = ({
         const isSelected = selectedBookId === book.id;
         const pct = getBookProgressPercent(book);
         const updatedLabel = formatBookDatePtBr(book.updatedAt || book.createdAt);
+        const reactions = bookReactionsByBookId[book.id] ?? [];
+        const reactionCount = reactions.length;
+        const reactionNames = Array.from(
+          new Set(reactions.map((r) => r.reactorNickname))
+        ).join(', ');
 
         return (
           <div key={book.id} role="listitem">
@@ -59,18 +67,34 @@ export const BookListView: React.FC<BookListViewProps> = ({
                   <h3 className="font-display font-bold text-sm sm:text-base text-[#231B15] leading-snug line-clamp-2 sm:truncate">
                     {book.title}
                   </h3>
-                  {book.rating && book.rating >= 1 ? (
-                    <span
-                      aria-label={`Avaliação pessoal: ${book.rating} de 5 estrelas`}
-                      className="inline-flex items-center gap-0.5 font-mono text-xs font-bold text-[#8A5A00] tabular-nums shrink-0 pt-0.5"
-                    >
-                      <Star
-                        className="w-3.5 h-3.5 fill-[#F5CE52] text-[#8A5A00]"
-                        aria-hidden="true"
-                      />
-                      <span>{book.rating}/5</span>
-                    </span>
-                  ) : null}
+                  <div className="inline-flex items-center gap-2 shrink-0 pt-0.5">
+                    {reactionCount > 0 && (
+                      <span
+                        data-testid={`book-list-reactions-badge-${book.id}`}
+                        title={`Reações de ${reactionNames}`}
+                        aria-label={`${reactionCount} ${reactionCount === 1 ? 'reação' : 'reações'} de amigos e clubes`}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 font-mono text-[11px] font-extrabold text-[#B83220] tabular-nums"
+                      >
+                        <Heart
+                          className="w-3 h-3 fill-[#B83220] text-[#B83220]"
+                          aria-hidden="true"
+                        />
+                        <span>{reactionCount}</span>
+                      </span>
+                    )}
+                    {book.rating && book.rating >= 1 ? (
+                      <span
+                        aria-label={`Avaliação pessoal: ${book.rating} de 5 estrelas`}
+                        className="inline-flex items-center gap-0.5 font-mono text-xs font-bold text-[#8A5A00] tabular-nums"
+                      >
+                        <Star
+                          className="w-3.5 h-3.5 fill-[#F5CE52] text-[#8A5A00]"
+                          aria-hidden="true"
+                        />
+                        <span>{book.rating}/5</span>
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C4C40]">

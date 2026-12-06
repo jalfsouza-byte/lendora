@@ -17,6 +17,7 @@ import type {
 } from '@/src/types/game';
 import {
   canUsePawnColorCustomization,
+  canUsePremiumAccessories,
   type UserPlanTier,
 } from '@/src/types/plan';
 import {
@@ -121,6 +122,79 @@ export const COIN_COSMETIC_CATALOG: readonly CoinCosmeticDefinition[] = [
     description: 'Peça leve de busto em camurça com lapelas claras e botões de latão nas laterais do peito.',
     cost: 60,
     accentHex: '#9A6305',
+  },
+  // ---------------------------------------------------------------------------
+  // Mundo Bruxo Special Collection (35 to 60 coins — Premium exclusive, 100% cosmetic)
+  // ---------------------------------------------------------------------------
+  {
+    id: 'acc_glasses_round_scholar',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Óculos Redondos de Aprendiz',
+    description: 'Armação redonda de aro fino em estilo estudantil clássico, deixando os olhos e a expressão do mascote livres.',
+    cost: 35,
+    accentHex: '#231B15',
+  },
+  {
+    id: 'acc_tie_house_burgundy_gold',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Gravata da Casa Rubi & Ouro',
+    description: 'Gravata listrada bordô e dourado inspirada em escola de magia, ajustada ao busto do mascote.',
+    cost: 40,
+    accentHex: '#7A1C24',
+  },
+  {
+    id: 'acc_tie_house_emerald_silver',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Gravata da Casa Esmeralda & Prata',
+    description: 'Gravata listrada verde-esmeralda e prata inspirada em escola de magia, apoiada no colo do mascote.',
+    cost: 40,
+    accentHex: '#14593C',
+  },
+  {
+    id: 'acc_tie_house_sapphire_bronze',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Gravata da Casa Safira & Bronze',
+    description: 'Gravata listrada azul-safira e bronze inspirada em escola de magia, alinhada ao busto do mascote.',
+    cost: 40,
+    accentHex: '#1D4273',
+  },
+  {
+    id: 'acc_tie_house_amber_obsidian',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Gravata da Casa Âmbar & Ônix',
+    description: 'Gravata listrada amarelo-âmbar e preto inspirada em escola de magia, ajustada ao colo do mascote.',
+    cost: 40,
+    accentHex: '#D99E1E',
+  },
+  {
+    id: 'acc_scarf_academy_striped',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Cachecol Listrado da Academia',
+    description: 'Cachecol mágico de duas cores em listras bordô e dourado com franjas, envolvendo o pescoço do mascote.',
+    cost: 50,
+    accentHex: '#7A1C24',
+  },
+  {
+    id: 'acc_hat_apprentice',
+    kind: 'accessory',
+    collection: 'mundo_bruxo',
+    requiresPremium: true,
+    name: 'Chapéu Pontudo de Aprendiz',
+    description: 'Chapéu pontudo de aprendiz com faixa dourada, adaptado ao topo do mascote sem cobrir orelhas ou rosto.',
+    cost: 60,
+    accentHex: '#382B47',
   },
   {
     id: 'frame_brass_ledger',
@@ -494,6 +568,57 @@ export function createDefaultCoinWallet(playerId: string): CoinWalletState {
 
 export function getMascotAccessoryCatalog(): readonly CoinCosmeticDefinition[] {
   return COIN_COSMETIC_CATALOG.filter((item) => item.kind === 'accessory');
+}
+
+export function getClassicMascotAccessoryCatalog(): readonly CoinCosmeticDefinition[] {
+  return COIN_COSMETIC_CATALOG.filter(
+    (item) => item.kind === 'accessory' && item.collection !== 'mundo_bruxo'
+  );
+}
+
+export function getMundoBruxoAccessoryCatalog(): readonly CoinCosmeticDefinition[] {
+  return COIN_COSMETIC_CATALOG.filter(
+    (item) => item.kind === 'accessory' && item.collection === 'mundo_bruxo'
+  );
+}
+
+export function isPremiumExclusiveCosmetic(
+  itemOrId: CoinCosmeticDefinition | CoinCosmeticId | string | null | undefined
+): boolean {
+  const def =
+    typeof itemOrId === 'string'
+      ? getCosmeticDefinition(itemOrId)
+      : itemOrId ?? null;
+  if (!def) return false;
+  return Boolean(def.requiresPremium) || def.kind === 'pawn_color';
+}
+
+export function canUseCosmeticForPlan(
+  itemOrId: CoinCosmeticDefinition | CoinCosmeticId | string | null | undefined,
+  planTier: UserPlanTier
+): boolean {
+  const def =
+    typeof itemOrId === 'string'
+      ? getCosmeticDefinition(itemOrId)
+      : itemOrId ?? null;
+  if (!def) return false;
+  if (def.kind === 'pawn_color') {
+    return canUsePawnColorCustomization(planTier);
+  }
+  if (def.requiresPremium) {
+    return canUsePremiumAccessories(planTier);
+  }
+  return true;
+}
+
+export function getEquippedAccessoryForPlan(
+  wallet: Pick<CoinWalletState, 'equippedAccessoryId'> | null | undefined,
+  planTier: UserPlanTier
+): CoinCosmeticId | null {
+  const equippedId = wallet?.equippedAccessoryId ?? null;
+  if (!equippedId) return null;
+  if (!canUseCosmeticForPlan(equippedId, planTier)) return null;
+  return equippedId;
 }
 
 export function sanitizeCoinWallet(
@@ -984,9 +1109,12 @@ export function reconcileCoinWalletWithSave(params: {
     }
   }
 
-  // 2. Completed books (once per book)
+  // 2. Completed books (once per book; historical archive books never earn coins)
   for (const book of saveData.books) {
-    if (book.status === 'completed' || book.completionRewardClaimed) {
+    if (
+      !book.historicalArchive &&
+      (book.status === 'completed' || book.completionRewardClaimed)
+    ) {
       credit(
         `coin_earn:book:${book.id}`,
         'book_complete',
@@ -1487,6 +1615,17 @@ export function purchaseCoinCosmetic(
       coinsSpent: 0,
     };
   }
+  if (
+    item.requiresPremium &&
+    !canUsePremiumAccessories(params?.planTier ?? 'free')
+  ) {
+    return {
+      nextWallet: wallet,
+      ok: false,
+      error: 'A coleção Mundo Bruxo é exclusiva do plano Premium.',
+      coinsSpent: 0,
+    };
+  }
   if (wallet.ownedCosmeticIds.includes(cosmeticId)) {
     return {
       nextWallet: wallet,
@@ -1517,6 +1656,8 @@ export function purchaseCoinCosmetic(
       ? applyPawnColorEquip(spent.nextWallet.equippedPawnColors, item, false)
       : spent.nextWallet.equippedPawnColors;
 
+  const nextUpdatedAt = getMonotonicWalletIso(wallet.updatedAt, params?.nowIso);
+
   return {
     ...spent,
     nextWallet: {
@@ -1529,14 +1670,24 @@ export function purchaseCoinCosmetic(
       equippedFrameId:
         item.kind === 'frame' ? cosmeticId : spent.nextWallet.equippedFrameId,
       equippedPawnColors: nextEquippedPawnColors,
+      updatedAt: nextUpdatedAt,
     },
   };
+}
+
+function getMonotonicWalletIso(prevIso?: string, explicitNowIso?: string): string {
+  if (explicitNowIso) return explicitNowIso;
+  const prevMs = Date.parse(prevIso || '');
+  const nowMs = Date.now();
+  return new Date(
+    Number.isFinite(prevMs) && prevMs >= nowMs ? prevMs + 1 : nowMs
+  ).toISOString();
 }
 
 export function toggleEquipCoinCosmetic(
   wallet: CoinWalletState,
   cosmeticId: CoinCosmeticId,
-  params?: { planTier?: UserPlanTier }
+  params?: { planTier?: UserPlanTier; nowIso?: string }
 ): CoinWalletState {
   const item = getCosmeticDefinition(cosmeticId);
   if (!item || !wallet.ownedCosmeticIds.includes(cosmeticId)) {
@@ -1549,7 +1700,16 @@ export function toggleEquipCoinCosmetic(
   ) {
     return wallet;
   }
-  const nowIso = new Date().toISOString();
+  const isUnequippingCurrentAccessory =
+    item.kind === 'accessory' && wallet.equippedAccessoryId === cosmeticId;
+  if (
+    item.requiresPremium &&
+    !isUnequippingCurrentAccessory &&
+    !canUsePremiumAccessories(params?.planTier ?? 'free')
+  ) {
+    return wallet;
+  }
+  const nowIso = getMonotonicWalletIso(wallet.updatedAt, params?.nowIso);
   if (item.kind === 'accessory') {
     return {
       ...wallet,
@@ -1583,7 +1743,7 @@ export function toggleEquipCoinCosmetic(
 export function resetPawnDefaultColor(
   wallet: CoinWalletState,
   pawnId: PawnId,
-  params?: { planTier?: UserPlanTier }
+  params?: { planTier?: UserPlanTier; nowIso?: string }
 ): CoinWalletState {
   if (params?.planTier && !canUsePawnColorCustomization(params.planTier)) {
     return wallet;
@@ -1597,7 +1757,7 @@ export function resetPawnDefaultColor(
   return {
     ...wallet,
     equippedPawnColors: nextMap,
-    updatedAt: new Date().toISOString(),
+    updatedAt: getMonotonicWalletIso(wallet.updatedAt, params?.nowIso),
   };
 }
 
@@ -2051,6 +2211,68 @@ export function mergeCoinWallets(
   const totalSpent = Math.max(a.totalSpent, b.totalSpent);
   const balance = Math.max(0, Math.max(a.balance, totalEarned - totalSpent));
 
+  const isUntouchedDefaultWallet = (w: CoinWalletState): boolean =>
+    w.totalEarned === 0 &&
+    w.totalSpent === 0 &&
+    w.ownedCosmeticIds.length === 0 &&
+    w.processedOperationIds.length === 0 &&
+    w.ledger.length === 0 &&
+    w.equippedAccessoryId === null &&
+    w.equippedFrameId === null &&
+    Object.keys(w.equippedPawnColors ?? {}).length === 0;
+
+  const aUntouched = isUntouchedDefaultWallet(a);
+  const bUntouched = isUntouchedDefaultWallet(b);
+  const aMs = Date.parse(a.updatedAt || '');
+  const bMs = Date.parse(b.updatedAt || '');
+  const hasComparableTimes = Number.isFinite(aMs) && Number.isFinite(bMs);
+
+  let preferredCosmetics: 'a' | 'b' | 'tie';
+  if (aUntouched && !bUntouched) {
+    preferredCosmetics = 'b';
+  } else if (!aUntouched && bUntouched) {
+    preferredCosmetics = 'a';
+  } else if (hasComparableTimes && aMs !== bMs) {
+    preferredCosmetics = bMs > aMs ? 'b' : 'a';
+  } else if (!hasComparableTimes && a.updatedAt !== b.updatedAt) {
+    preferredCosmetics = b.updatedAt > a.updatedAt ? 'b' : 'a';
+  } else {
+    preferredCosmetics = 'tie';
+  }
+
+  const resolvedEquippedAccessoryId =
+    preferredCosmetics === 'b'
+      ? b.equippedAccessoryId
+      : preferredCosmetics === 'a'
+      ? a.equippedAccessoryId
+      : a.equippedAccessoryId ?? b.equippedAccessoryId;
+
+  const resolvedEquippedFrameId =
+    preferredCosmetics === 'b'
+      ? b.equippedFrameId
+      : preferredCosmetics === 'a'
+      ? a.equippedFrameId
+      : a.equippedFrameId ?? b.equippedFrameId;
+
+  const resolvedEquippedPawnColors: EquippedPawnColorsMap =
+    preferredCosmetics === 'b'
+      ? { ...b.equippedPawnColors }
+      : preferredCosmetics === 'a'
+      ? { ...a.equippedPawnColors }
+      : {
+          ...b.equippedPawnColors,
+          ...a.equippedPawnColors,
+        };
+
+  const resolvedUpdatedAt =
+    preferredCosmetics === 'b'
+      ? b.updatedAt || new Date().toISOString()
+      : preferredCosmetics === 'a'
+      ? a.updatedAt || new Date().toISOString()
+      : hasComparableTimes
+      ? new Date(Math.max(aMs, bMs)).toISOString()
+      : a.updatedAt || b.updatedAt || new Date().toISOString();
+
   return sanitizeCoinWallet(
     {
       version: 1,
@@ -2079,12 +2301,9 @@ export function mergeCoinWallets(
             : b.lastBoostDateKey
           : a.lastBoostDateKey ?? b.lastBoostDateKey,
       ownedCosmeticIds,
-      equippedAccessoryId: a.equippedAccessoryId ?? b.equippedAccessoryId,
-      equippedFrameId: a.equippedFrameId ?? b.equippedFrameId,
-      equippedPawnColors: {
-        ...b.equippedPawnColors,
-        ...a.equippedPawnColors,
-      },
+      equippedAccessoryId: resolvedEquippedAccessoryId,
+      equippedFrameId: resolvedEquippedFrameId,
+      equippedPawnColors: resolvedEquippedPawnColors,
       openedChallengeChestIds,
       skippedChallengeChestIds,
       activeChallengeChestId: activeChestCandidate.id,
@@ -2092,7 +2311,7 @@ export function mergeCoinWallets(
       usedChallengeChestMissionIds,
       processedOperationIds: mergedOps,
       ledger: mergedLedger,
-      updatedAt: new Date().toISOString(),
+      updatedAt: resolvedUpdatedAt,
     },
     targetPlayerId
   );

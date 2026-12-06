@@ -40,6 +40,7 @@ import type {
   PersonalRewardRecord,
   RewardLedgerEntry,
 } from '@/src/types/game';
+import type { SocialReaction } from '@/src/types/friends';
 import { BookCategoryField } from './library/BookCategoryField';
 import { BookCoverArtwork } from './library/BookCoverArtwork';
 import { BookCoverSelector } from './library/BookCoverSelector';
@@ -84,6 +85,9 @@ interface LibraryViewProps {
   isReadingLocked: boolean;
   hasActiveClub?: boolean;
   activeClubName?: string | null;
+  bookReactionsByBookId?: Record<string, SocialReaction[]>;
+  initialOpenedBookId?: string | null;
+  onClearInitialOpenedBookId?: () => void;
   defaultFiltersExpanded?: boolean;
   initialStatusFilter?: LibraryTabFilter;
   initialCategoryFilter?: string;
@@ -121,6 +125,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   isReadingLocked,
   hasActiveClub = false,
   activeClubName = null,
+  bookReactionsByBookId = {},
+  initialOpenedBookId = null,
+  onClearInitialOpenedBookId,
   defaultFiltersExpanded = false,
   initialStatusFilter = 'all',
   initialCategoryFilter = 'all',
@@ -141,8 +148,16 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const [sharedOnly, setSharedOnly] = useState<boolean>(initialSharedOnly);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState<LibrarySortOption>(initialSortBy);
-  const [openedBookId, setOpenedBookId] = useState<string | null>(null);
+  const [openedBookId, setOpenedBookId] = useState<string | null>(initialOpenedBookId);
   const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    if (!initialOpenedBookId) return;
+    if (books.some((b) => b.id === initialOpenedBookId)) {
+      setOpenedBookId(initialOpenedBookId);
+    }
+    onClearInitialOpenedBookId?.();
+  }, [initialOpenedBookId, books, onClearInitialOpenedBookId]);
 
   // Add Book modal state
   const [newTitle, setNewTitle] = useState('');
@@ -235,22 +250,24 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
   const coverCheck = useMemo(() => validateBookCoverUrl(newCoverUrl), [newCoverUrl]);
 
-  const previewBook = useMemo(
-    () => ({
+  const previewBook = useMemo(() => {
+    const parsedPages = Math.max(1, Number.parseInt(newTotalPages, 10) || 250);
+    const isHistorical = newStatus === 'completed';
+    return {
       id: 'preview_new_book',
       title: newTitle.trim() || 'Novo volume da estante',
       author: newAuthor.trim() || 'Autor desconhecido',
       genre: canonicalizeBookCategory(newGenre),
       format: newFormat,
       status: newStatus,
-      currentPage: 0,
-      totalPages: Math.max(1, Number.parseInt(newTotalPages, 10) || 250),
+      currentPage: isHistorical ? parsedPages : 0,
+      totalPages: parsedPages,
       completionRewardClaimed: false,
+      historicalArchive: isHistorical || undefined,
       coverUrl: coverCheck.valid ? coverCheck.normalized : null,
       rating: newRating,
-    }),
-    [newTitle, newAuthor, newGenre, newFormat, newStatus, newTotalPages, coverCheck, newRating]
-  );
+    };
+  }, [newTitle, newAuthor, newGenre, newFormat, newStatus, newTotalPages, coverCheck, newRating]);
 
   useEffect(() => {
     if (!showAddForm) return;
@@ -306,14 +323,17 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       return;
     }
 
+    const isHistoricalCompleted = newStatus === 'completed';
     onAddBook({
       title: trimmedTitle.slice(0, MAX_BOOK_TITLE_LENGTH),
       author: newAuthor.trim().slice(0, MAX_BOOK_AUTHOR_LENGTH) || 'Autor desconhecido',
       genre: canonicalizeBookCategory(newGenre).slice(0, MAX_BOOK_GENRE_LENGTH),
       totalPages: parsedPages,
       status: newStatus,
-      personalReward: newReward.trim().slice(0, MAX_BOOK_REWARD_LENGTH),
-      epicMissionId: newEpicMissionId || undefined,
+      personalReward: isHistoricalCompleted
+        ? ''
+        : newReward.trim().slice(0, MAX_BOOK_REWARD_LENGTH),
+      epicMissionId: isHistoricalCompleted ? undefined : newEpicMissionId || undefined,
       format: newFormat,
       coverUrl: coverCheck.normalized,
       rating: newRating,
@@ -835,12 +855,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         <BookshelfGrid
           books={filteredBooks}
           selectedBookId={openedBookId}
+          bookReactionsByBookId={bookReactionsByBookId}
           onSelectBook={setOpenedBookId}
         />
       ) : (
         <BookListView
           books={filteredBooks}
           selectedBookId={openedBookId}
+          bookReactionsByBookId={bookReactionsByBookId}
           onSelectBook={setOpenedBookId}
         />
       )}
@@ -858,8 +880,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             }
           }}
         >
-          <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_12px_36px_rgba(35,27,21,0.45)]">
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15]">
+          <div
+            data-testid="add-book-modal-panel"
+            className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_12px_36px_rgba(35,27,21,0.45)]"
+          >
+            <div
+              data-testid="add-book-modal-header"
+              className="shrink-0 relative z-20 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15]"
+            >
               <div className="flex items-center gap-2.5 min-w-0">
                 <BookMarked className="w-5 h-5 text-[#F5CE52] shrink-0" aria-hidden="true" />
                 <h3
@@ -873,16 +901,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 type="button"
                 onClick={() => setShowAddForm(false)}
                 aria-label="Fechar formulário de cadastro"
-                className="p-1.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F2EBD9] text-[#231B15] border-2 border-[#231B15] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F2EBD9] text-[#231B15] border-2 border-[#231B15] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleAddSubmit} className="p-4 sm:p-6 space-y-5">
+            <form
+              onSubmit={handleAddSubmit}
+              data-testid="add-book-modal-body"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-5 pb-6 space-y-5"
+            >
               {/* Pré-visualização ao vivo da capa + campos principais */}
-              <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-                <div className="flex flex-col items-center gap-2 shrink-0">
+              <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start pt-1">
+                <div className="flex flex-col items-center gap-2 shrink-0 relative z-0 isolate">
                   <div className="w-28 sm:w-32">
                     <BookCoverArtwork
                       book={previewBook}
@@ -1026,9 +1058,25 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     <option value="reading">Lendo agora</option>
                     <option value="want_to_read">Quero ler</option>
                     <option value="paused">Pausado</option>
+                    <option value="completed">Lido (acervo histórico)</option>
                   </select>
                 </div>
               </div>
+
+              {newStatus === 'completed' && (
+                <div
+                  data-testid="add-book-historical-notice"
+                  className="rounded-xl border border-[#145338]/30 bg-[#F2EBD9] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#231B15]"
+                >
+                  <CheckCircle2
+                    className="w-4 h-4 text-[#145338] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <p className="leading-snug">
+                    Livros cadastrados diretamente como <strong>Lido</strong> entram no seu acervo histórico e não geram moedas, XP ou avanço no tabuleiro.
+                  </p>
+                </div>
+              )}
 
               {/* Busca Automática de Capa + URL Manual HTTPS (opcional) */}
               <BookCoverSelector
@@ -1069,11 +1117,16 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   <input
                     id="add-book-reward"
                     type="text"
+                    disabled={newStatus === 'completed'}
                     maxLength={MAX_BOOK_REWARD_LENGTH}
-                    value={newReward}
+                    value={newStatus === 'completed' ? '' : newReward}
                     onChange={(e) => setNewReward(e.target.value)}
-                    placeholder="Ex.: Café especial ou novo marcador"
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                    placeholder={
+                      newStatus === 'completed'
+                        ? 'Não se aplica a livros já lidos (acervo)'
+                        : 'Ex.: Café especial ou novo marcador'
+                    }
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] disabled:opacity-60 disabled:bg-[#F2EBD9] disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -1145,6 +1198,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           isReadingLocked={isReadingLocked}
           hasActiveClub={hasActiveClub}
           activeClubName={activeClubName}
+          bookReactions={bookReactionsByBookId[openedBook.id] ?? []}
           onClose={() => setOpenedBookId(null)}
           onUpdateBook={onUpdateBook}
           onCompleteBook={onCompleteBook}

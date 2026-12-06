@@ -312,6 +312,15 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid));
     }
 
+    function isActiveClubMemberUid(clubId, uid) {
+      return isValidClubId(clubId)
+        && isValidId(uid)
+        && exists(/databases/$(database)/documents/clubs/$(clubId))
+        && get(/databases/$(database)/documents/clubs/$(clubId)).data.status == 'active'
+        && uid in get(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids
+        && exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(uid));
+    }
+
     function isClubFounder(clubId) {
       return exists(/databases/$(database)/documents/clubs/$(clubId))
         && get(/databases/$(database)/documents/clubs/$(clubId)).data.founderUid == request.auth.uid;
@@ -955,6 +964,42 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidSocialReactionDoc(data, userId, reactionId) {
+      return data.size() == 13
+        && data.keys().hasAll([
+          'id', 'targetUid', 'reactorUid', 'reactorNickname', 'reactorPawnId',
+          'reactorColorHex', 'targetType', 'targetId', 'targetTitle',
+          'reactionType', 'sourceContext', 'clubId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'targetUid', 'reactorUid', 'reactorNickname', 'reactorPawnId',
+          'reactorColorHex', 'targetType', 'targetId', 'targetTitle',
+          'reactionType', 'sourceContext', 'clubId', 'createdAt'
+        ])
+        && data.id == reactionId
+        && data.targetUid == userId
+        && isValidId(data.reactorUid)
+        && data.reactorUid != userId
+        && reactionId.matches('^' + data.reactorUid + '__[a-zA-Z0-9_\\-]+$')
+        && data.reactorNickname is string && data.reactorNickname.size() >= 1 && data.reactorNickname.size() <= 40
+        && isAllowedPawnForUser(data.reactorPawnId, data.reactorUid)
+        && (
+          data.reactorColorHex == null
+          || (data.reactorColorHex is string && data.reactorColorHex.matches('^#[0-9a-fA-F]{6}$'))
+        )
+        && data.targetType in ['friend_book', 'club_book', 'feed_activity']
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.targetId.matches('^[a-zA-Z0-9_:\\-]+$')
+        && data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 140
+        && data.reactionType in ['like', 'loved', 'want_to_read']
+        && data.sourceContext in ['friends', 'club']
+        && (
+          (data.sourceContext == 'friends' && data.clubId == null)
+          || (data.sourceContext == 'club' && isValidClubId(data.clubId))
+        )
+        && data.createdAt is timestamp;
+    }
+
     // =========================================================================
     // Collection Match Blocks
     // =========================================================================
@@ -1325,6 +1370,51 @@ service cloud.firestore {
               || (resource.data.reactorUid == request.auth.uid && areFriends(request.auth.uid, userId))
             );
         }
+      }
+
+      // Recipient-indexed social reactions (Feed activities, Friend shelf books, Club shared books)
+      match /socialReactions/{reactionId} {
+        allow get: if isVerifiedAuth()
+          && isValidId(userId)
+          && isValidId(reactionId)
+          && (
+            request.auth.uid == userId
+            || areFriends(request.auth.uid, userId)
+            || (resource != null && resource.data.reactorUid == request.auth.uid)
+          );
+        allow list: if isVerifiedAuth()
+          && isValidId(userId)
+          && request.query.limit != null
+          && request.query.limit <= 80
+          && (request.auth.uid == userId || areFriends(request.auth.uid, userId));
+        allow create: if isVerifiedAuth()
+          && isValidId(userId)
+          && isValidId(reactionId)
+          && request.auth.uid != userId
+          && request.resource.data.reactorUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && isValidSocialReactionDoc(request.resource.data, userId, reactionId)
+          && (
+            (
+              request.resource.data.sourceContext == 'friends'
+              && request.resource.data.clubId == null
+              && areFriends(request.auth.uid, userId)
+            )
+            || (
+              request.resource.data.sourceContext == 'club'
+              && request.resource.data.clubId != null
+              && isActiveClubMemberUid(request.resource.data.clubId, request.auth.uid)
+              && isActiveClubMemberUid(request.resource.data.clubId, userId)
+            )
+          );
+        allow update: if false;
+        allow delete: if isVerifiedAuth()
+          && isValidId(userId)
+          && isValidId(reactionId)
+          && (
+            request.auth.uid == userId
+            || resource.data.reactorUid == request.auth.uid
+          );
       }
     }
 

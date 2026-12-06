@@ -1,6 +1,12 @@
 import type { ActiveMission, GameSaveData } from '@/src/types/game';
 import type { CoinWalletState } from '@/src/types/coins';
 import {
+  createDefaultFreeEntitlement,
+  resolveUserPlanEntitlement,
+  type UserPlanEntitlement,
+} from '@/src/types/plan';
+import { isMultiClubCreator } from '@/src/types/club';
+import {
   CURRENT_SAVE_VERSION,
   computeMissionElapsedMs,
   createDefaultSaveData,
@@ -710,6 +716,95 @@ export function clearCoinWallet(playerId = getActivePlayerId()): void {
     // ignore storage restriction
   }
 }
+
+// =============================================================================
+// Cached Verified Plan Entitlement (localStorage per UID, 0 Firestore ops)
+// Eliminates temporary Free-tier visual flash of Premium colors/accessories on
+// startup while Firestore server verification completes in the background.
+// =============================================================================
+
+export function getPlanEntitlementCacheKey(uid: string): string {
+  return `${STORAGE_NAMESPACE}:plan_entitlement:${uid}`;
+}
+
+export function loadCachedPlanEntitlement(
+  playerId?: string | null
+): UserPlanEntitlement {
+  const safeId = (playerId ?? '').trim();
+  if (!safeId || safeId === DEFAULT_PLAYER_ID) {
+    return createDefaultFreeEntitlement();
+  }
+  if (isMultiClubCreator(safeId)) {
+    return resolveUserPlanEntitlement(safeId, null);
+  }
+  try {
+    const raw = localStorage.getItem(getPlanEntitlementCacheKey(safeId));
+    if (!raw) return createDefaultFreeEntitlement();
+    const parsed = JSON.parse(raw) as Partial<UserPlanEntitlement> | null;
+    if (!parsed || typeof parsed !== 'object') {
+      return createDefaultFreeEntitlement();
+    }
+    if (parsed.tier !== 'premium' && parsed.tier !== 'free') {
+      return createDefaultFreeEntitlement();
+    }
+    const validSource: UserPlanEntitlement['source'] =
+      parsed.source === 'creator_override' ||
+      parsed.source === 'manual_admin' ||
+      parsed.source === 'founder_grant' ||
+      parsed.source === 'beta_gift' ||
+      parsed.source === 'default'
+        ? parsed.source
+        : parsed.tier === 'premium'
+        ? 'manual_admin'
+        : 'default';
+    return {
+      tier: parsed.tier,
+      source: validSource,
+      updatedAt:
+        typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
+      note: typeof parsed.note === 'string' ? parsed.note : null,
+      updatedByUid:
+        typeof parsed.updatedByUid === 'string' ? parsed.updatedByUid : null,
+      isCreatorOverride: Boolean(parsed.isCreatorOverride),
+    };
+  } catch {
+    return createDefaultFreeEntitlement();
+  }
+}
+
+export function saveCachedPlanEntitlement(
+  playerId: string,
+  entitlement: UserPlanEntitlement
+): void {
+  const safeId = (playerId ?? '').trim();
+  if (!safeId || safeId === DEFAULT_PLAYER_ID) return;
+  try {
+    localStorage.setItem(
+      getPlanEntitlementCacheKey(safeId),
+      JSON.stringify({
+        tier: entitlement.tier === 'premium' ? 'premium' : 'free',
+        source: entitlement.source,
+        updatedAt: entitlement.updatedAt ?? null,
+        note: entitlement.note ?? null,
+        updatedByUid: entitlement.updatedByUid ?? null,
+        isCreatorOverride: Boolean(entitlement.isCreatorOverride),
+      })
+    );
+  } catch {
+    // ignore storage quota errors gracefully
+  }
+}
+
+export function clearCachedPlanEntitlement(playerId: string): void {
+  const safeId = (playerId ?? '').trim();
+  if (!safeId || safeId === DEFAULT_PLAYER_ID) return;
+  try {
+    localStorage.removeItem(getPlanEntitlementCacheKey(safeId));
+  } catch {
+    // ignore storage restriction
+  }
+}
+
 
 
 

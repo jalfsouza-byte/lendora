@@ -22,6 +22,7 @@ import type {
 import type { PawnId, PlayerProfile } from '@/src/types/game';
 import {
   canUsePawnColorCustomization,
+  canUsePremiumAccessories,
   type PremiumFeatureKey,
   type UserPlanTier,
 } from '@/src/types/plan';
@@ -34,7 +35,10 @@ import {
   COIN_COSMETIC_CATALOG,
   COIN_REWARDS_CONFIG,
   COIN_SHOP_CONFIG,
+  getClassicMascotAccessoryCatalog,
+  getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
+  getMundoBruxoAccessoryCatalog,
   getPawnColorCatalog,
   PAWN_DEFAULT_COLOR_METADATA,
 } from '@/src/engine/coinEconomy';
@@ -203,6 +207,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
   const accessories = COIN_COSMETIC_CATALOG.filter(
     (item) => item.kind === 'accessory'
   );
+  const classicAccessories = getClassicMascotAccessoryCatalog();
+  const mundoBruxoAccessories = getMundoBruxoAccessoryCatalog();
   const frames = COIN_COSMETIC_CATALOG.filter((item) => item.kind === 'frame');
   const allColorItems = COIN_COSMETIC_CATALOG.filter(
     (item) => item.kind === 'pawn_color'
@@ -215,6 +221,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
   ).length;
 
   const canCustomizeColors = canUsePawnColorCustomization(planTier);
+  const canUseMundoBruxo = canUsePremiumAccessories(planTier);
+  const effectiveEquippedAccessoryId = getEquippedAccessoryForPlan(
+    wallet,
+    planTier
+  );
 
   const selectedPawnDef = getPawnDefinition(selectedColorPawnId);
   const defaultColorMeta = PAWN_DEFAULT_COLOR_METADATA[selectedColorPawnId];
@@ -313,7 +324,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     <div
       className={
         isPageMode
-          ? 'collectible-card rounded-2xl w-full flex flex-col bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15]'
+          ? 'collectible-card rounded-2xl w-full flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15]'
           : 'collectible-card rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15]'
       }
     >
@@ -441,7 +452,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
       {/* 3. Main Storefront Vitrine Shelves — Single clean vertical scroll region */}
       <main
         data-testid="coin-shop-vitrine"
-        className={isPageMode ? 'p-3 sm:p-5 bg-[#FAF5E8] space-y-4' : 'flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 bg-[#FAF5E8] space-y-4'}
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 bg-[#FAF5E8] space-y-4"
       >
         {activeTab === 'rewards' && (
           <div className="space-y-3.5 sm:space-y-4">
@@ -1209,7 +1220,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       playerName={profile.name}
                       equippedFrameId={wallet.equippedFrameId}
                       equippedAccessoryId={
-                        previewAccessoryId ?? wallet.equippedAccessoryId
+                        previewAccessoryId ?? effectiveEquippedAccessoryId
                       }
                     />
                   </div>
@@ -1224,12 +1235,12 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-[#5C4C40]">
                       <span>{accessoryPreviewPawnDef.name}</span>
-                      {(previewAccessoryId ?? wallet.equippedAccessoryId) && (
+                      {(previewAccessoryId ?? effectiveEquippedAccessoryId) && (
                         <>
                           <span aria-hidden="true">·</span>
                           <CollectorAccessoryBadge
                             accessoryId={
-                              previewAccessoryId ?? wallet.equippedAccessoryId
+                              previewAccessoryId ?? effectiveEquippedAccessoryId
                             }
                             size="sm"
                           />
@@ -1238,7 +1249,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     </div>
                     {accessoryPreview.isPremiumPreviewLocked && (
                       <p className="text-[11px] font-semibold text-[#9A6305] mt-0.5">
-                        Mascote exclusivo do plano Premium — o acessório desbloqueado funciona em todos os mascotes.
+                        Mascote exclusivo do plano Premium — acessórios clássicos funcionam em todos os mascotes.
                       </p>
                     )}
                   </div>
@@ -1250,8 +1261,203 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               </div>
             </CollectorFrameWrapper>
 
-            {/* Mascot Bust Accessories Vitrine — 2 cols mobile, 3-4 cols desktop */}
-            <section className="space-y-2.5">
+            {/* Special Featured Premium Collection: Mundo Bruxo */}
+            <section
+              data-testid="coin-shop-mundo-bruxo-section"
+              data-premium-locked={canUseMundoBruxo ? 'false' : 'true'}
+              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 p-3 sm:p-4 space-y-3 shadow-[0_2px_0_#231B15]"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2.5">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-display text-base sm:text-lg font-extrabold text-[#231B15] leading-tight">
+                      Mundo Bruxo
+                    </h4>
+                    <span
+                      data-testid="coin-shop-mundo-bruxo-badge"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#231B15] bg-[#231B15] text-[#F5CE52] text-[10.5px] font-extrabold tracking-tight"
+                    >
+                      <Crown className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>Mundo Bruxo · Premium</span>
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#5C4C40] leading-snug">
+                    {canUseMundoBruxo
+                      ? 'Coleção especial de acessórios de escola de magia · 35 a 60 moedas · 100% estético.'
+                      : 'Vitrine especial · Exclusivo Plano Premium — experimente a prévia nos mascotes e ative o Premium para comprar com moedas.'}
+                  </p>
+                </div>
+
+                {!canUseMundoBruxo && onRequestPremium && (
+                  <button
+                    type="button"
+                    data-testid="coin-shop-mundo-bruxo-upgrade"
+                    onClick={() =>
+                      onRequestPremium('premium_accessories', 'Coleção Mundo Bruxo')
+                    }
+                    className="board-button bg-[#F5CE52] text-[#231B15] px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Desbloquear com Premium</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                {mundoBruxoAccessories.map((item) => {
+                  const owned = wallet.ownedCosmeticIds.includes(item.id);
+                  const isLockedByPlan = !canUseMundoBruxo;
+                  const equipped =
+                    !isLockedByPlan && effectiveEquippedAccessoryId === item.id;
+                  const itemState = isLockedByPlan
+                    ? 'locked_premium'
+                    : equipped
+                    ? 'equipped'
+                    : owned
+                    ? 'owned'
+                    : 'available';
+
+                  return (
+                    <article
+                      key={item.id}
+                      data-testid={`coin-shop-item-${item.id}`}
+                      data-item-state={itemState}
+                      data-premium-exclusive="true"
+                      onMouseEnter={() => setPreviewAccessoryId(item.id)}
+                      onMouseLeave={() => setPreviewAccessoryId(null)}
+                      onFocus={() => setPreviewAccessoryId(item.id)}
+                      onBlur={() => setPreviewAccessoryId(null)}
+                      className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-all ${
+                        isLockedByPlan
+                          ? 'bg-[#FAF5E8]/95 border-[#B47608]/80 shadow-[0_2px_0_rgba(180,118,8,0.28)]'
+                          : getEditorialCardShell(
+                              itemState as 'available' | 'owned' | 'equipped'
+                            )
+                      }`}
+                    >
+                      <div
+                        className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 tabular-nums ${
+                          isLockedByPlan
+                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15]'
+                            : itemState === 'equipped'
+                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
+                            : itemState === 'owned'
+                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
+                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1 truncate">
+                          {isLockedByPlan ? (
+                            <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          ) : itemState === 'equipped' ? (
+                            <Check className="w-3 h-3 shrink-0" strokeWidth={3} />
+                          ) : (
+                            <Crown className="w-3 h-3 shrink-0 text-[#9A6305]" aria-hidden="true" />
+                          )}
+                          <span className="truncate">
+                            {isLockedByPlan
+                              ? 'Exclusivo Premium'
+                              : itemState === 'equipped'
+                              ? 'Equipado'
+                              : itemState === 'owned'
+                              ? 'Adquirido'
+                              : 'Premium'}
+                          </span>
+                        </span>
+                        {isLockedByPlan || itemState === 'available' ? (
+                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                            <CoinIcon className="w-2.5 h-2.5 shrink-0" />
+                            <span>{item.cost}</span>
+                          </span>
+                        ) : (
+                          <span className="text-[10px] opacity-85 shrink-0">Mundo Bruxo</span>
+                        )}
+                      </div>
+
+                      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                        <div className="space-y-2">
+                          <div className="relative h-22 sm:h-24 rounded-xl border border-[#B47608]/30 bg-[#F2EBD9]/70 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible">
+                            <MascotStickerSilhouette
+                              pawnId={accessoryPreview.previewPawnId}
+                              sizeClassName="w-16 h-16 sm:w-18 sm:h-18"
+                              filterSize="md"
+                              contourColor={equipped || isLockedByPlan ? '#F5CE52' : '#FAF5E8'}
+                              colorVariants={equippedColorsForAccessoryPawn}
+                              accessoryId={item.id}
+                            />
+                            {isLockedByPlan && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-[#231B15] text-[#F5CE52] border border-[#F5CE52]/60 flex items-center justify-center shadow-sm"
+                              >
+                                <Lock className="w-3 h-3" />
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug">
+                              {item.name}
+                            </p>
+                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        {isLockedByPlan ? (
+                          <button
+                            type="button"
+                            data-testid={`coin-locked-premium-cosmetic-${item.id}`}
+                            onClick={() =>
+                              onRequestPremium?.('premium_accessories', item.name)
+                            }
+                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#231B15] text-[#F5CE52] hover:bg-[#352A21] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span className="truncate">Exclusivo Premium</span>
+                          </button>
+                        ) : owned ? (
+                          <button
+                            type="button"
+                            data-testid={`coin-toggle-accessory-${item.id}`}
+                            onClick={() => onToggleEquipCosmetic(item.id)}
+                            className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                              equipped
+                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35'
+                            }`}
+                          >
+                            {equipped && (
+                              <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />
+                            )}
+                            <span className="truncate">
+                              {equipped ? 'Equipado · Remover' : 'Equipar'}
+                            </span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid={`coin-buy-cosmetic-${item.id}`}
+                            disabled={!canAfford(item.cost)}
+                            onClick={() => onBuyCosmetic(item.id)}
+                            className="w-full board-button bg-[#F5CE52] text-[#231B15] min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed tabular-nums"
+                          >
+                            <CoinIcon className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">Desbloquear ({item.cost})</span>
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Classic Mascot Bust Accessories Vitrine — 2 cols mobile, 3-4 cols desktop */}
+            <section
+              data-testid="coin-shop-classic-accessories-section"
+              className="space-y-2.5"
+            >
               <div className="flex items-baseline justify-between gap-2">
                 <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15]">
                   Acessórios para Mascotes
@@ -1261,9 +1467,9 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                {accessories.map((item) => {
+                {classicAccessories.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
-                  const equipped = wallet.equippedAccessoryId === item.id;
+                  const equipped = effectiveEquippedAccessoryId === item.id;
                   const itemState = equipped
                     ? 'equipped'
                     : owned
@@ -1316,7 +1522,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                         <div className="space-y-2">
-                          <div className="h-20 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-end justify-center pb-1.5 pt-1">
+                          <div className="h-22 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible">
                             <MascotStickerSilhouette
                               pawnId={accessoryPreview.previewPawnId}
                               sizeClassName="w-16 h-16 sm:w-18 sm:h-18"

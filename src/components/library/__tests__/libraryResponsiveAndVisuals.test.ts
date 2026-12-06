@@ -502,17 +502,16 @@ describe('ProfileView — Editorial Hero, Compact Metrics Strip & Visual Appeara
     assert.match(html, /min-h-full bg-\[#FAF5E8\] text-\[#231B15\] overflow-x-clip/);
     assert.match(html, /pb-24/);
 
-    // Editorial Profile Hero + Bio + Compact Metrics Strip
+    // Editorial Profile Hero + Bio without redundant 4-stat grid or Loja shortcut
     assert.match(html, /data-testid="profile-hero-header"/);
     assert.match(html, /Marina Leitora/);
     assert.match(html, /data-testid="profile-reader-bio"/);
-    assert.match(html, /data-testid="profile-metrics-strip"/);
-    assert.match(html, /Casas na trilha/);
-    assert.match(html, /Livros concluídos/);
-    assert.match(html, /Tempo de leitura/);
-    assert.match(html, /Ofensiva atual/);
-    assert.match(html, /7d/);
-    assert.match(html, /Recorde 12d/);
+    assert.equal(html.includes('data-testid="profile-metrics-strip"'), false);
+    assert.equal(html.includes('Casas na trilha'), false);
+    assert.equal(html.includes('Livros concluídos'), false);
+    assert.equal(html.includes('Tempo de leitura'), false);
+    assert.equal(html.includes('Ofensiva atual'), false);
+    assert.equal(html.includes('data-testid="profile-open-coin-shop"'), false);
 
     // Visual Appearance Choice Cards + Mascot + Accessory Picker
     assert.match(html, /data-testid="profile-pawn-appearance-picker"/);
@@ -521,10 +520,19 @@ describe('ProfileView — Editorial Hero, Compact Metrics Strip & Visual Appeara
     assert.match(html, /data-testid="profile-accessory-picker"/);
     assert.match(html, /data-testid="profile-mascot-selector"/);
 
-    // Clean Perfil vs Configurações separation & 3-column mobile character/appearance grids
+    // Clean Perfil vs icon-only Configurações switcher & 3-column mobile character/appearance grids
     assert.match(html, /data-testid="profile-subnav"/);
     assert.match(html, /data-testid="profile-tab-perfil"/);
     assert.match(html, /data-testid="profile-tab-configuracoes"/);
+    const settingsTabMatch = html.match(/<button[^>]*data-testid="profile-tab-configuracoes"[^>]*>([\s\S]*?)<\/button>/);
+    assert.ok(settingsTabMatch, 'Configurações tab button should render');
+    assert.match(settingsTabMatch[0], /aria-label="Configurações"/);
+    assert.match(settingsTabMatch[0], /title="Configurações"/);
+    assert.equal(
+      settingsTabMatch[1].replace(/<[^>]+>/g, '').trim(),
+      '',
+      'Configurações tab button should render only the gear icon without visible text'
+    );
     assert.match(html, /data-testid="profile-panel-perfil"/);
     assert.match(html, /id="profile-reader-name"/);
     assert.match(html, /data-testid="profile-save-identity"/);

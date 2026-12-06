@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   CheckCircle2,
   ChevronRight,
@@ -106,6 +106,8 @@ export interface JourneyMobileHudProps {
   activeSheet: JourneyHudSheetId | null;
   /** Controls whether the sticky top shortcut bar is currently revealed (collapsed on initial Jornada entry until user scrolls) */
   isVisible?: boolean;
+  /** Reports the actual rendered pixel height of the return strip so the board reserves exact top clearance */
+  onMeasuredHeightChange?: (heightPx: number) => void;
   onOpenSheet: (sheet: JourneyHudSheetId) => void;
   onCloseSheet: () => void;
   // Handlers
@@ -160,6 +162,7 @@ export const JourneyMobileHud: React.FC<JourneyMobileHudProps> = ({
   isReadingMode: _isReadingMode,
   activeSheet,
   isVisible = true,
+  onMeasuredHeightChange,
   onOpenSheet,
   onCloseSheet,
   onScrollToPawn,
@@ -174,6 +177,31 @@ export const JourneyMobileHud: React.FC<JourneyMobileHudProps> = ({
   onOpenRoulette: _onOpenRoulette,
   onOpenChronicle,
 }) => {
+  const returnStripRef = useRef<HTMLDivElement | null>(null);
+
+  // Measure actual rendered height of the floating return strip so the first territory card never gets overlapped
+  useEffect(() => {
+    if (!onMeasuredHeightChange) return;
+    const el = returnStripRef.current;
+    if (!el) return;
+
+    const reportHeight = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.height > 0) {
+        onMeasuredHeightChange(Math.ceil(rect.height));
+      }
+    };
+
+    reportHeight();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      reportHeight();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onMeasuredHeightChange, isVisible]);
+
   // Close active bottom sheet with Escape key
   useEffect(() => {
     if (!activeSheet) return;
@@ -205,6 +233,7 @@ export const JourneyMobileHud: React.FC<JourneyMobileHudProps> = ({
         className="sticky z-30 bg-[#FAF5E8] top-[62px] sm:top-[66px] lg:top-0 -mx-4 sm:-mx-6 lg:mx-0 h-0 overflow-visible"
       >
         <div
+          ref={returnStripRef}
           aria-hidden={!isVisible}
           data-testid="journey-return-strip"
           className={`absolute inset-x-0 top-0 bg-[#FAF5E8] border-b-2 border-[#231B15]/15 shadow-[0_3px_10px_rgba(35,27,21,0.08)] px-4 sm:px-6 lg:px-0 pt-2.5 sm:pt-3 lg:pt-3 pb-2.5 transition-all duration-200 ease-out motion-reduce:transition-none ${

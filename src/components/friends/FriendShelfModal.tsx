@@ -33,6 +33,7 @@ interface FriendShelfModalProps {
   currentUid: string;
   currentNickname: string;
   currentPawnId: PawnId;
+  currentColorHex?: string | null;
   onClose: () => void;
   onViewFriendOnBoard: (tileIndex: number) => void;
   onRemoveFriend: (pairId: string, friendNickname: string) => Promise<void>;
@@ -62,6 +63,7 @@ export const FriendShelfModal: React.FC<FriendShelfModalProps> = ({
   currentUid,
   currentNickname,
   currentPawnId,
+  currentColorHex = null,
   onClose,
   onViewFriendOnBoard,
   onRemoveFriend,
@@ -174,9 +176,11 @@ export const FriendShelfModal: React.FC<FriendShelfModalProps> = ({
       await toggleFriendBookReaction({
         bookOwnerUid: friend.friendUid,
         bookId: book.id,
+        bookTitle: book.title,
         reactorUid: currentUid,
         reactorNickname: currentNickname,
         reactorPawnId: currentPawnId,
+        reactorColorHex: currentColorHex,
         reactionType,
         currentlyActive,
       });

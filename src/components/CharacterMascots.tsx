@@ -303,13 +303,18 @@ const MascotImage: React.FC<{
       ? getCachedRecoloredMascotSrc(theme.imageSrc, pawnId, colorVariants)
       : theme.imageSrc;
 
-  const displaySrc =
+  const resolvedRecoloredSrc =
     colorVariants.length === 0
       ? theme.imageSrc
       : cachedSrc ??
         (recoloredEntry?.key === variantRequestKey
           ? recoloredEntry.src
-          : theme.imageSrc);
+          : null);
+
+  const isRecolorPending =
+    colorVariants.length > 0 && resolvedRecoloredSrc === null;
+
+  const displaySrc = resolvedRecoloredSrc ?? theme.imageSrc;
 
   useEffect(() => {
     if (colorVariants.length === 0 || cachedSrc) {
@@ -364,6 +369,7 @@ const MascotImage: React.FC<{
       src={displaySrc}
       alt={alt}
       decoding="async"
+      data-recolor-pending={isRecolorPending ? 'true' : undefined}
       onLoad={(e) => {
         if (e.currentTarget.naturalWidth === 0) {
           setFailedKey(assetKey);
@@ -372,7 +378,11 @@ const MascotImage: React.FC<{
       onError={() => setFailedKey(assetKey)}
       referrerPolicy="no-referrer"
       draggable={false}
-      style={style}
+      style={
+        isRecolorPending
+          ? { ...style, opacity: 0 }
+          : style
+      }
       className={`${className} select-none`}
     />
   );

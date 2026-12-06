@@ -211,6 +211,18 @@
   }
 }
 
+@keyframes atmosphereGlint {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.12);
+  }
+}
+
 .animate-card-reveal {
   animation: cardReveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -233,6 +245,10 @@
 
 .animate-mascot-select {
   animation: mascotSelectPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-atmosphere-glint {
+  animation: atmosphereGlint 6.5s ease-in-out infinite;
 }
 
 .pb-safe {

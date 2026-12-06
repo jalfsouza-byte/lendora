@@ -26,7 +26,6 @@ import {
   getPawnDefinition,
   isPremiumPawnId,
 } from '@/src/config/gameConfig';
-import { computeReadingStatistics } from '@/src/engine/gameEngine';
 import type {
   CloudAuthUser,
   CloudSyncStatus,
@@ -75,6 +74,7 @@ import {
 } from '@/src/components/coins/CoinCollectorVisuals';
 import {
   COIN_SHOP_CONFIG,
+  getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
   getMascotAccessoryCatalog,
   getPawnColorCatalog,
@@ -100,6 +100,7 @@ interface ProfileViewProps {
   onSignInGoogle: () => void;
   onSignInGoogleRedirect: () => void;
   onSignOutGoogle: () => void;
+  onOpenEntryScreen?: () => void;
   onRetryCloudSync: () => void;
   onReloadFromCloud: () => void;
   onOpenCloudImport: (initialJson?: { fileName: string; jsonText: string }) => void;
@@ -146,6 +147,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onSignInGoogle,
   onSignInGoogleRedirect,
   onSignOutGoogle,
+  onOpenEntryScreen,
   onRetryCloudSync,
   onReloadFromCloud,
   onOpenCloudImport,
@@ -153,7 +155,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onRestorePreDemo,
   onImportSave,
   onResetAdventure,
-  streakSummary,
+  streakSummary: _streakSummary,
   planEntitlement = createDefaultFreeEntitlement(),
   onRequestPremium,
   coinWallet,
@@ -162,7 +164,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onToggleEquipCosmetic,
   onResetPawnColor,
 }) => {
-  const { profile, board, dailyProgress, books, missionHistory } = saveData;
+  const { profile, board, dailyProgress } = saveData;
   const planTier = planEntitlement.tier;
   const isPremiumPlan = planTier === 'premium';
 
@@ -270,11 +272,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  const readingStats = computeReadingStatistics(missionHistory);
-  const completedBooksCount = books.filter(
-    (b) => b.status === 'completed'
-  ).length;
 
   const cloudLooksEmpty = Boolean(cloudUser && !hasSubstantiveProgress(saveData));
   const localCandidatesCount = cloudUser
@@ -384,16 +381,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               type="button"
               role="tab"
               aria-selected={activeSection === 'configuracoes'}
+              aria-label="Configurações"
+              title="Configurações"
               data-testid="profile-tab-configuracoes"
               onClick={() => setActiveSection('configuracoes')}
-              className={`px-3 sm:px-3.5 py-1.5 min-h-[36px] rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
+              className={`px-2.5 py-1.5 min-h-[36px] min-w-[36px] rounded-lg text-xs font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                 activeSection === 'configuracoes'
                   ? 'bg-[#1A4D38] text-[#FAF5E8] shadow-[0_1px_0_#231B15]'
                   : 'text-[#5C4C40] hover:text-[#231B15] hover:bg-[#FAF5E8]/70'
               }`}
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Configurações</span>
+              <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -434,7 +432,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         filterSize="lg"
                         contourColor="#F5CE52"
                         colorVariants={livePreviewVariants}
-                        accessoryId={coinWallet?.equippedAccessoryId ?? null}
+                        accessoryId={getEquippedAccessoryForPlan(
+                          coinWallet,
+                          planTier
+                        )}
                       />
                     </div>
 
@@ -482,18 +483,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                 : 'Plano Free · Ver Premium'}
                             </span>
                           </button>
-
-                          {coinWallet && onOpenCoinShop && (
-                            <button
-                              type="button"
-                              data-testid="profile-open-coin-shop"
-                              onClick={onOpenCoinShop}
-                              className="px-2.5 py-1 min-h-[34px] rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer shadow-[0_1.5px_0_#231B15] transition-colors"
-                            >
-                              <CoinIcon className="w-3.5 h-3.5 shrink-0" />
-                              <span>Loja</span>
-                            </button>
-                          )}
                         </div>
                       </div>
 
@@ -521,71 +510,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           : ''}
                       </p>
 
-                      {coinWallet?.equippedAccessoryId && (
+                      {getEquippedAccessoryForPlan(coinWallet, planTier) && (
                         <div>
                           <CollectorAccessoryBadge
-                            accessoryId={coinWallet.equippedAccessoryId}
+                            accessoryId={getEquippedAccessoryForPlan(
+                              coinWallet,
+                              planTier
+                            )}
                             size="sm"
                           />
                         </div>
                       )}
-                    </div>
-                  </div>
-
-                  {/* Compact 4-Metric Strip (Casas, Livros concluídos, Tempo de leitura, Ofensiva — sem saldo redundante) */}
-                  <div
-                    data-testid="profile-metrics-strip"
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-2"
-                  >
-                    <div className="rounded-xl border border-[#231B15]/14 bg-[#F2EBD9]/80 px-3 py-2">
-                      <p className="text-[11px] font-semibold text-[#5C4C40] leading-tight">
-                        Casas na trilha
-                      </p>
-                      <p className="font-mono text-base sm:text-lg font-extrabold text-[#231B15] tabular-nums leading-tight mt-0.5">
-                        {board.totalSteps}
-                      </p>
-                      <p className="text-[10.5px] text-[#6B5B4E] tabular-nums">
-                        Casa {board.currentTile}/160
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#231B15]/14 bg-[#F2EBD9]/80 px-3 py-2">
-                      <p className="text-[11px] font-semibold text-[#5C4C40] leading-tight">
-                        Livros concluídos
-                      </p>
-                      <p className="font-mono text-base sm:text-lg font-extrabold text-[#1A4D38] tabular-nums leading-tight mt-0.5">
-                        {completedBooksCount}
-                      </p>
-                      <p className="text-[10.5px] text-[#6B5B4E] tabular-nums">
-                        {books.length} na estante
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#231B15]/14 bg-[#F2EBD9]/80 px-3 py-2">
-                      <p className="text-[11px] font-semibold text-[#5C4C40] leading-tight">
-                        Tempo de leitura
-                      </p>
-                      <p className="font-mono text-base sm:text-lg font-extrabold text-[#231B15] tabular-nums leading-tight mt-0.5">
-                        {readingStats.totalEffectiveMinutes} min
-                      </p>
-                      <p className="text-[10.5px] text-[#6B5B4E] tabular-nums">
-                        {readingStats.totalCompletedSessions}{' '}
-                        {readingStats.totalCompletedSessions === 1
-                          ? 'sessão'
-                          : 'sessões'}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#231B15]/14 bg-[#F2EBD9]/80 px-3 py-2">
-                      <p className="text-[11px] font-semibold text-[#5C4C40] leading-tight">
-                        Ofensiva atual
-                      </p>
-                      <p className="font-mono text-base sm:text-lg font-extrabold text-[#8A5A00] tabular-nums leading-tight mt-0.5">
-                        {streakSummary ? `${streakSummary.currentStreak}d` : '0d'}
-                      </p>
-                      <p className="text-[10.5px] text-[#6B5B4E] tabular-nums">
-                        Recorde {streakSummary ? `${streakSummary.longestStreak}d` : '0d'}
-                      </p>
                     </div>
                   </div>
                 </div>
@@ -878,7 +813,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         const ownedAccessories = accessoryCatalog.filter((item) =>
                           coinWallet.ownedCosmeticIds.includes(item.id)
                         );
-                        const equippedAccessoryId = coinWallet.equippedAccessoryId;
+                        const equippedAccessoryId = getEquippedAccessoryForPlan(
+                          coinWallet,
+                          planTier
+                        );
 
                         return (
                           <div
@@ -907,26 +845,44 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                     </button>
                                   )}
                                   {ownedAccessories.map((acc) => {
+                                    const isAccLocked =
+                                      Boolean(acc.requiresPremium) && !isPremiumPlan;
                                     const isAccEquipped =
-                                      equippedAccessoryId === acc.id;
+                                      !isAccLocked && equippedAccessoryId === acc.id;
                                     return (
                                       <button
                                         key={acc.id}
                                         type="button"
                                         data-testid={`profile-equip-accessory-${acc.id}`}
-                                        onClick={() =>
-                                          onToggleEquipCosmetic?.(acc.id)
-                                        }
+                                        onClick={() => {
+                                          if (isAccLocked) {
+                                            onRequestPremium?.(
+                                              'premium_accessories',
+                                              acc.name
+                                            );
+                                            return;
+                                          }
+                                          onToggleEquipCosmetic?.(acc.id);
+                                        }}
                                         className={`px-2.5 py-1 min-h-[32px] rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                                          isAccEquipped
+                                          isAccLocked
+                                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15]'
+                                            : isAccEquipped
                                             ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
                                             : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/35 hover:border-[#231B15]'
                                         }`}
                                       >
-                                        <MascotAccessoryGlyph
-                                          accessoryId={acc.id}
-                                          className="w-3.5 h-3.5 shrink-0"
-                                        />
+                                        {isAccLocked ? (
+                                          <Lock
+                                            className="w-3 h-3 shrink-0"
+                                            aria-hidden="true"
+                                          />
+                                        ) : (
+                                          <MascotAccessoryGlyph
+                                            accessoryId={acc.id}
+                                            className="w-3.5 h-3.5 shrink-0"
+                                          />
+                                        )}
                                         <span>{acc.name}</span>
                                       </button>
                                     );
@@ -1129,12 +1085,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     )}
 
                     <button
-                        type="button"
-                        disabled={authBusy}
-                        onClick={onSignOutGoogle}
-                        title="Encerra a sessão Google mantendo seu save local no navegador"
-                        className="px-3.5 py-2 min-h-[38px] rounded-xl border border-[#D63B27]/45 bg-[#FAF5E8] hover:bg-[#FDECE9] hover:border-[#D63B27] text-[#B83220] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-55"
-                      >
+                      type="button"
+                      disabled={authBusy}
+                      onClick={onSignOutGoogle}
+                      className="px-3 py-2 min-h-[38px] rounded-xl border border-[#D63B27]/35 bg-[#FAF5E8] hover:border-[#D63B27] text-[#B83220] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-55"
+                    >
                       <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>Sair da conta</span>
                     </button>
@@ -1162,6 +1117,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         className="px-3.5 py-2 min-h-[42px] rounded-xl border border-[#231B15]/30 bg-[#F2EBD9] text-[#231B15] text-xs font-bold cursor-pointer"
                       >
                         Login por redirecionamento
+                      </button>
+                    )}
+                    {onOpenEntryScreen && (
+                      <button
+                        type="button"
+                        disabled={authBusy}
+                        onClick={onOpenEntryScreen}
+                        className="px-3.5 py-2 min-h-[42px] rounded-xl border border-[#231B15]/30 bg-[#FAF5E8] hover:border-[#231B15] text-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-55"
+                      >
+                        <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Tela de entrada</span>
                       </button>
                     )}
                   </>

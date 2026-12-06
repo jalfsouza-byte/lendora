@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  BookmarkPlus,
   BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
   Clock,
   Compass,
+  Heart,
   Library,
   Link2,
   Loader2,
@@ -30,12 +32,14 @@ import type {
   FriendSummaryItem,
   Friendship,
   ReaderDirectoryEntry,
+  SocialReaction,
 } from '@/src/types/friends';
 import {
   acceptFriendRequest,
   buildFriendInviteLink,
   cancelFriendRequest,
   extractFriendCodeFromInput,
+  fetchFriendsSocialReactions,
   FRIEND_SEARCH_MIN_CHARS,
   generateDeterministicFriendCode,
   getCounterpartFromFriendship,
@@ -47,10 +51,12 @@ import {
   searchReadersByNickname,
   sendFriendRequest,
   toggleFriendBookReaction,
+  toggleSocialFeedReaction,
 } from '@/src/firebase/friendsService';
 import { PawnAvatar } from '@/src/components/IllustratedIcons';
 import { FriendShelfModal } from '@/src/components/friends/FriendShelfModal';
 import {
+  formatRelativeFeedTime,
   FriendFeedCard,
   type FriendFeedEvent,
   type FriendFeedReactor,
@@ -60,16 +66,30 @@ interface FriendsViewProps {
   cloudUser: CloudAuthUser | null;
   playerNickname: string;
   playerPawnId: PawnId;
+  playerColorHex?: string | null;
   sharedBooksCount: number;
   directoryEntry: ReaderDirectoryEntry | null;
   privacySettings: FriendPrivacySettings;
   friendRequests: FriendRequest[];
   friendships: Friendship[];
   friendsProgressByUid: Record<string, FriendSharedProgress>;
+  /** Real-time reactions received by the signed-in user from friends and club members */
+  ownSocialReactions?: SocialReaction[];
+  /** Count of received reactions newer than the user's last seen timestamp */
+  unreadSocialReactionsCount?: number;
+  /** Current user's own board milestone summary (shown in feed when friends react to it) */
+  ownTrailSummary?: {
+    currentTile: number;
+    lapsCompleted: number;
+    totalSteps: number;
+    updatedAt: string;
+  } | null;
   /** Optional already-loaded friend shared books to enrich the activity feed without extra reads */
   recentFriendBooks?: FriendSharedBook[];
   /** Optional already-loaded friend book reactions (keyed by `${ownerUid}:${bookId}` or `bookId`) */
   recentFriendReactionsByBookId?: Record<string, FriendBookReaction[]>;
+  /** Optional already-loaded friend social reactions (used in tests or SSR previews) */
+  initialFriendsSocialReactions?: SocialReaction[];
   /** Optional initial liked feed event IDs (used in tests or SSR previews) */
   initialLikedFeedEventIds?: string[];
   /** Optional reference timestamp for deterministic relative time formatting in tests */
@@ -80,6 +100,8 @@ interface FriendsViewProps {
   initialFriendsListExpanded?: boolean;
   initialFriendCode?: string | null;
   onClearInitialFriendCode?: () => void;
+  onMarkReactionsSeen?: () => void;
+  onOpenBookFromReaction?: (bookId: string) => void;
   onUpdatePrivacySettings: (next: FriendPrivacySettings) => Promise<void>;
   onSignInGoogle: () => void;
   onViewFriendOnBoard: (tileIndex: number) => void;
@@ -130,20 +152,27 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   cloudUser,
   playerNickname,
   playerPawnId,
+  playerColorHex = null,
   sharedBooksCount,
   directoryEntry,
   privacySettings,
   friendRequests,
   friendships,
   friendsProgressByUid,
+  ownSocialReactions = [],
+  unreadSocialReactionsCount = 0,
+  ownTrailSummary = null,
   recentFriendBooks = [],
   recentFriendReactionsByBookId = {},
+  initialFriendsSocialReactions = [],
   initialLikedFeedEventIds = [],
   feedNowMs,
   initialViewTab = 'feed',
   initialFriendsListExpanded = true,
   initialFriendCode = null,
   onClearInitialFriendCode,
+  onMarkReactionsSeen,
+  onOpenBookFromReaction,
   onUpdatePrivacySettings,
   onSignInGoogle,
   onViewFriendOnBoard,
@@ -170,6 +199,13 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   const [friendsListExpanded, setFriendsListExpanded] = useState(
     initialFriendsListExpanded
   );
+  const [receivedReactionsExpanded, setReceivedReactionsExpanded] =
+    useState(true);
+  const [showAllReceivedReactions, setShowAllReceivedReactions] =
+    useState(false);
+  const [friendsSocialReactions, setFriendsSocialReactions] = useState<
+    SocialReaction[]
+  >(initialFriendsSocialReactions);
   const [cachedBooksByFriend, setCachedBooksByFriend] = useState<
     Record<string, FriendSharedBook[]>
   >({});
@@ -235,6 +271,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
     [friendsList, selectedFriendUid]
   );
 
+  const friendUidsKey = useMemo(
+    () =>
+      friendsList
+        .map((f) => f.friendUid)
+        .sort()
+        .join(','),
+    [friendsList]
+  );
+
   useEffect(() => {
     if (!currentUid) return;
     const stored = loadStoredFeedLikes(currentUid);
@@ -242,6 +287,23 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       setLocalFeedLikes((prev) => ({ ...stored, ...prev }));
     }
   }, [currentUid]);
+
+  // Fetch accepted friends' recent socialReactions on-demand (bounded getDocs, Spark-safe)
+  // so persisted feed likes and co-reactors stay in sync across devices & sessions.
+  useEffect(() => {
+    if (!isVerifiedSignedIn || !friendUidsKey) return;
+    const uids = friendUidsKey.split(',').filter(Boolean);
+    if (uids.length === 0) return;
+    let cancelled = false;
+    fetchFriendsSocialReactions(uids)
+      .then((items) => {
+        if (!cancelled) setFriendsSocialReactions(items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isVerifiedSignedIn, friendUidsKey]);
 
   const handleFriendBooksLoaded = useCallback(
     (
@@ -355,7 +417,64 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       });
     }
 
-    // 4. Incoming friend invites
+    // 4. Current user's own milestones that have received reactions from friends
+    if (currentUid && ownSocialReactions.length > 0) {
+      const ownFeedReactionsByEventId = new Map<string, SocialReaction[]>();
+      for (const reaction of ownSocialReactions) {
+        if (reaction.targetType !== 'feed_activity') continue;
+        const list = ownFeedReactionsByEventId.get(reaction.targetId) ?? [];
+        list.push(reaction);
+        ownFeedReactionsByEventId.set(reaction.targetId, list);
+      }
+
+      for (const [eventId, list] of ownFeedReactionsByEventId.entries()) {
+        if (list.length === 0) continue;
+        const latest = list[0];
+        if (eventId === `trail:${currentUid}` && ownTrailSummary) {
+          const territory = getTerritoryForTile(ownTrailSummary.currentTile);
+          const stepDetail =
+            ownTrailSummary.lapsCompleted > 0
+              ? `${ownTrailSummary.lapsCompleted} ${ownTrailSummary.lapsCompleted === 1 ? 'volta' : 'voltas'} · ${ownTrailSummary.totalSteps} passos`
+              : `${ownTrailSummary.totalSteps} passos na jornada`;
+          events.push({
+            id: eventId,
+            kind: 'trail',
+            actorUid: currentUid,
+            actorNickname: playerNickname,
+            actorPawnId: playerPawnId,
+            headline: `Avançou para a Casa ${ownTrailSummary.currentTile} (${territory.name}).`,
+            detail: stepDetail,
+            timestamp: latest.createdAt || ownTrailSummary.updatedAt,
+            tileIndex: ownTrailSummary.currentTile,
+            canOpenShelf: false,
+            isOwnEvent: true,
+            hasNewReactions: unreadSocialReactionsCount > 0,
+          });
+        } else {
+          const kind: FriendFeedEvent['kind'] = eventId.startsWith('trail:')
+            ? 'trail'
+            : eventId.startsWith('book:')
+              ? 'book'
+              : 'connection';
+          events.push({
+            id: eventId,
+            kind,
+            actorUid: currentUid,
+            actorNickname: playerNickname,
+            actorPawnId: playerPawnId,
+            headline: latest.targetTitle,
+            detail: 'Sua atividade no Feed de Amigos',
+            timestamp: latest.createdAt,
+            tileIndex: kind === 'trail' ? ownTrailSummary?.currentTile : undefined,
+            canOpenShelf: false,
+            isOwnEvent: true,
+            hasNewReactions: unreadSocialReactionsCount > 0,
+          });
+        }
+      }
+    }
+
+    // 5. Incoming friend invites
     for (const req of incomingRequests) {
       events.push({
         id: `invite:${req.id}`,
@@ -372,13 +491,67 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
 
     events.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
     return events;
-  }, [friendsList, recentFriendBooks, cachedBooksByFriend, incomingRequests]);
+  }, [
+    friendsList,
+    recentFriendBooks,
+    cachedBooksByFriend,
+    incomingRequests,
+    currentUid,
+    ownSocialReactions,
+    ownTrailSummary,
+    playerNickname,
+    playerPawnId,
+    unreadSocialReactionsCount,
+  ]);
+
+  const socialReactionsByEventKey = useMemo(() => {
+    const map = new Map<string, SocialReaction[]>();
+    const combined = [...ownSocialReactions, ...friendsSocialReactions];
+    for (const r of combined) {
+      const key =
+        r.targetType === 'feed_activity'
+          ? `${r.targetUid}::${r.targetId}`
+          : r.targetType === 'friend_book'
+            ? `${r.targetUid}::book:${r.targetUid}:${r.targetId}`
+            : null;
+      if (!key) continue;
+      const list = map.get(key) ?? [];
+      list.push(r);
+      map.set(key, list);
+    }
+    return map;
+  }, [ownSocialReactions, friendsSocialReactions]);
 
   const resolveFeedEventReactions = useCallback(
     (event: FriendFeedEvent): { reactors: FriendFeedReactor[]; likedByMe: boolean } => {
       const baseReactors: FriendFeedReactor[] = [];
       const seenUids = new Set<string>();
 
+      const pushReactor = (reactor: FriendFeedReactor) => {
+        if (seenUids.has(reactor.uid)) return;
+        seenUids.add(reactor.uid);
+        baseReactors.push(reactor);
+      };
+
+      // 1. Persisted socialReactions (both received by current user and fetched for friends)
+      const persistedList =
+        socialReactionsByEventKey.get(`${event.actorUid}::${event.id}`) ?? [];
+      for (const reaction of persistedList) {
+        if (
+          reaction.targetType === 'friend_book' &&
+          reaction.reactionType !== 'loved'
+        ) {
+          continue;
+        }
+        pushReactor({
+          uid: reaction.reactorUid,
+          nickname: reaction.reactorNickname,
+          pawnId: reaction.reactorPawnId,
+          colorHex: reaction.reactorColorHex,
+        });
+      }
+
+      // 2. Book-specific subcollection reactions already cached in memory
       if (event.kind === 'book' && event.bookId) {
         const key = `${event.actorUid}:${event.bookId}`;
         const rawReactions = [
@@ -388,14 +561,19 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         ];
         for (const reaction of rawReactions) {
           if (reaction.reactionType !== 'loved') continue;
-          if (seenUids.has(reaction.reactorUid)) continue;
-          seenUids.add(reaction.reactorUid);
-          baseReactors.push({
+          pushReactor({
             uid: reaction.reactorUid,
             nickname: reaction.reactorNickname,
             pawnId: reaction.reactorPawnId,
           });
         }
+      }
+
+      const isOwnEvent = Boolean(
+        event.isOwnEvent || (currentUid && event.actorUid === currentUid)
+      );
+      if (isOwnEvent) {
+        return { reactors: baseReactors, likedByMe: false };
       }
 
       const hasExplicitToggle = Object.prototype.hasOwnProperty.call(
@@ -420,6 +598,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 uid: currentUid,
                 nickname: playerNickname,
                 pawnId: playerPawnId,
+                colorHex: playerColorHex,
               },
               ...others,
             ]
@@ -428,18 +607,21 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       return { reactors, likedByMe };
     },
     [
+      socialReactionsByEventKey,
       recentFriendReactionsByBookId,
       cachedReactionsByBookKey,
       localFeedLikes,
       currentUid,
       playerNickname,
       playerPawnId,
+      playerColorHex,
     ]
   );
 
   const handleToggleFeedLike = useCallback(
     (event: FriendFeedEvent) => {
       if (!currentUid) return;
+      if (event.isOwnEvent || event.actorUid === currentUid) return;
       const { likedByMe } = resolveFeedEventReactions(event);
       const nextLiked = !likedByMe;
 
@@ -449,25 +631,61 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         return updated;
       });
 
-      if (event.kind === 'book' && event.bookId && isVerifiedSignedIn) {
+      if (!isVerifiedSignedIn) return;
+
+      if (event.kind === 'book' && event.bookId) {
         toggleFriendBookReaction({
           bookOwnerUid: event.actorUid,
           bookId: event.bookId,
+          bookTitle: event.bookTitle ?? event.headline,
           reactorUid: currentUid,
           reactorNickname: playerNickname,
           reactorPawnId: playerPawnId,
+          reactorColorHex: playerColorHex,
           reactionType: 'loved',
           currentlyActive: likedByMe,
         }).catch(() => {
           // Keep optimistic local reaction state if network/offline prevents sync
         });
+        return;
       }
+
+      toggleSocialFeedReaction({
+        targetUid: event.actorUid,
+        eventId: event.id,
+        eventTitle: event.headline,
+        reactorUid: currentUid,
+        reactorNickname: playerNickname,
+        reactorPawnId: playerPawnId,
+        reactorColorHex: playerColorHex,
+        currentlyActive: likedByMe,
+      })
+        .then((res) => {
+          setFriendsSocialReactions((prev) => {
+            const withoutMine = prev.filter(
+              (r) =>
+                !(
+                  r.targetUid === event.actorUid &&
+                  r.targetType === 'feed_activity' &&
+                  r.targetId === event.id &&
+                  r.reactorUid === currentUid
+                )
+            );
+            return res.active && res.reaction
+              ? [res.reaction, ...withoutMine]
+              : withoutMine;
+          });
+        })
+        .catch(() => {
+          // Keep optimistic local state if offline
+        });
     },
     [
       currentUid,
       isVerifiedSignedIn,
       playerNickname,
       playerPawnId,
+      playerColorHex,
       resolveFeedEventReactions,
     ]
   );
@@ -1381,13 +1599,185 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       </section>
       )}
 
-      {/* Feed de Amigos — Cards editoriais de novidades com avatar, tempo relativo, ilustração e reação */}
+      {/* Feed de Amigos — Reações recebidas pelo usuário + Cards editoriais de novidades */}
       {activeViewTab === 'feed' && (
         <section
           data-testid="friends-activity-feed"
           aria-label="Feed de atividades dos amigos"
-          className="space-y-2.5 pt-0.5"
+          className="space-y-3 pt-0.5"
         >
+          {ownSocialReactions.length > 0 && (
+            <div
+              data-testid="friends-received-reactions"
+              className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3.5 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="friends-received-reactions-toggle"
+                  aria-expanded={receivedReactionsExpanded}
+                  onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
+                  className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                >
+                  <span className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FEE2E2] text-[#B91C1C] inline-flex items-center justify-center shrink-0">
+                    <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
+                        Reações recebidas ({ownSocialReactions.length})
+                      </h2>
+                      {unreadSocialReactionsCount > 0 && (
+                        <span
+                          data-testid="friends-received-reactions-unread"
+                          className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
+                        >
+                          {unreadSocialReactionsCount}{' '}
+                          {unreadSocialReactionsCount === 1 ? 'nova' : 'novas'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#5C4C40]">
+                      Curtidas e reações de amigos e clubes nos seus livros e atividades
+                    </p>
+                  </div>
+                </button>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {unreadSocialReactionsCount > 0 && onMarkReactionsSeen && (
+                    <button
+                      type="button"
+                      data-testid="friends-mark-reactions-seen"
+                      onClick={onMarkReactionsSeen}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                    >
+                      Marcar vistas
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={
+                      receivedReactionsExpanded
+                        ? 'Recolher reações recebidas'
+                        : 'Expandir reações recebidas'
+                    }
+                    onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
+                    className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    {receivedReactionsExpanded ? (
+                      <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {receivedReactionsExpanded && (
+                <div className="space-y-1.5 pt-1 border-t border-[#231B15]/10">
+                  {(showAllReceivedReactions
+                    ? ownSocialReactions
+                    : ownSocialReactions.slice(0, 4)
+                  ).map((reaction) => {
+                    const isBookReaction =
+                      reaction.targetType === 'friend_book' ||
+                      reaction.targetType === 'club_book';
+                    const actionText =
+                      reaction.reactionType === 'loved'
+                        ? 'amou o livro'
+                        : reaction.reactionType === 'want_to_read'
+                          ? 'quer ler'
+                          : 'curtiu sua atividade';
+                    const relTime = formatRelativeFeedTime(
+                      reaction.createdAt,
+                      feedNowMs
+                    );
+
+                    return (
+                      <div
+                        key={reaction.id}
+                        data-testid={`received-reaction-row-${reaction.id}`}
+                        className="rounded-xl border border-[#231B15]/15 bg-[#FAF5E8] px-2.5 py-2 flex items-center justify-between gap-2.5"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <PawnAvatar
+                            pawnId={reaction.reactorPawnId}
+                            outlineColor={reaction.reactorColorHex ?? undefined}
+                            size="sm"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs sm:text-[13px] text-[#231B15] leading-snug">
+                              <strong className="font-bold">
+                                {reaction.reactorNickname}
+                              </strong>{' '}
+                              {actionText}{' '}
+                              <span className="font-semibold text-[#1A4D38]">
+                                &ldquo;{reaction.targetTitle}&rdquo;
+                              </span>
+                            </p>
+                            <div className="flex items-center gap-1.5 mt-0.5 text-[10.5px] font-semibold text-[#5C4C40]">
+                              <span className="inline-flex items-center gap-0.5">
+                                {reaction.reactionType === 'want_to_read' ? (
+                                  <BookmarkPlus
+                                    className="w-3 h-3 text-[#1A4D38]"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Heart
+                                    className="w-3 h-3 fill-[#B83220] text-[#B83220]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>
+                                  {reaction.sourceContext === 'club'
+                                    ? 'Clube'
+                                    : 'Amigo'}
+                                </span>
+                              </span>
+                              {relTime && (
+                                <span className="tabular-nums">· {relTime}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {isBookReaction && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (onOpenBookFromReaction) {
+                                onOpenBookFromReaction(reaction.targetId);
+                              } else {
+                                onOpenLibrary();
+                              }
+                            }}
+                            className="shrink-0 min-h-[32px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                          >
+                            Ver livro
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {ownSocialReactions.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowAllReceivedReactions((prev) => !prev)
+                      }
+                      className="w-full py-1.5 text-center text-[11.5px] font-bold text-[#1A4D38] hover:underline cursor-pointer"
+                    >
+                      {showAllReceivedReactions
+                        ? 'Mostrar menos'
+                        : `Ver todas as reações (+${ownSocialReactions.length - 4})`}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex items-baseline justify-between gap-2 pb-1.5 border-b border-[#231B15]/14">
             <div className="flex items-center gap-1.5 min-w-0">
               <Activity className="w-4 h-4 text-[#1A4D38] shrink-0" aria-hidden="true" />
@@ -1415,10 +1805,18 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             <div className="space-y-2.5">
               {activityFeed.map((item) => {
                 const { reactors, likedByMe } = resolveFeedEventReactions(item);
+                const liveEvent =
+                  currentUid && item.actorUid === currentUid
+                    ? {
+                        ...item,
+                        actorPawnId: playerPawnId,
+                        actorNickname: playerNickname,
+                      }
+                    : item;
                 return (
                   <FriendFeedCard
                     key={item.id}
-                    event={item}
+                    event={liveEvent}
                     currentUid={currentUid}
                     reactors={reactors}
                     likedByMe={likedByMe}
@@ -1505,6 +1903,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         currentUid={currentUid ?? ''}
         currentNickname={playerNickname}
         currentPawnId={playerPawnId}
+        currentColorHex={playerColorHex}
         onClose={() => setSelectedFriendUid(null)}
         onViewFriendOnBoard={onViewFriendOnBoard}
         onRemoveFriend={handleRemoveFriend}

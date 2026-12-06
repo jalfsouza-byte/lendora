@@ -16,9 +16,16 @@ import {
   getPlayerPawnColor,
   PAWN_BADGE_LEGEND,
 } from '@/src/components/pawnVisuals';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   getAccessoryBustCalibration,
+  getAccessoryEyesCalibration,
+  getAccessoryHeadCalibration,
+  getAccessoryPlacement,
   getPawnFramePedestalStyle,
+  MascotAccessoryGlyph,
+  MascotBustAccessoryOverlay,
   resolveAccessoryPreviewMascot,
   resolveTrailPawnCosmetics,
 } from '@/src/components/coins/CoinCollectorVisuals';
@@ -242,7 +249,10 @@ describe('Free-silhouette sticker pawns, club color differentiation & collectibl
     assert.match(visualsSrc, /data-testid="board-pawn-frame-pedestal"/);
     assert.match(visualsSrc, /data-testid="mascot-bust-accessory-overlay"/);
     assert.match(appSrc, /equippedFrameId=\{coinWallet\.equippedFrameId\}/);
-    assert.match(appSrc, /equippedAccessoryId=\{coinWallet\.equippedAccessoryId\}/);
+    assert.match(
+      appSrc,
+      /equippedAccessoryId=\{getEquippedAccessoryForPlan\(\s*coinWallet,\s*planEntitlement\.tier\s*\)\}/
+    );
     assert.match(shopSrc, /data-testid="coin-shop-trail-pawn-preview"/);
     assert.match(shopSrc, /Acessórios para Mascotes/);
     assert.doesNotMatch(shopSrc, /Selos de Colecionador/);
@@ -386,5 +396,73 @@ describe('Free-silhouette sticker pawns, club color differentiation & collectibl
       assert.equal(resolved.extraStepsBonus, 0);
       assert.equal(resolved.extraPointsBonus, 0);
     }
+  });
+
+  it('renders all 7 magic-school inspired accessories with crisp #231B15 outlines and calibrated placement across all 6 mascots', () => {
+    const pawns = ['owl', 'fox', 'cat', 'frog', 'wolf', 'turtle'] as const;
+    const magicAccessories = [
+      { id: 'acc_glasses_round_scholar', placement: 'eyes' },
+      { id: 'acc_tie_house_burgundy_gold', placement: 'bust' },
+      { id: 'acc_tie_house_emerald_silver', placement: 'bust' },
+      { id: 'acc_tie_house_sapphire_bronze', placement: 'bust' },
+      { id: 'acc_tie_house_amber_obsidian', placement: 'bust' },
+      { id: 'acc_scarf_academy_striped', placement: 'bust' },
+      { id: 'acc_hat_apprentice', placement: 'head' },
+    ] as const;
+
+    // Every mascot has valid non-overlapping eye and crown calibrations
+    for (const pawnId of pawns) {
+      const eyeCal = getAccessoryEyesCalibration(pawnId);
+      assert.ok(eyeCal.leftCx < 50 && eyeCal.rightCx > 50);
+      assert.ok(eyeCal.leftCx + eyeCal.radius < eyeCal.rightCx - eyeCal.radius);
+      assert.ok(eyeCal.radius >= 5 && eyeCal.radius <= 9);
+
+      const headCal = getAccessoryHeadCalibration(pawnId);
+      assert.equal(headCal.cx, 50);
+      assert.ok(headCal.brimY >= 15 && headCal.brimY <= 25);
+      assert.ok(headCal.scale >= 0.5 && headCal.scale <= 0.85);
+    }
+
+    for (const acc of magicAccessories) {
+      assert.equal(getAccessoryPlacement(acc.id), acc.placement);
+
+      // Standalone 32x32 glyph renders cleanly with #231B15 outline
+      const glyphHtml = renderToStaticMarkup(
+        React.createElement(MascotAccessoryGlyph, { accessoryId: acc.id })
+      );
+      assert.match(glyphHtml, /viewBox="0 0 32 32"/);
+      assert.match(glyphHtml, /stroke="#231B15"/);
+
+      // Trail resolution grants strictly zero steps and zero points
+      const trailResolved = resolveTrailPawnCosmetics({
+        isCurrentUser: true,
+        contextAccessoryId: acc.id,
+      });
+      assert.equal(trailResolved.accessoryId, acc.id);
+      assert.equal(trailResolved.extraStepsBonus, 0);
+      assert.equal(trailResolved.extraPointsBonus, 0);
+
+      // Overlay renders cleanly on every mascot without clipPath ID collisions
+      for (const pawnId of pawns) {
+        const html = renderToStaticMarkup(
+          React.createElement(MascotBustAccessoryOverlay, {
+            pawnId,
+            accessoryId: acc.id,
+            compact: true,
+          })
+        );
+        assert.match(html, /data-testid="mascot-bust-accessory-overlay"/);
+        assert.match(html, new RegExp(`data-accessory-id="${acc.id}"`));
+        assert.match(html, new RegExp(`data-accessory-placement="${acc.placement}"`));
+        assert.match(html, /stroke="#231B15"/);
+        assert.equal(html.includes('<clipPath'), false);
+      }
+    }
+
+    // Current-user avatars in Friends feed and Club creation/invite previews propagate isCurrentUser
+    const friendFeedSrc = readSrc('src/components/friends/FriendFeedCard.tsx');
+    const clubSrc = readSrc('src/components/ClubView.tsx');
+    assert.match(friendFeedSrc, /isCurrentUser=\{isOwnEvent\}/);
+    assert.match(clubSrc, /<PawnAvatar pawnId=\{profile\.pawnId\} size="sm" isCurrentUser=\{true\} \/>/);
   });
 });

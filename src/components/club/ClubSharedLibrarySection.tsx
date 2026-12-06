@@ -567,18 +567,34 @@ export const ClubSharedLibrarySection: React.FC<ClubSharedLibrarySectionProps> =
 
                       if (loveCount > 0 || wantCount > 0) {
                         return (
-                          <div className="pt-1.5 border-t border-[#231B15]/10 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold text-[#5C4C40]">
-                            {loveCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEE2E2]/80 text-[#B91C1C]">
-                                <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
-                                <span>{loveCount} Amei</span>
-                              </span>
-                            )}
-                            {wantCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5CE52]/45 text-[#231B15]">
-                                <BookmarkPlus className="w-3 h-3 text-[#145338]" aria-hidden="true" />
-                                <span>{wantCount} Quero!</span>
-                              </span>
+                          <div className="pt-1.5 border-t border-[#231B15]/10 space-y-1 text-[10.5px] font-bold text-[#5C4C40]">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {loveCount > 0 && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEE2E2]/80 text-[#B91C1C]">
+                                  <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
+                                  <span>{loveCount} Amei</span>
+                                </span>
+                              )}
+                              {wantCount > 0 && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5CE52]/45 text-[#231B15]">
+                                  <BookmarkPlus className="w-3 h-3 text-[#145338]" aria-hidden="true" />
+                                  <span>{wantCount} Quero!</span>
+                                </span>
+                              )}
+                            </div>
+                            {summary && (summary.loveReactors.length > 0 || summary.wantReactors.length > 0) && (
+                              <p className="text-[10.5px] font-medium text-[#5C4C40] leading-snug">
+                                {[
+                                  summary.loveReactors.length > 0
+                                    ? `Amei: ${summary.loveReactors.map((r) => r.nickname).join(', ')}`
+                                    : null,
+                                  summary.wantReactors.length > 0
+                                    ? `Quero!: ${summary.wantReactors.map((r) => r.nickname).join(', ')}`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
                             )}
                           </div>
                         );

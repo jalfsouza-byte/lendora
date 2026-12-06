@@ -15,6 +15,10 @@ import {
   ChallengeChestModal,
 } from '../journey/ChallengeChestNode';
 import {
+  TerritoryAtmosphereBackdrop,
+  getTerritoryAtmosphereTheme,
+} from '../journey/TerritoryAtmosphereBackdrop';
+import {
   CurrentTileActionPopover,
   closeCurrentTilePopoverOnAction,
   closeCurrentTilePopoverOnOutsideClick,
@@ -24,6 +28,7 @@ import {
 } from '../journey/CurrentTileActionPopover';
 import {
   clearProgrammaticScrollGuardOnUserIntent,
+  computeJourneyHudTopClearancePx,
   createInitialJourneyHudRevealState,
   evaluateJourneyHudOnScroll,
   isCurrentTileAwayFromViewport,
@@ -1026,9 +1031,110 @@ test('Intra-territory trail tiles vary subtly in shape, compact size, and tonal 
   assert.ok(renderedNormalSizes.size >= 2, 'Segment 2 rendered normal tiles should display compact size variation');
 });
 
+test('JourneyMobileHud reserves exact dynamic top clearance above territory cards when visible without breaking conditional visibility', () => {
+  // Hidden HUD reserves 0px extra top padding
+  assert.equal(
+    computeJourneyHudTopClearancePx({
+      isHudVisible: false,
+      measuredHudHeightPx: 102,
+    }),
+    0
+  );
+
+  // Visible HUD reserves at least measured height + breathing gap (and safe default when unmeasured)
+  assert.equal(
+    computeJourneyHudTopClearancePx({
+      isHudVisible: true,
+    }),
+    110
+  );
+  assert.equal(
+    computeJourneyHudTopClearancePx({
+      isHudVisible: true,
+      measuredHudHeightPx: 118,
+    }),
+    124
+  );
+
+  // ResizeObserver measurement and dynamic territory padding are wired cleanly
+  const hudSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/journey/JourneyMobileHud.tsx'),
+    'utf8'
+  );
+  const journeySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/JourneyView.tsx'),
+    'utf8'
+  );
+  assert.match(hudSrc, /onMeasuredHeightChange\?:/);
+  assert.match(hudSrc, /new ResizeObserver/);
+  assert.match(journeySrc, /data-testid="journey-territories-list"/);
+  assert.match(journeySrc, /computeJourneyHudTopClearancePx/);
+  assert.match(journeySrc, /onMeasuredHeightChange=\{handleHudMeasuredHeightChange\}/);
+});
+
+test('JourneyMobileHud current-tile shortcut expands collapsed territory and centers the pawn tile cleanly', () => {
+  const journeySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/JourneyView.tsx'),
+    'utf8'
+  );
+
+  // Clicking the HUD tile shortcut expands the target territory and scrolls after commit without clearance scrollBy aborting smooth scroll
+  assert.match(journeySrc, /onScrollToPawn=\{handleLocateCurrentTile\}/);
+  assert.match(journeySrc, /suppressNextClearanceScrollAdjustRef\.current = true/);
+  assert.match(journeySrc, /ensureTerritoryExpanded\(targetTerritoryId\)/);
+  assert.match(journeySrc, /scrollToTile\(targetTile, false, true\)/);
+  assert.match(journeySrc, /\[data-tile-number="\$\{tileIdx\}"\]/);
+  assert.match(journeySrc, /block:\s*'center'/);
+  assert.match(journeySrc, /data-tile-number=\{tile\.index\}/);
+});
+
+test('TerritoryAtmosphereBackdrop renders 4 recessed atmospheric layers across all territories and segment variants without foreground ink competition', () => {
+  for (const territoryId of [1, 2, 3, 4] as const) {
+    const theme = getTerritoryAtmosphereTheme(territoryId);
+    assert.equal(theme.territoryId, territoryId);
+    assert.ok(theme.softInk !== '#231B15', 'Backdrop outlines must stay softer than foreground ink');
+
+    for (const segmentIndex of [1, 2, 3, 4] as const) {
+      const html = renderToStaticMarkup(
+        React.createElement(TerritoryAtmosphereBackdrop, {
+          territoryId,
+          segmentIndexInTerritory: segmentIndex,
+          isCurrentSegment: segmentIndex === 2,
+        })
+      );
+
+      assert.match(html, /data-testid="territory-atmosphere-backdrop"/);
+      assert.match(html, new RegExp(`data-territory-id="${territoryId}"`));
+      assert.match(html, new RegExp(`data-segment-variant="${segmentIndex}"`));
+      assert.match(html, /pointer-events-none/);
+      assert.match(html, /select-none/);
+      assert.match(html, /aria-hidden="true"/);
+      assert.match(html, /data-atmosphere-layer="ambient-wash"/);
+      assert.match(html, /data-atmosphere-layer="distant-silhouettes"/);
+      assert.match(html, /data-atmosphere-layer="margin-vignettes"/);
+      assert.match(html, /data-atmosphere-layer="warm-glints"/);
+      assert.doesNotMatch(
+        html,
+        /#231B15/i,
+        'Recessed board atmosphere backdrop must avoid heavy #231B15 foreground ink strokes'
+      );
+    }
+  }
+
+  const journeySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/JourneyView.tsx'),
+    'utf8'
+  );
+  assert.match(journeySrc, /<TerritoryAtmosphereBackdrop/);
+  assert.match(journeySrc, /className="absolute inset-0 z-\[1\] w-full h-full pointer-events-none"/);
+  assert.doesNotMatch(journeySrc, /const TerritoryScenery:/);
+});
+
 test('Responsive layout refinements preserve GameSaveData v6 exact 19-key schema', () => {
   const save = createDefaultSaveData('tester-layout');
   assert.equal(save.version, 6);
   assert.equal(Object.keys(save).length, 19);
 });
+
+
 

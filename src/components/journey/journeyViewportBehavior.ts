@@ -152,3 +152,29 @@ export function shouldShowBoardReadingActions(params: {
   return !params.isReadingMode && !params.isReturnStripVisible;
 }
 
+export const JOURNEY_HUD_DEFAULT_HEIGHT_PX = 104;
+export const JOURNEY_HUD_MIN_HEIGHT_PX = 96;
+export const JOURNEY_HUD_CLEARANCE_GAP_PX = 6;
+
+/**
+ * Computes the top clearance (in px) reserved above the territory list whenever
+ * the floating return-to-pawn HUD is visible, ensuring the first territory card
+ * always starts cleanly below the HUD's bottom edge without clipping or overlap.
+ */
+export function computeJourneyHudTopClearancePx(params: {
+  isHudVisible: boolean;
+  measuredHudHeightPx?: number;
+  gapPx?: number;
+}): number {
+  if (!params.isHudVisible) return 0;
+  const rawHeight =
+    typeof params.measuredHudHeightPx === 'number' &&
+    Number.isFinite(params.measuredHudHeightPx) &&
+    params.measuredHudHeightPx > 0
+      ? Math.ceil(params.measuredHudHeightPx)
+      : JOURNEY_HUD_DEFAULT_HEIGHT_PX;
+  const gap = params.gapPx ?? JOURNEY_HUD_CLEARANCE_GAP_PX;
+  return Math.max(JOURNEY_HUD_MIN_HEIGHT_PX, rawHeight) + gap;
+}
+
+

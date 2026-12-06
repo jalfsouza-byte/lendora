@@ -287,7 +287,9 @@ export function computeTrophyProgress(
     }
 
     case 'first_book': {
-      const completedBooks = saveData.books.filter((b) => b.status === 'completed').length;
+      const completedBooks = saveData.books.filter(
+        (b) => b.status === 'completed' && !b.historicalArchive
+      ).length;
       return build(
         completedBooks,
         1,

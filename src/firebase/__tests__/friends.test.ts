@@ -12,15 +12,20 @@ import {
   buildFriendSharedProgressPayload,
   buildReaderDirectoryPayload,
   buildReaderSearchKey,
+  buildSocialReactionDocId,
+  buildSocialReactionPayload,
   computeFriendSharedBooksDiff,
+  countUnreadSocialReactions,
   extractFriendCodeFromInput,
   friendProgressToJourneyMarker,
   generateDeterministicFriendCode,
   getCanonicalPairUids,
   getCounterpartFromFriendship,
   getFriendPairId,
+  groupReceivedBookReactionsByBookId,
   isValidFriendCode,
   isValidFriendRequestPayload,
+  isValidSocialReactionPayload,
   normalizeFriendCode,
   normalizeNicknameForSearch,
   resolveFriendRelationStatus,
@@ -36,6 +41,7 @@ import type {
   FriendSharedBook,
   FriendSharedProgress,
   Friendship,
+  SocialReaction,
 } from '../../types/friends';
 import { MobileBottomNav } from '../../components/MobileBottomNav';
 import { DesktopSidebarNav } from '../../components/DesktopSidebarNav';
@@ -45,6 +51,10 @@ import {
   formatFeedReactorsLabel,
   formatRelativeFeedTime,
 } from '../../components/friends/FriendFeedCard';
+import { BookshelfGrid } from '../../components/library/BookshelfGrid';
+import { BookListView } from '../../components/library/BookListView';
+import { BookDetailSheet } from '../../components/library/BookDetailSheet';
+import { buildClubBookReactionProjection } from '../clubSharedBooksHelpers';
 import { CoinShopModal } from '../../components/coins/CoinShopModal';
 import { resolveReturnNavigation } from '../../components/club/clubNavigationHelpers';
 
@@ -1042,4 +1052,325 @@ test('7. Feed de Amigos social cards: relative time, thematic illustrations, hea
   assert.match(feedHtml, /Concluiu &quot;O Nome do Vento&quot;\./);
   assert.equal(feedHtml.includes('marina.privado@example.com'), false);
 });
+
+test('8. Social reactions persistence, rules/blueprint coverage, and recipient visibility in FriendsView & Library', () => {
+  const nowIso = '2026-12-06T10:00:00.000Z';
+
+  // 1. Deterministic IDs + strict payload builder & validator
+  const feedDocId = buildSocialReactionDocId({
+    reactorUid: 'uid_b',
+    targetType: 'feed_activity',
+    targetId: 'trail:uid_a',
+    reactionType: 'like',
+  });
+  assert.match(feedDocId, /^uid_b__fa_[0-9a-f]{8}_trail_uid_a_lk$/);
+
+  const validFeedPayload: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_b',
+      reactorNickname: 'Bruno',
+      reactorPawnId: 'cat',
+      reactorColorHex: '#7D8794',
+      targetType: 'feed_activity',
+      targetId: 'trail:uid_a',
+      targetTitle: 'Avançou para a Casa 45',
+      reactionType: 'like',
+      sourceContext: 'friends',
+      clubId: null,
+    }),
+    createdAt: nowIso,
+  };
+  assert.equal(
+    isValidSocialReactionPayload(
+      validFeedPayload as unknown as Record<string, unknown>,
+      'uid_a',
+      validFeedPayload.id
+    ),
+    true
+  );
+
+  // Reject self-reaction
+  assert.equal(
+    isValidSocialReactionPayload(
+      { ...validFeedPayload, reactorUid: 'uid_a' },
+      'uid_a',
+      validFeedPayload.id
+    ),
+    false
+  );
+
+  // Reject invalid hex color
+  assert.equal(
+    isValidSocialReactionPayload(
+      { ...validFeedPayload, reactorColorHex: 'not-a-hex' },
+      'uid_a',
+      validFeedPayload.id
+    ),
+    false
+  );
+
+  // Club reaction requires valid clubId
+  const validClubPayload: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_c',
+      reactorNickname: 'Clara',
+      reactorPawnId: 'fox',
+      reactorColorHex: '#D96B27',
+      targetType: 'club_book',
+      targetId: 'book_1',
+      targetTitle: 'Duna',
+      reactionType: 'want_to_read',
+      sourceContext: 'club',
+      clubId: 'club_123456',
+    }),
+    createdAt: '2026-12-06T10:05:00.000Z',
+  };
+  assert.equal(
+    isValidSocialReactionPayload(
+      validClubPayload as unknown as Record<string, unknown>,
+      'uid_a',
+      validClubPayload.id
+    ),
+    true
+  );
+  assert.equal(
+    isValidSocialReactionPayload(
+      { ...validClubPayload, clubId: null },
+      'uid_a',
+      validClubPayload.id
+    ),
+    false
+  );
+
+  // 2. Grouping book reactions from friend_book + club_book + legacy clubSharedBooks (deduplicated)
+  const friendBookReaction: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_b',
+      reactorNickname: 'Bruno',
+      reactorPawnId: 'cat',
+      reactorColorHex: '#7D8794',
+      targetType: 'friend_book',
+      targetId: 'book_1',
+      targetTitle: 'Duna',
+      reactionType: 'loved',
+      sourceContext: 'friends',
+      clubId: null,
+    }),
+    createdAt: '2026-12-06T09:50:00.000Z',
+  };
+
+  const grouped = groupReceivedBookReactionsByBookId({
+    socialReactions: [validFeedPayload, friendBookReaction, validClubPayload],
+    clubSharedBooks: [
+      {
+        id: 'uid_a__book_1',
+        clubId: 'club_123456',
+        ownerUid: 'uid_a',
+        ownerNickname: 'Marina',
+        ownerPawnId: 'owl',
+        sourceBookId: 'book_1',
+        title: 'Duna',
+        author: 'Frank Herbert',
+        genre: 'Ficção Científica',
+        format: 'book',
+        status: 'reading',
+        currentPage: 100,
+        totalPages: 600,
+        progressPercent: 17,
+        rating: 5,
+        coverUrl: null,
+        updatedAt: nowIso,
+      },
+      // Duplicate of validClubPayload — should be deduplicated
+      {
+        ...buildClubBookReactionProjection({
+          clubId: 'club_123456',
+          reactorUid: 'uid_c',
+          reactorNickname: 'Clara',
+          reactorPawnId: 'fox',
+          targetBookId: 'uid_a__book_1',
+          targetOwnerUid: 'uid_a',
+          reactionType: 'want',
+        }),
+        updatedAt: '2026-12-06T10:05:00.000Z',
+      },
+      // Additional legacy club reaction — should be included
+      {
+        ...buildClubBookReactionProjection({
+          clubId: 'club_123456',
+          reactorUid: 'uid_d',
+          reactorNickname: 'Diego',
+          reactorPawnId: 'frog',
+          targetBookId: 'uid_a__book_1',
+          targetOwnerUid: 'uid_a',
+          reactionType: 'love',
+        }),
+        updatedAt: '2026-12-06T09:40:00.000Z',
+      },
+    ],
+    activeClubMemberUids: ['uid_a', 'uid_c', 'uid_d'],
+    ownerUid: 'uid_a',
+  });
+
+  assert.equal(grouped['book_1']?.length, 3);
+  assert.deepEqual(
+    grouped['book_1']?.map((r) => r.reactorNickname),
+    ['Clara', 'Bruno', 'Diego']
+  );
+
+  // Unread counter
+  assert.equal(
+    countUnreadSocialReactions(
+      [validFeedPayload, friendBookReaction, validClubPayload],
+      Date.parse('2026-12-06T09:55:00.000Z')
+    ),
+    2
+  );
+
+  // 3. Rules & blueprint checks
+  const rulesText = fs.readFileSync(
+    path.resolve(process.cwd(), 'firestore.rules'),
+    'utf8'
+  );
+  assert.match(rulesText, /function isActiveClubMemberUid\(clubId, uid\)/);
+  assert.match(rulesText, /function isValidSocialReactionDoc\(data, userId, reactionId\)/);
+  assert.match(rulesText, /match \/socialReactions\/\{reactionId\}/);
+
+  const blueprintText = fs.readFileSync(
+    path.resolve(process.cwd(), 'firebase-blueprint.json'),
+    'utf8'
+  );
+  assert.match(blueprintText, /"SocialReaction"/);
+  assert.match(blueprintText, /\/users\/\{userId\}\/socialReactions\/\{reactionId\}/);
+
+  // 4. SSR: FriendsView shows "Reações recebidas" + own reacted activity card
+  const friendsRecipientHtml = renderToStaticMarkup(
+    React.createElement(FriendsView, {
+      cloudUser: {
+        uid: 'uid_a',
+        displayName: 'Marina',
+        email: 'marina.privado@example.com',
+        photoURL: null,
+        emailVerified: true,
+      },
+      playerNickname: 'Marina',
+      playerPawnId: 'owl',
+      playerColorHex: '#8C6239',
+      sharedBooksCount: 1,
+      directoryEntry: null,
+      privacySettings: { discoverable: true, shareBoardPosition: true },
+      friendRequests: [],
+      friendships: [
+        {
+          id: 'uid_a__uid_b',
+          pairUids: ['uid_a', 'uid_b'],
+          uidA: 'uid_a',
+          uidB: 'uid_b',
+          nicknameA: 'Marina',
+          pawnIdA: 'owl',
+          nicknameB: 'Bruno',
+          pawnIdB: 'cat',
+          createdAt: '2026-02-01T00:00:00.000Z',
+        },
+      ],
+      friendsProgressByUid: {},
+      ownSocialReactions: [validFeedPayload, friendBookReaction, validClubPayload],
+      unreadSocialReactionsCount: 2,
+      ownTrailSummary: {
+        currentTile: 45,
+        lapsCompleted: 0,
+        totalSteps: 44,
+        updatedAt: nowIso,
+      },
+      onMarkReactionsSeen: () => {},
+      onOpenBookFromReaction: () => {},
+      onUpdatePrivacySettings: async () => {},
+      onSignInGoogle: () => {},
+      onViewFriendOnBoard: () => {},
+      onOpenLibrary: () => {},
+      onOpenClubs: () => {},
+    })
+  );
+  assert.match(friendsRecipientHtml, /data-testid="friends-received-reactions"/);
+  assert.match(friendsRecipientHtml, /Reações recebidas/);
+  assert.match(friendsRecipientHtml, /2 novas/);
+  assert.match(friendsRecipientHtml, /Bruno/);
+  assert.match(friendsRecipientHtml, /Clara/);
+  assert.match(friendsRecipientHtml, /Ver livro/);
+  assert.match(friendsRecipientHtml, /data-testid="friends-feed-own-likes-trail:uid_a"/);
+
+  // 5. SSR: Library BookshelfGrid, BookListView, and BookDetailSheet show received reactions
+  const sampleBook: Book = {
+    id: 'book_1',
+    title: 'Duna',
+    author: 'Frank Herbert',
+    genre: 'Ficção Científica',
+    format: 'book',
+    totalPages: 600,
+    currentPage: 150,
+    status: 'reading',
+    rating: 5,
+    personalReward: '',
+    completionRewardClaimed: false,
+    epicRewardClaimed: false,
+    sharedWithClub: true,
+    createdAt: '2026-01-10T00:00:00.000Z',
+    updatedAt: nowIso,
+  };
+  const bookReactionsMap = { book_1: [friendBookReaction, validClubPayload] };
+
+  const shelfHtml = renderToStaticMarkup(
+    React.createElement(BookshelfGrid, {
+      books: [sampleBook],
+      selectedBookId: null,
+      bookReactionsByBookId: bookReactionsMap,
+      onSelectBook: () => {},
+    })
+  );
+  assert.match(shelfHtml, /data-testid="book-reactions-badge-book_1"/);
+  assert.match(shelfHtml, />2</);
+
+  const listHtml = renderToStaticMarkup(
+    React.createElement(BookListView, {
+      books: [sampleBook],
+      selectedBookId: null,
+      bookReactionsByBookId: bookReactionsMap,
+      onSelectBook: () => {},
+    })
+  );
+  assert.match(listHtml, /data-testid="book-list-reactions-badge-book_1"/);
+
+  const detailHtml = renderToStaticMarkup(
+    React.createElement(BookDetailSheet, {
+      book: sampleBook,
+      allBooks: [sampleBook],
+      epicMissions: [],
+      missionHistory: [],
+      activeMission: null,
+      personalRewards: [],
+      rewardLedger: [],
+      adventureLog: [],
+      bookReactions: [friendBookReaction, validClubPayload],
+      isReadingLocked: false,
+      hasActiveClub: true,
+      activeClubName: 'Clube Lector',
+      onClose: () => {},
+      onUpdateBook: () => {},
+      onCompleteBook: () => {},
+      onDeleteBook: () => {},
+    })
+  );
+  assert.match(detailHtml, /data-testid="book-detail-reactions"/);
+  assert.match(detailHtml, /Reações de amigos e clubes/);
+  assert.match(detailHtml, /Bruno/);
+  assert.match(detailHtml, /Clara/);
+  assert.match(detailHtml, /Amigo/);
+  assert.match(detailHtml, /Clube/);
+  assert.match(detailHtml, /Amei/);
+  assert.match(detailHtml, /Quero!/);
+});
+
 

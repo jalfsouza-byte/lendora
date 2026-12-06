@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import {
   CURRENT_SAVE_VERSION,
+  completeOnboarding,
   createDefaultSaveData,
   mergeLocalAndCloudSaves,
   migrateSaveData,
@@ -33,6 +34,7 @@ import type {
   CloudAuthUser,
   CloudLocalConflict,
   GameSaveData,
+  PawnId,
 } from '@/src/types/game';
 import {
   auth,
@@ -531,10 +533,72 @@ async function ensurePrivateAccountDoc(user: CloudAuthUser): Promise<void> {
  * - Never performs localStorage side effects inside Firestore transaction callbacks.
  * - Never overwrites valid local or remote progress silently.
  */
+/**
+ * Builds the initial `GameSaveData` v6 for a Google account without a prior cloud save.
+ * When `autoOnboard` is true (default for "Entrar com Google"), completes onboarding
+ * automatically using `user.displayName || 'Explorador'` and the default v6 mascot/title
+ * so the reader enters the board directly without an intermediate setup screen.
+ */
+export function buildInitialGoogleAccountSave(
+  user: Pick<CloudAuthUser, 'uid' | 'displayName'>,
+  options?: { autoOnboard?: boolean }
+): GameSaveData {
+  const autoOnboard = options?.autoOnboard ?? true;
+  const defaultSave = createDefaultSaveData(user.uid);
+  const resolvedName =
+    (user.displayName || '').trim().slice(0, 80) || 'Explorador';
+  const baseSave: GameSaveData = {
+    ...defaultSave,
+    profile: {
+      ...defaultSave.profile,
+      id: user.uid,
+      name: resolvedName,
+    },
+  };
+  if (!autoOnboard) {
+    return baseSave;
+  }
+  return completeOnboarding(baseSave, {
+    name: resolvedName,
+    readerTitle: baseSave.profile.readerTitle,
+    pawnId: baseSave.profile.pawnId,
+  });
+}
+
+/**
+ * Ensures an existing Google cloud save with `onboarded: false` is auto-completed
+ * using `user.displayName || 'Explorador'` and default profile fields so "Entrar com Google"
+ * never stops at the intermediate Explorer Setup screen.
+ */
+export function ensureAutoOnboardedGoogleSave(
+  saveData: GameSaveData,
+  user: Pick<CloudAuthUser, 'uid' | 'displayName'>,
+  fallbackPawnId?: PawnId
+): { saveData: GameSaveData; didAutoOnboard: boolean } {
+  if (saveData.onboarded) {
+    return { saveData, didAutoOnboard: false };
+  }
+  const existingName = saveData.profile.name?.trim();
+  const resolvedName =
+    existingName && existingName !== 'Leitor Aventureiro'
+      ? existingName.slice(0, 80)
+      : (user.displayName || '').trim().slice(0, 80) || 'Explorador';
+  return {
+    saveData: completeOnboarding(saveData, {
+      name: resolvedName,
+      readerTitle: saveData.profile.readerTitle || 'Viajante de Histórias',
+      pawnId: fallbackPawnId ?? saveData.profile.pawnId ?? 'owl',
+    }),
+    didAutoOnboard: true,
+  };
+}
+
 export async function bootstrapUserCloudSession(
   user: CloudAuthUser,
-  localSave: GameSaveData | null
+  localSave: GameSaveData | null,
+  options?: { autoOnboard?: boolean }
 ): Promise<BootstrapCloudResult> {
+  const autoOnboard = options?.autoOnboard ?? true;
   const userPath = `users/${user.uid}`;
   const userDocRef = doc(db, 'users', user.uid);
 
@@ -648,15 +712,9 @@ export async function bootstrapUserCloudSession(
       }
 
       if (decision.action === 'create_empty_cloud') {
-        const defaultSave = createDefaultSaveData(user.uid);
-        const initialSave: GameSaveData = {
-          ...defaultSave,
-          profile: {
-            ...defaultSave.profile,
-            id: user.uid,
-            name: user.displayName.slice(0, 80),
-          },
-        };
+        const initialSave = buildInitialGoogleAccountSave(user, {
+          autoOnboard,
+        });
         const payload = buildUserCloudPayload({
           user,
           saveData: initialSave,
@@ -1052,15 +1110,9 @@ export async function confirmUseCloudOnly(
       if (!snap.exists()) {
         writeOpType = OperationType.CREATE;
         currentBranch = 'use_cloud_create_empty';
-        const defaultSave = createDefaultSaveData(user.uid);
-        const initialSave: GameSaveData = {
-          ...defaultSave,
-          profile: {
-            ...defaultSave.profile,
-            id: user.uid,
-            name: user.displayName.slice(0, 80),
-          },
-        };
+        const initialSave = buildInitialGoogleAccountSave(user, {
+          autoOnboard: true,
+        });
         const payload = buildUserCloudPayload({
           user,
           saveData: initialSave,

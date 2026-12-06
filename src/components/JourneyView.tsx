@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -45,7 +45,9 @@ import {
   ChallengeChestModal,
 } from '@/src/components/journey/ChallengeChestNode';
 import {
+  JOURNEY_HUD_DEFAULT_HEIGHT_PX,
   clearProgrammaticScrollGuardOnUserIntent,
+  computeJourneyHudTopClearancePx,
   createInitialJourneyHudRevealState,
   evaluateJourneyHudOnScroll,
   isCurrentTileAwayFromViewport,
@@ -59,6 +61,10 @@ import {
   TerritoryNextTileHalo,
   TerritoryTileBackdrop,
 } from '@/src/components/journey/TerritoryTileBackdrop';
+import {
+  TerritoryAtmosphereBackdrop,
+  getTerritoryAtmosphereTheme,
+} from '@/src/components/journey/TerritoryAtmosphereBackdrop';
 import {
   resolveNormalTileToneColors,
   resolveTrailTileRole,
@@ -389,232 +395,6 @@ function buildSmoothCurvePath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-const TerritoryScenery: React.FC<{
-  territoryId: number;
-  variant?: 'primary' | 'secondary';
-}> = ({ territoryId, variant = 'primary' }) => {
-  switch (territoryId) {
-    // Território 1: Bosques / Manhã (árvores, folhas, lanternas, placa de marco)
-    case 1:
-      return variant === 'primary' ? (
-        <>
-          <svg
-            viewBox="0 0 88 70"
-            className="absolute left-2 sm:left-4 top-20 w-16 sm:w-20 h-14 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            <circle cx="24" cy="30" r="15" fill="#157A4B" stroke="#231B15" strokeWidth="2.2" />
-            <circle cx="46" cy="23" r="18" fill="#7FB069" stroke="#231B15" strokeWidth="2.2" />
-            <circle cx="64" cy="34" r="13" fill="#145338" stroke="#231B15" strokeWidth="2.2" />
-            <rect x="42" y="40" width="8" height="18" rx="2" fill="#8C5327" stroke="#231B15" strokeWidth="2" />
-            <path d="M 16 58 Q 44 53 74 58" fill="none" stroke="#7FB069" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-          <svg
-            viewBox="0 0 58 64"
-            className="absolute right-2.5 sm:right-5 top-[50%] w-12 sm:w-14 h-14 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Morning lantern */}
-            <path d="M 29 6 L 29 14" stroke="#231B15" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M 19 16 Q 29 11 39 16 L 36 21 L 22 21 Z" fill="#145338" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <rect x="20" y="21" width="18" height="22" rx="4" fill="#F5CE52" stroke="#231B15" strokeWidth="2" />
-            <ellipse cx="29" cy="32" rx="5" ry="7" fill="#FAF5E8" opacity="0.85" />
-            <rect x="17" y="43" width="24" height="5" rx="2" fill="#145338" stroke="#231B15" strokeWidth="2" />
-            <circle cx="11" cy="26" r="2.2" fill="#F5CE52" />
-            <circle cx="47" cy="22" r="2.5" fill="#F5CE52" />
-          </svg>
-        </>
-      ) : (
-        <>
-          <svg
-            viewBox="0 0 68 58"
-            className="absolute left-2.5 sm:left-4 top-[42%] w-14 h-12 opacity-85 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Wooden milestone signpost */}
-            <rect x="30" y="14" width="6" height="36" rx="2" fill="#8C5327" stroke="#231B15" strokeWidth="2" />
-            <polygon points="10,16 48,16 56,23 48,30 10,30" fill="#F2EBD9" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <line x1="17" y1="23" x2="41" y2="23" stroke="#157A4B" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-          <svg
-            viewBox="0 0 64 50"
-            className="absolute right-3 sm:right-5 top-24 w-13 h-10 opacity-85 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Foliage leaves */}
-            <path d="M 10 34 C 12 14, 34 10, 44 20 C 36 34, 20 38, 10 34 Z" fill="#7FB069" stroke="#231B15" strokeWidth="2" />
-            <path d="M 12 33 Q 27 24 41 21" fill="none" stroke="#145338" strokeWidth="1.8" strokeLinecap="round" />
-            <path d="M 34 40 C 40 28, 54 28, 58 36 C 50 44, 40 44, 34 40 Z" fill="#157A4B" stroke="#231B15" strokeWidth="1.8" />
-          </svg>
-        </>
-      );
-
-    // Território 2: Arquivo / Pergaminhos (livros empilhados, penas, pergaminhos)
-    case 2:
-      return variant === 'primary' ? (
-        <>
-          <svg
-            viewBox="0 0 72 60"
-            className="absolute left-2 sm:left-4 top-22 w-16 h-13 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Stacked archival books */}
-            <rect x="8" y="38" width="52" height="12" rx="3" fill="#C99E5C" stroke="#231B15" strokeWidth="2.2" />
-            <line x1="16" y1="44" x2="50" y2="44" stroke="#FAF5E8" strokeWidth="2" strokeLinecap="round" />
-            <rect x="14" y="25" width="46" height="12" rx="3" fill="#145338" stroke="#231B15" strokeWidth="2.2" />
-            <rect x="10" y="12" width="44" height="12" rx="3" fill="#F5CE52" stroke="#231B15" strokeWidth="2.2" />
-            <circle cx="20" cy="18" r="2" fill="#231B15" />
-          </svg>
-          <svg
-            viewBox="0 0 64 60"
-            className="absolute right-2.5 sm:right-5 top-[52%] w-14 h-13 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Unrolled parchment scroll with wax seal */}
-            <rect x="14" y="12" width="36" height="36" rx="4" fill="#FAF5E8" stroke="#231B15" strokeWidth="2.2" />
-            <rect x="10" y="10" width="44" height="7" rx="3.5" fill="#C99E5C" stroke="#231B15" strokeWidth="2" />
-            <rect x="10" y="43" width="44" height="7" rx="3.5" fill="#C99E5C" stroke="#231B15" strokeWidth="2" />
-            <line x1="22" y1="24" x2="42" y2="24" stroke="#231B15" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-            <line x1="22" y1="31" x2="36" y2="31" stroke="#231B15" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-            <circle cx="42" cy="36" r="5.5" fill="#D63B27" stroke="#231B15" strokeWidth="1.8" />
-          </svg>
-        </>
-      ) : (
-        <>
-          <svg
-            viewBox="0 0 64 60"
-            className="absolute left-2.5 sm:left-4 top-[46%] w-14 h-13 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Quill feather & inkwell */}
-            <path d="M 46 8 C 30 14, 24 28, 22 42 C 34 36, 46 24, 46 8 Z" fill="#F5CE52" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M 42 13 Q 30 26 19 46" fill="none" stroke="#231B15" strokeWidth="2" strokeLinecap="round" />
-            <rect x="12" y="42" width="16" height="12" rx="3" fill="#231B15" />
-            <rect x="14" y="38" width="12" height="5" rx="1.5" fill="#C99E5C" stroke="#231B15" strokeWidth="1.8" />
-          </svg>
-          <svg
-            viewBox="0 0 60 44"
-            className="absolute right-3 sm:right-5 top-24 w-13 h-10 opacity-85 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Open folio */}
-            <path d="M 6 34 L 6 12 Q 18 8 30 14 Q 42 8 54 12 L 54 34 Q 42 30 30 35 Q 18 30 6 34 Z" fill="#FAF5E8" stroke="#231B15" strokeWidth="2.2" strokeLinejoin="round" />
-            <line x1="30" y1="14" x2="30" y2="35" stroke="#231B15" strokeWidth="1.8" />
-            <path d="M 38 12 L 38 24 L 41 21 L 44 24 L 44 12" fill="#D9910F" stroke="#231B15" strokeWidth="1.5" />
-          </svg>
-        </>
-      );
-
-    // Território 3: Costa / Cartografia (bússolas, ondas, mapas)
-    case 3:
-      return variant === 'primary' ? (
-        <>
-          <svg
-            viewBox="0 0 68 68"
-            className="absolute left-2 sm:left-4 top-22 w-15 h-15 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Cartographer compass rose */}
-            <circle cx="34" cy="34" r="24" fill="#FAF5E8" stroke="#231B15" strokeWidth="2.2" />
-            <circle cx="34" cy="34" r="18" fill="none" stroke="#8FA3C9" strokeWidth="1.6" strokeDasharray="3 3" />
-            <polygon points="34,12 40,34 34,30 28,34" fill="#1C56D9" stroke="#231B15" strokeWidth="1.8" strokeLinejoin="round" />
-            <polygon points="34,56 40,34 34,38 28,34" fill="#F5CE52" stroke="#231B15" strokeWidth="1.8" strokeLinejoin="round" />
-            <circle cx="34" cy="34" r="3.5" fill="#231B15" />
-          </svg>
-          <svg
-            viewBox="0 0 76 48"
-            className="absolute right-2.5 sm:right-4 top-[52%] w-16 h-11 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Coastal waves & paper boat */}
-            <polygon points="18,26 56,26 48,34 26,34" fill="#FAF5E8" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="28,26 37,9 46,26" fill="#F5CE52" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M 6 38 Q 18 32 30 38 T 54 38 T 70 38" fill="none" stroke="#1C56D9" strokeWidth="3.2" strokeLinecap="round" />
-            <path d="M 12 44 Q 24 39 36 44 T 62 44" fill="none" stroke="#8FA3C9" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </>
-      ) : (
-        <>
-          <svg
-            viewBox="0 0 68 48"
-            className="absolute left-2.5 sm:left-4 top-[45%] w-15 h-11 opacity-85 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Gentle sea waves */}
-            <path d="M 6 18 Q 18 10 30 18 T 54 18" fill="none" stroke="#8FA3C9" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M 12 30 Q 24 22 36 30 T 62 30" fill="none" stroke="#1C56D9" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-            <circle cx="52" cy="12" r="3" fill="#F5CE52" stroke="#231B15" strokeWidth="1.5" />
-          </svg>
-          <svg
-            viewBox="0 0 64 56"
-            className="absolute right-3 sm:right-5 top-24 w-14 h-12 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Folded coastal map */}
-            <polygon points="8,14 24,10 24,44 8,48" fill="#FAF5E8" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="24,10 40,15 40,48 24,44" fill="#F2EBD9" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="40,15 56,10 56,44 40,48" fill="#FAF5E8" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M 14 34 Q 28 24 46 28" fill="none" stroke="#1C56D9" strokeWidth="2" strokeDasharray="3 3" strokeLinecap="round" />
-            <circle cx="48" cy="27" r="3" fill="#D63B27" />
-          </svg>
-        </>
-      );
-
-    // Território 4: Cume / Lareira Estelar (estrelas douradas, bandeiras, pavilhão)
-    case 4:
-    default:
-      return variant === 'primary' ? (
-        <>
-          <svg
-            viewBox="0 0 66 64"
-            className="absolute left-2.5 sm:left-4 top-20 w-15 h-14 opacity-95 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Summit stars & heraldic flag */}
-            <line x1="20" y1="10" x2="20" y2="56" stroke="#231B15" strokeWidth="2.6" strokeLinecap="round" />
-            <polygon points="20,12 54,20 20,30" fill="#D63B27" stroke="#231B15" strokeWidth="2.2" strokeLinejoin="round" />
-            <polygon points="32,18 34,22 38,22 35,24 36,28 32,26 28,28 29,24 26,22 30,22" fill="#F5CE52" />
-            <polygon points="54,40 56,45 61,46 57,49 58,54 54,51 50,54 51,49 47,46 52,45" fill="#F5CE52" stroke="#231B15" strokeWidth="1.5" strokeLinejoin="round" />
-          </svg>
-          <svg
-            viewBox="0 0 80 72"
-            className="absolute right-2 sm:right-4 top-[52%] w-16 h-14 opacity-95 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Starry hearth pavilion */}
-            <rect x="14" y="36" width="52" height="28" rx="4" fill="#FAF5E8" stroke="#231B15" strokeWidth="2.2" />
-            <path d="M 18 36 A 22 22 0 0 1 62 36 Z" fill="#D63B27" stroke="#231B15" strokeWidth="2.2" />
-            <polygon points="40,4 36,14 44,14" fill="#F5CE52" stroke="#231B15" strokeWidth="1.8" />
-            <rect x="33" y="48" width="14" height="16" rx="7" fill="#231B15" />
-            <circle cx="12" cy="18" r="3" fill="#F5CE52" stroke="#231B15" strokeWidth="1.3" />
-            <circle cx="68" cy="14" r="2.5" fill="#F5CE52" stroke="#231B15" strokeWidth="1.3" />
-          </svg>
-        </>
-      ) : (
-        <>
-          <svg
-            viewBox="0 0 62 56"
-            className="absolute left-2.5 sm:left-4 top-[44%] w-14 h-12 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            {/* Golden star cluster */}
-            <polygon points="24,10 28,21 40,22 30,29 33,40 24,33 15,40 18,29 8,22 20,21" fill="#F5CE52" stroke="#231B15" strokeWidth="2" strokeLinejoin="round" />
-            <circle cx="48" cy="14" r="3.5" fill="#D63B27" stroke="#231B15" strokeWidth="1.5" />
-            <circle cx="46" cy="40" r="2.5" fill="#F5CE52" stroke="#231B15" strokeWidth="1.4" />
-          </svg>
-          <svg
-            viewBox="0 0 56 56"
-            className="absolute right-3 sm:right-5 top-24 w-12 h-12 opacity-90 pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            <circle cx="28" cy="28" r="21" fill="#F5CE52" stroke="#231B15" strokeWidth="2.2" />
-            <path d="M 17 34 L 17 22 Q 28 17 28 24 Q 28 17 39 22 L 39 34 Q 28 30 28 35 Q 28 30 17 34 Z" fill="#FAF5E8" stroke="#231B15" strokeWidth="2" />
-          </svg>
-        </>
-      );
-  }
-};
-
 export const JourneyView: React.FC<JourneyViewProps> = ({
   saveData,
   formattedTimer,
@@ -742,12 +522,10 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
   const [activeHudSheet, setActiveHudSheet] =
     useState<JourneyHudSheetId | null>(null);
   const [isTopHudVisible, setIsTopHudVisible] = useState(false);
-  const isReadingActionsVisible =
-    !isReadingMode &&
-    shouldShowBoardReadingActions({
-      isReadingMode,
-      isReturnStripVisible: isTopHudVisible,
-    });
+  const isReadingActionsVisible = shouldShowBoardReadingActions({
+    isReadingMode,
+    isReturnStripVisible: isTopHudVisible,
+  });
 
   const hudRevealStateRef = useRef<JourneyHudRevealState>(
     createInitialJourneyHudRevealState(
@@ -760,11 +538,54 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
   const focusTileRequestRef = useRef(focusTileRequest);
   focusTileRequestRef.current = focusTileRequest;
 
+  const [hudMeasuredHeightPx, setHudMeasuredHeightPx] = useState<number>(
+    JOURNEY_HUD_DEFAULT_HEIGHT_PX
+  );
+  const prevHudTopClearanceRef = useRef(0);
+
   const tileRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const territoryRefs = useRef<Record<number, HTMLElement | null>>({});
   const knownFriendTargetsRef = useRef<Record<string, number>>({});
   const friendIntervalsRef = useRef<Record<string, number>>({});
   const friendHighlightTimersRef = useRef<Record<string, number>>({});
+  const suppressNextClearanceScrollAdjustRef = useRef(false);
+  const pendingScrollCleanupRef = useRef<(() => void) | null>(null);
+
+  const isHudOverlayVisible = isTopHudVisible || activeHudSheet !== null;
+  const hudTopClearancePx = computeJourneyHudTopClearancePx({
+    isHudVisible: isHudOverlayVisible,
+    measuredHudHeightPx: hudMeasuredHeightPx,
+  });
+
+  // Preserve visual viewport anchor when top HUD clearance expands/collapses mid-scroll
+  // (at scrollY === 0 we let the first territory card drop cleanly below the HUD,
+  // and during programmatic locate-to-pawn scrolls we skip scrollBy so smooth scroll is never aborted)
+  const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+  useIsomorphicLayoutEffect(() => {
+    const prev = prevHudTopClearanceRef.current;
+    prevHudTopClearanceRef.current = hudTopClearancePx;
+    const delta = hudTopClearancePx - prev;
+    if (delta === 0 || typeof window === 'undefined') return;
+    if (suppressNextClearanceScrollAdjustRef.current) {
+      suppressNextClearanceScrollAdjustRef.current = false;
+      return;
+    }
+    const currentScrollY =
+      window.scrollY ??
+      document.documentElement?.scrollTop ??
+      document.body?.scrollTop ??
+      0;
+    if (currentScrollY > 0) {
+      window.scrollBy(0, delta);
+    }
+  }, [hudTopClearancePx]);
+
+  const handleHudMeasuredHeightChange = useCallback((heightPx: number) => {
+    setHudMeasuredHeightPx((prev) =>
+      Math.abs(prev - heightPx) >= 1 ? heightPx : prev
+    );
+  }, []);
 
   const ensureTerritoryExpanded = useCallback((territoryId: number) => {
     setExpandedTerritories((prev) =>
@@ -1019,12 +840,33 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
   ]);
 
   const scrollToTile = useCallback(
-    (tileIdx: number, instant = false) => {
+    (tileIdx: number, instant = false, deferUntilNextFrame = false) => {
       const targetTerritoryId = getTerritoryForTile(tileIdx).id;
       ensureTerritoryExpanded(targetTerritoryId);
 
-      const attemptScroll = () => {
-        const el = tileRefs.current[tileIdx];
+      if (pendingScrollCleanupRef.current) {
+        pendingScrollCleanupRef.current();
+        pendingScrollCleanupRef.current = null;
+      }
+
+      const resolveTileElement = (): HTMLElement | null => {
+        const fromRef = tileRefs.current[tileIdx];
+        if (fromRef && fromRef.isConnected) return fromRef;
+        if (typeof document !== 'undefined') {
+          return (
+            document.querySelector<HTMLElement>(
+              `[data-tile-number="${tileIdx}"]`
+            ) ??
+            document.querySelector<HTMLElement>(
+              `[data-tile-index="${tileIdx}"]`
+            )
+          );
+        }
+        return fromRef ?? null;
+      };
+
+      const attemptScroll = (): boolean => {
+        const el = resolveTileElement();
         if (!el || typeof el.scrollIntoView !== 'function') return false;
         el.scrollIntoView({
           behavior: instant || prefersReducedMotion ? 'auto' : 'smooth',
@@ -1033,17 +875,70 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
         return true;
       };
 
-      if (!attemptScroll()) {
-        // Territory just expanded: scroll on next frame after DOM mounts
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(() => {
-            attemptScroll();
-          });
-        });
+      if (!deferUntilNextFrame && attemptScroll()) {
+        return;
       }
+
+      // Wait for expanded territory + HUD layout commit, retrying briefly if DOM mounts asynchronously
+      let cancelled = false;
+      let rafOuter: number | null = null;
+      let rafInner: number | null = null;
+      const retryTimers: number[] = [];
+
+      const runWithRetry = () => {
+        if (cancelled) return;
+        if (attemptScroll()) return;
+        for (const delayMs of [60, 140, 260]) {
+          const id = window.setTimeout(() => {
+            if (cancelled) return;
+            if (attemptScroll()) {
+              cancelled = true;
+            }
+          }, delayMs);
+          retryTimers.push(id);
+        }
+      };
+
+      rafOuter = window.requestAnimationFrame(() => {
+        rafInner = window.requestAnimationFrame(runWithRetry);
+      });
+
+      pendingScrollCleanupRef.current = () => {
+        cancelled = true;
+        if (rafOuter !== null) window.cancelAnimationFrame(rafOuter);
+        if (rafInner !== null) window.cancelAnimationFrame(rafInner);
+        for (const id of retryTimers) {
+          window.clearTimeout(id);
+        }
+      };
     },
     [ensureTerritoryExpanded, prefersReducedMotion]
   );
+
+  useEffect(() => {
+    return () => {
+      if (pendingScrollCleanupRef.current) {
+        pendingScrollCleanupRef.current();
+        pendingScrollCleanupRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleLocateCurrentTile = useCallback(() => {
+    const targetTile = displayedTileRef.current;
+    const targetTerritoryId = getTerritoryForTile(targetTile).id;
+    suppressNextClearanceScrollAdjustRef.current = true;
+    hudRevealStateRef.current = resetJourneyHudForEntryFocus(
+      Date.now(),
+      prefersReducedMotion,
+      false
+    );
+    setActiveHudSheet(null);
+    setIsTopHudVisible(false);
+    ensureTerritoryExpanded(targetTerritoryId);
+    // Defer scroll until React commits territory expansion and HUD collapse so smooth scroll is never aborted
+    scrollToTile(targetTile, false, true);
+  }, [ensureTerritoryExpanded, prefersReducedMotion, scrollToTile]);
 
   const jumpToTerritory = useCallback(
     (territoryId: number) => {
@@ -1202,7 +1097,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
           hudRevealStateRef.current = next;
           setIsTopHudVisible(next.isHudVisible);
         },
-        { threshold: 0.1, rootMargin: '-24px 0px -48px 0px' }
+        { threshold: 0.25, rootMargin: '-56px 0px -96px 0px' }
       );
       observer.observe(currentEl);
     } else if (!currentEl) {
@@ -1674,21 +1569,14 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
         freeReadingEligibleSteps={freeReadingEligibleSteps}
         isReadingMode={isReadingMode}
         activeSheet={activeHudSheet}
-        isVisible={isTopHudVisible || activeHudSheet !== null}
+        isVisible={isHudOverlayVisible}
+        onMeasuredHeightChange={handleHudMeasuredHeightChange}
         onOpenSheet={(sheet) => {
           if (isReadingMode) return;
           setActiveHudSheet(sheet);
         }}
         onCloseSheet={() => setActiveHudSheet(null)}
-        onScrollToPawn={() => {
-          hudRevealStateRef.current = resetJourneyHudForEntryFocus(
-            Date.now(),
-            prefersReducedMotion,
-            false
-          );
-          setIsTopHudVisible(false);
-          scrollToTile(displayedTile);
-        }}
+        onScrollToPawn={handleLocateCurrentTile}
         onJumpToTerritory={jumpToTerritory}
         onToggleExpandAllTerritories={toggleExpandAllTerritories}
         onSelectLapFilter={setSelectedLapFilter}
@@ -1709,7 +1597,18 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
       />
 
       {/* 4 Illustrated Vertical Territory Chapters (160 Tiles · 16 Segments of 10 Tiles) */}
-      <div className="space-y-4">
+      <div
+        data-testid="journey-territories-list"
+        data-hud-clearance-active={isHudOverlayVisible ? 'true' : 'false'}
+        className={`space-y-4 ${
+          isHudOverlayVisible ? 'pt-28 sm:pt-32 lg:pt-28' : 'pt-0'
+        }`}
+        style={
+          hudTopClearancePx > 0
+            ? { paddingTop: `${hudTopClearancePx}px` }
+            : undefined
+        }
+      >
         {TERRITORIES.map((territory) => {
           const isExpanded = expandedTerritories.includes(territory.id);
           const isPawnHere =
@@ -1738,7 +1637,12 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               }}
               aria-label={`${territory.name} (${territory.rangeLabel})`}
               className="relative scroll-mt-32 lg:scroll-mt-6 rounded-2xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15] overflow-visible z-0"
-              style={{ backgroundColor: territory.surfaceBg }}
+              style={{
+                backgroundColor: territory.surfaceBg,
+                ...(hudTopClearancePx > 0
+                  ? { scrollMarginTop: `${hudTopClearancePx + 76}px` }
+                  : {}),
+              }}
             >
               {/* Territory Editorial Banner Header with Mascot Medallion */}
               <button
@@ -1799,8 +1703,15 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               </button>
 
               {!isExpanded ? (
-                <div className="px-4 py-3 rounded-b-[14px] flex items-center justify-between gap-3 text-xs text-[#5C4C40]">
-                  <div className="min-w-0 space-y-1">
+                <div
+                  className="relative overflow-hidden px-4 py-3 rounded-b-[14px] flex items-center justify-between gap-3 text-xs text-[#5C4C40]"
+                  style={{
+                    backgroundImage: `radial-gradient(ellipse 65% 110% at 88% 50%, ${
+                      getTerritoryAtmosphereTheme(territory.id).warmGlow
+                    } 0%, transparent 72%)`,
+                  }}
+                >
+                  <div className="relative z-10 min-w-0 space-y-1">
                     <p className="font-bold text-[#231B15]">
                       4 trechos de 10 casas · {territoryProgressTiles}/40 percorridas
                     </p>
@@ -1842,7 +1753,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleTerritoryExpanded(territory.id)}
-                    className="board-button min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold shrink-0 cursor-pointer hover:bg-[#F5CE52] transition-colors"
+                    className="relative z-10 board-button min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold shrink-0 cursor-pointer hover:bg-[#F5CE52] transition-colors"
                   >
                     Explorar
                   </button>
@@ -1941,7 +1852,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                         }}
                       >
                         {/* Illustrated 10-Tile Segment Subheader */}
-                        <div className="px-3.5 py-2 bg-[#FAF5E8]/85 border-b border-[#231B15]/14 flex items-center justify-between gap-2">
+                        <div className="relative z-10 px-3.5 py-2 bg-[#FAF5E8]/92 backdrop-blur-[1px] border-b border-[#231B15]/14 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <span
                               className="w-6 h-6 rounded-lg border-2 border-[#231B15] flex items-center justify-center font-mono text-[11px] font-bold shrink-0"
@@ -1973,22 +1884,17 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                           className="relative w-full overflow-visible"
                           style={{ height: `${totalHeight}px` }}
                         >
-                          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                            <TerritoryScenery
-                              territoryId={territory.id}
-                              variant={
-                                segment.indexInTerritory % 2 === 1
-                                  ? 'primary'
-                                  : 'secondary'
-                              }
-                            />
-                          </div>
+                          <TerritoryAtmosphereBackdrop
+                            territoryId={territory.id}
+                            segmentIndexInTerritory={segment.indexInTerritory}
+                            isCurrentSegment={isSegmentCurrent}
+                          />
 
                           {/* SVG Sinuous Adventure Trail Path */}
                           <svg
                             viewBox={`0 0 ${SVG_WIDTH} ${totalHeight}`}
                             preserveAspectRatio="none"
-                            className="absolute inset-0 w-full h-full pointer-events-none"
+                            className="absolute inset-0 z-[1] w-full h-full pointer-events-none"
                             aria-hidden="true"
                           >
                             {/* Subtle parchment path halo */}
@@ -2186,6 +2092,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                         : undefined
                                     }
                                     data-tile-index={tile.index}
+                                    data-tile-number={tile.index}
                                     data-tile-state={
                                       isCurrent
                                         ? 'current'

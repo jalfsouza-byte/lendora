@@ -217,6 +217,8 @@ export interface Book {
   rating?: BookRating | null;
   /** Opt-in Etapa S1 flag: when true, projects lean book metadata to active club's sharedBooks subcollection (default false) */
   sharedWithClub?: boolean;
+  /** True when registered directly as already read (historical shelf archive; grants zero coins, XP, steps, trophies, or bingo stamps) */
+  historicalArchive?: boolean;
   createdAt: string;
   /** ISO timestamp of the latest book detail, progress, cover, or rating edit */
   updatedAt?: string;

@@ -445,6 +445,7 @@ export function migrateSaveData(
           coverUrl: normalizedCover,
           rating: normalizedRating,
           sharedWithClub: Boolean(b.sharedWithClub),
+          ...(b.historicalArchive ? { historicalArchive: true } : {}),
           updatedAt:
             b.updatedAt || b.completedAt || b.startedAt || b.createdAt || new Date().toISOString(),
         };
@@ -931,7 +932,10 @@ export function evaluateTrophies(state: GameSaveData): GameSaveData {
     'three_categories'
   );
 
-  check(state.books.some((b) => b.status === 'completed'), 'first_book');
+  check(
+    state.books.some((b) => b.status === 'completed' && !b.historicalArchive),
+    'first_book'
+  );
   check(
     state.epicMissions.some((e) => e.status === 'completed'),
     'epic_hero'
@@ -2800,10 +2804,13 @@ export function evaluateBingoEligibility(
 
       case 'book_finish': {
         const finishedBook = hints?.completedBookId
-          ? state.books.find((b) => b.id === hints.completedBookId)
+          ? state.books.find(
+              (b) => b.id === hints.completedBookId && !b.historicalArchive
+            )
           : state.books.find(
               (b) =>
                 b.status === 'completed' &&
+                !b.historicalArchive &&
                 b.completedAt &&
                 (!bingoStartedAt || b.completedAt >= bingoStartedAt) &&
                 !usedKeys.has(`bingo_evt:book_finish:${b.id}`)
@@ -3728,7 +3735,10 @@ export function addBook(
   if (isReadingModeLocked(state)) return state;
   const now = new Date().toISOString();
   const bookId = generateId('book');
-  const trimmedReward = input.personalReward.trim().slice(0, MAX_BOOK_REWARD_LENGTH);
+  const isHistoricalCompleted = input.status === 'completed';
+  const trimmedReward = isHistoricalCompleted
+    ? ''
+    : input.personalReward.trim().slice(0, MAX_BOOK_REWARD_LENGTH);
   const normalizedPages = Math.min(10000, Math.max(1, Math.round(input.totalPages || 150)));
   const coverCheck = validateBookCoverUrl(input.coverUrl);
   const normalizedRating = normalizeBookRating(input.rating);
@@ -3739,27 +3749,26 @@ export function addBook(
     author: (input.author.trim() || 'Autor desconhecido').slice(0, MAX_BOOK_AUTHOR_LENGTH),
     genre: (input.genre.trim() || 'Literatura').slice(0, MAX_BOOK_GENRE_LENGTH),
     totalPages: normalizedPages,
-    currentPage: 0,
-    maxPageReached: 0,
+    currentPage: isHistoricalCompleted ? normalizedPages : 0,
+    maxPageReached: isHistoricalCompleted ? normalizedPages : 0,
     format: input.format === 'audiobook' ? 'audiobook' : 'book',
-    status: input.status === 'completed' ? 'reading' : input.status,
+    status: isHistoricalCompleted ? 'completed' : input.status,
     personalReward: trimmedReward,
     completionRewardClaimed: false,
-    epicMissionId: input.epicMissionId,
+    epicMissionId: isHistoricalCompleted ? undefined : input.epicMissionId,
     epicRewardClaimed: false,
     coverUrl: coverCheck.valid ? coverCheck.normalized : null,
     rating: normalizedRating,
     sharedWithClub: Boolean(input.sharedWithClub),
+    ...(isHistoricalCompleted ? { historicalArchive: true } : {}),
     createdAt: now,
     updatedAt: now,
-    startedAt:
-      input.status === 'reading' || input.status === 'completed'
-        ? now
-        : undefined,
+    startedAt: input.status === 'reading' ? now : undefined,
+    completedAt: isHistoricalCompleted ? now : undefined,
   };
 
   let personalRewards = [...state.personalRewards];
-  if (trimmedReward) {
+  if (trimmedReward && !isHistoricalCompleted) {
     personalRewards = [
       {
         id: generateId('rew'),
@@ -3775,7 +3784,7 @@ export function addBook(
   }
 
   let epicMissions = state.epicMissions;
-  if (input.epicMissionId) {
+  if (input.epicMissionId && !isHistoricalCompleted) {
     epicMissions = state.epicMissions.map((em) =>
       em.id === input.epicMissionId
         ? {
@@ -3797,29 +3806,35 @@ export function addBook(
     epicMissions,
     adventureLog: appendLog(state.adventureLog, {
       kind: 'book',
-      title: `Novo livro na estante: ${newBook.title}`,
-      details: `${newBook.author} · ${
-        newBook.format === 'audiobook'
-          ? 'Audiolivro'
-          : `${newBook.totalPages} páginas`
-      }.`,
+      title: isHistoricalCompleted
+        ? `Livro já lido adicionado ao acervo: ${newBook.title}`
+        : `Novo livro na estante: ${newBook.title}`,
+      details: isHistoricalCompleted
+        ? `${newBook.author} · ${
+            newBook.format === 'audiobook'
+              ? 'Audiolivro'
+              : `${newBook.totalPages} páginas`
+          } · Acervo histórico (sem pontuação).`
+        : `${newBook.author} · ${
+            newBook.format === 'audiobook'
+              ? 'Audiolivro'
+              : `${newBook.totalPages} páginas`
+          }.`,
       stepsDelta: 0,
     }),
   };
 
-  if (input.status === 'completed') {
-    nextState = completeBook(nextState, bookId);
-    nextState = evaluateBingoEligibility(nextState, {
-      addedBookId: bookId,
-      ratedBookId: newBook.rating != null ? bookId : undefined,
-    }).nextState;
-  } else {
-    nextState = evaluateBingoEligibility(nextState, {
-      addedBookId: bookId,
-      startedBookId: newBook.status === 'reading' ? bookId : undefined,
-      ratedBookId: newBook.rating != null ? bookId : undefined,
-    }).nextState;
+  // Critical gamification rule: books added directly as "Lido" enter the historical shelf archive
+  // with ZERO coins, XP, board steps, trophies, reading mission credit, celebrations, or bingo stamps.
+  if (isHistoricalCompleted) {
+    return nextState;
   }
+
+  nextState = evaluateBingoEligibility(nextState, {
+    addedBookId: bookId,
+    startedBookId: newBook.status === 'reading' ? bookId : undefined,
+    ratedBookId: newBook.rating != null ? bookId : undefined,
+  }).nextState;
 
   return syncEpicWorkflowStates(nextState);
 }
@@ -3888,40 +3903,44 @@ export function updateBook(
       : target.totalPages;
   const totalPages = requestedTotalPages;
 
-  const currentPage = target.completionRewardClaimed
+  const isLockedCompleted = Boolean(
+    target.completionRewardClaimed || target.historicalArchive
+  );
+  const currentPage = isLockedCompleted
     ? totalPages
     : Math.min(totalPages, Math.max(0, Math.round(patch.currentPage ?? target.currentPage)));
-  const nextStatus = target.completionRewardClaimed
+  const nextStatus = isLockedCompleted
     ? 'completed'
     : patch.status ?? target.status;
   const prevMax = target.maxPageReached ?? target.currentPage;
-  const newMaxPage = target.completionRewardClaimed
+  const newMaxPage = isLockedCompleted
     ? Math.max(prevMax, totalPages)
     : Math.min(totalPages, Math.max(prevMax, currentPage));
-  const deltaFromMax = target.completionRewardClaimed
+  const deltaFromMax = isLockedCompleted
     ? 0
     : Math.max(0, currentPage - prevMax);
   const crossedQuarterBook =
-    !target.completionRewardClaimed &&
+    !isLockedCompleted &&
     totalPages > 0 &&
     prevMax < totalPages * 0.25 &&
     currentPage >= totalPages * 0.25;
   const crossedHalfBook =
-    !target.completionRewardClaimed &&
+    !isLockedCompleted &&
     totalPages > 0 &&
     prevMax < totalPages / 2 &&
     currentPage >= totalPages / 2;
   const crossedThreeQuartersBook =
-    !target.completionRewardClaimed &&
+    !isLockedCompleted &&
     totalPages > 0 &&
     prevMax < totalPages * 0.75 &&
     currentPage >= totalPages * 0.75;
   const becameReading =
-    !target.completionRewardClaimed &&
+    !isLockedCompleted &&
     nextStatus === 'reading' &&
     !target.startedAt &&
     target.status !== 'reading';
   const ratedBookNow =
+    !target.historicalArchive &&
     patch.rating !== undefined &&
     nextRating != null &&
     nextRating !== normalizeBookRating(target.rating);
@@ -3933,7 +3952,7 @@ export function updateBook(
       title: nextTitle,
       author: nextAuthor,
       genre: nextGenre,
-      personalReward: nextPersonalReward,
+      personalReward: target.historicalArchive ? '' : nextPersonalReward,
       coverUrl: nextCoverUrl,
       rating: nextRating,
       sharedWithClub:
@@ -3950,7 +3969,7 @@ export function updateBook(
             : 'book'
           : b.format ?? 'book',
       status:
-        nextStatus === 'completed' && !b.completionRewardClaimed
+        nextStatus === 'completed' && !b.completionRewardClaimed && !b.historicalArchive
           ? b.status
           : nextStatus,
       startedAt:
@@ -4001,7 +4020,7 @@ export function updateBook(
     personalRewards,
   };
 
-  if (nextStatus === 'completed' && !target.completionRewardClaimed) {
+  if (nextStatus === 'completed' && !isLockedCompleted) {
     return completeBook(updatedState, bookId);
   }
 
@@ -4049,6 +4068,7 @@ export function completeBookWithDetails(
 
   const opId = `complete_book:${bookId}`;
   if (
+    book.historicalArchive ||
     book.completionRewardClaimed ||
     state.processedOperationIds.includes(opId) ||
     state.rewardLedger.some((r) => r.operationId === opId)
@@ -5380,6 +5400,14 @@ export function updatePlayerProfile(
       ? patch.demoSpeedTimer
       : state.profile.demoSpeedTimer;
 
+  const prevUpdatedMs = Date.parse(state.profile.updatedAt || '');
+  const nowMs = Date.now();
+  const nextUpdatedAt = new Date(
+    Number.isFinite(prevUpdatedMs) && prevUpdatedMs >= nowMs
+      ? prevUpdatedMs + 1
+      : nowMs
+  ).toISOString();
+
   return {
     ...state,
     profile: {
@@ -5387,7 +5415,7 @@ export function updatePlayerProfile(
       ...patch,
       demoSpeedTimer: nextDemoSpeed,
       dailyQuickMissionLimit: limit,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nextUpdatedAt,
     },
   };
 }
@@ -5627,6 +5655,9 @@ export function mergeLocalAndCloudSaves(
         completionRewardClaimed:
           existing.completionRewardClaimed || lb.completionRewardClaimed,
         epicRewardClaimed: existing.epicRewardClaimed || lb.epicRewardClaimed,
+        ...(existing.historicalArchive || lb.historicalArchive
+          ? { historicalArchive: true }
+          : {}),
         epicMissionId: existing.epicMissionId || lb.epicMissionId,
         startedAt: existing.startedAt || lb.startedAt,
         completedAt: existing.completedAt || lb.completedAt,
@@ -5853,20 +5884,33 @@ export function mergeLocalAndCloudSaves(
     mergedActiveMission = liveCloudMission ?? liveLocalMission;
   }
 
+  // Preserve the most recent profile customizations (mascot pawnId, name, title, settings)
+  // by comparing profile.updatedAt so a newer local mascot change is never clobbered by an older cloud snapshot.
+  const localProfileUpdatedAt = local.profile.updatedAt || '';
+  const cloudProfileUpdatedAt = cloud.profile.updatedAt || '';
+  const localProfileUpdatedMs = Date.parse(localProfileUpdatedAt);
+  const cloudProfileUpdatedMs = Date.parse(cloudProfileUpdatedAt);
+  const localProfileIsNewer =
+    Number.isFinite(localProfileUpdatedMs) && Number.isFinite(cloudProfileUpdatedMs)
+      ? localProfileUpdatedMs > cloudProfileUpdatedMs
+      : localProfileUpdatedAt > cloudProfileUpdatedAt;
+  const preferredProfile = localProfileIsNewer ? local.profile : cloud.profile;
+  const fallbackProfile = localProfileIsNewer ? cloud.profile : local.profile;
+
   let workingState: GameSaveData = {
     ...cloud,
     version: CURRENT_SAVE_VERSION,
     onboarded: cloud.onboarded || local.onboarded,
     profile: {
-      ...cloud.profile,
+      ...preferredProfile,
       id: targetUid,
       name:
-        cloud.profile.name.trim() ||
-        local.profile.name.trim() ||
+        preferredProfile.name.trim() ||
+        fallbackProfile.name.trim() ||
         'Leitor Aventureiro',
       readerTitle:
-        cloud.profile.readerTitle.trim() ||
-        local.profile.readerTitle.trim() ||
+        preferredProfile.readerTitle.trim() ||
+        fallbackProfile.readerTitle.trim() ||
         'Viajante de Histórias',
       updatedAt: nowIso,
     },

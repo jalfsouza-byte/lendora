@@ -42,6 +42,7 @@ import {
   isValidClubBookReactionType,
   parseClubSharedBookDoc,
 } from './clubSharedBooksHelpers';
+import { buildSocialReactionPayload } from './friendsHelpers';
 
 export * from './clubSharedBooksHelpers';
 
@@ -701,6 +702,7 @@ export async function toggleClubBookReaction(params: {
   reactorUid: string;
   reactorNickname: string;
   reactorPawnId: PawnId;
+  reactorColorHex?: string | null;
   targetBook: ClubSharedBook;
   reactionType: ClubBookReactionType;
   currentlyActive: boolean;
@@ -710,6 +712,7 @@ export async function toggleClubBookReaction(params: {
     reactorUid,
     reactorNickname,
     reactorPawnId,
+    reactorColorHex,
     targetBook,
     reactionType,
     currentlyActive,
@@ -752,9 +755,31 @@ export async function toggleClubBookReaction(params: {
   });
   const docRef = doc(db, 'clubs', clubId, 'sharedBooks', docId);
 
+  const socialPayload = buildSocialReactionPayload({
+    targetUid: targetBook.ownerUid,
+    reactorUid,
+    reactorNickname,
+    reactorPawnId,
+    reactorColorHex: reactorColorHex ?? null,
+    targetType: 'club_book',
+    targetId: targetBook.sourceBookId,
+    targetTitle: targetBook.title,
+    reactionType: reactionType === 'love' ? 'loved' : 'want_to_read',
+    sourceContext: 'club',
+    clubId,
+  });
+  const socialRef = doc(
+    db,
+    'users',
+    targetBook.ownerUid,
+    'socialReactions',
+    socialPayload.id
+  );
+
   try {
     if (currentlyActive) {
       await deleteDoc(docRef);
+      await deleteDoc(socialRef).catch(() => {});
       return { status: 'removed', docId };
     }
 
@@ -771,6 +796,10 @@ export async function toggleClubBookReaction(params: {
       ...projection,
       updatedAt: serverTimestamp(),
     });
+    await setDoc(socialRef, {
+      ...socialPayload,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
     return { status: 'added', docId };
   } catch (error) {
     const code = extractFirebaseErrorCode(error);

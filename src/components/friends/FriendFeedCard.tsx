@@ -9,6 +9,7 @@ export interface FriendFeedReactor {
   uid: string;
   nickname: string;
   pawnId: PawnId;
+  colorHex?: string | null;
 }
 
 export interface FriendFeedEvent {
@@ -26,6 +27,8 @@ export interface FriendFeedEvent {
   bookStatus?: BookStatus;
   bookCoverUrl?: string | null;
   bookTitle?: string;
+  isOwnEvent?: boolean;
+  hasNewReactions?: boolean;
 }
 
 /**
@@ -278,21 +281,36 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
 }) => {
   const relativeTime = formatRelativeFeedTime(event.timestamp, nowMs);
   const reactorsLabel = formatFeedReactorsLabel(reactors, currentUid);
-  const visibleReactorAvatars = reactors.slice(0, 3);
+  const visibleReactorAvatars = reactors.slice(0, 4);
+  const isOwnEvent = Boolean(
+    event.isOwnEvent || (currentUid && event.actorUid === currentUid)
+  );
+  const allReactorsTooltip = reactors.map((r) => r.nickname).join(', ');
 
   return (
     <article
       data-testid={`friends-feed-item-${event.kind}`}
-      className="rounded-2xl border-2 border-[#231B15]/20 bg-[#FAF5E8] shadow-[0_2px_0_rgba(35,27,21,0.09)] px-3.5 sm:px-4 py-3 sm:py-3.5 space-y-2.5"
+      className={`rounded-2xl border-2 shadow-[0_2px_0_rgba(35,27,21,0.09)] px-3.5 sm:px-4 py-3 sm:py-3.5 space-y-2.5 ${
+        isOwnEvent && event.hasNewReactions
+          ? 'border-[#1A4D38]/55 bg-[#FFFDF6]'
+          : 'border-[#231B15]/20 bg-[#FAF5E8]'
+      }`}
     >
       {/* Cabeçalho: Avatar/mascote + Nome + Tempo relativo */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <PawnAvatar pawnId={event.actorPawnId} size="sm" />
+          <PawnAvatar pawnId={event.actorPawnId} size="sm" isCurrentUser={isOwnEvent} />
           <div className="min-w-0">
-            <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate leading-tight">
-              {event.actorNickname}
-            </h3>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate leading-tight">
+                {isOwnEvent ? `${event.actorNickname} (você)` : event.actorNickname}
+              </h3>
+              {isOwnEvent && event.hasNewReactions && (
+                <span className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15]/30 text-[10px] font-extrabold text-[#231B15] shrink-0">
+                  Nova reação
+                </span>
+              )}
+            </div>
             {relativeTime && (
               <p
                 data-testid={`friends-feed-time-${event.kind}`}
@@ -324,34 +342,48 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
       {/* Rodapé: Reação compacta (♡ + contador) + mini-avatares de quem reagiu + atalho contextual */}
       <div className="pt-2 border-t border-[#231B15]/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <button
-            type="button"
-            data-testid={`friends-feed-like-${event.id}`}
-            aria-pressed={likedByMe}
-            aria-label={
-              likedByMe
-                ? `Remover curtida da atividade de ${event.actorNickname}`
-                : `Curtir atividade de ${event.actorNickname}`
-            }
-            onClick={() => onToggleLike(event)}
-            className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
-              likedByMe
-                ? 'bg-[#B83220]/10 border-[#B83220]/40 text-[#B83220]'
-                : 'bg-[#F2EBD9]/75 border-[#231B15]/18 text-[#5C4C40] hover:border-[#231B15]/40 hover:text-[#231B15]'
-            }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 shrink-0 ${likedByMe ? 'fill-current' : ''}`}
-              aria-hidden="true"
-            />
-            <span className="font-mono text-[11.5px] tabular-nums">
-              {reactors.length}
+          {isOwnEvent ? (
+            <span
+              data-testid={`friends-feed-own-likes-${event.id}`}
+              className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[#B83220]/35 bg-[#B83220]/10 text-[#B83220] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              aria-label={`${reactors.length} ${reactors.length === 1 ? 'curtida recebida' : 'curtidas recebidas'}`}
+            >
+              <Heart className="w-3.5 h-3.5 shrink-0 fill-current" aria-hidden="true" />
+              <span className="font-mono text-[11.5px] tabular-nums">
+                {reactors.length}
+              </span>
             </span>
-          </button>
+          ) : (
+            <button
+              type="button"
+              data-testid={`friends-feed-like-${event.id}`}
+              aria-pressed={likedByMe}
+              aria-label={
+                likedByMe
+                  ? `Remover curtida da atividade de ${event.actorNickname}`
+                  : `Curtir atividade de ${event.actorNickname}`
+              }
+              onClick={() => onToggleLike(event)}
+              className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
+                likedByMe
+                  ? 'bg-[#B83220]/10 border-[#B83220]/40 text-[#B83220]'
+                  : 'bg-[#F2EBD9]/75 border-[#231B15]/18 text-[#5C4C40] hover:border-[#231B15]/40 hover:text-[#231B15]'
+              }`}
+            >
+              <Heart
+                className={`w-3.5 h-3.5 shrink-0 ${likedByMe ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
+              <span className="font-mono text-[11.5px] tabular-nums">
+                {reactors.length}
+              </span>
+            </button>
+          )}
 
           {reactorsLabel ? (
             <div
               data-testid={`friends-feed-reactors-${event.id}`}
+              title={allReactorsTooltip}
               className="flex items-center gap-1.5 min-w-0"
             >
               <div
@@ -366,6 +398,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
                   >
                     <PawnAvatar
                       pawnId={reactor.pawnId}
+                      outlineColor={reactor.colorHex ?? undefined}
                       size="sm"
                       className="!w-5 !h-5"
                     />
@@ -378,7 +411,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
             </div>
           ) : (
             <span className="text-[11.5px] text-[#7A6A5B] truncate">
-              Curtir
+              {isOwnEvent ? 'Sem curtidas ainda' : 'Curtir'}
             </span>
           )}
         </div>
@@ -392,7 +425,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Ver na trilha</span>
           </button>
-        ) : event.canOpenShelf ? (
+        ) : event.canOpenShelf && !isOwnEvent ? (
           <button
             type="button"
             onClick={() => onOpenFriendShelf(event.actorUid)}

@@ -1,18 +1,21 @@
 import React from 'react';
-import { Headphones, Star, Users } from 'lucide-react';
+import { Headphones, Heart, Star, Users } from 'lucide-react';
 import type { Book } from '@/src/types/game';
+import type { SocialReaction } from '@/src/types/friends';
 import { BookCoverArtwork } from './BookCoverArtwork';
 import { BOOK_STATUS_LABELS, getBookProgressPercent } from './bookVisuals';
 
 interface BookshelfGridProps {
   books: Book[];
   selectedBookId: string | null;
+  bookReactionsByBookId?: Record<string, SocialReaction[]>;
   onSelectBook: (bookId: string) => void;
 }
 
 export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
   books,
   selectedBookId,
+  bookReactionsByBookId = {},
   onSelectBook,
 }) => {
   return (
@@ -24,6 +27,11 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
       {books.map((book) => {
         const isSelected = selectedBookId === book.id;
         const pct = getBookProgressPercent(book);
+        const reactions = bookReactionsByBookId[book.id] ?? [];
+        const reactionCount = reactions.length;
+        const reactionNames = Array.from(
+          new Set(reactions.map((r) => r.reactorNickname))
+        ).join(', ');
         const showInlineProgress =
           book.status === 'reading' &&
           book.format !== 'audiobook' &&
@@ -37,6 +45,10 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
             onClick={() => onSelectBook(book.id)}
             aria-label={`Abrir ficha de ${book.title}, de ${book.author}, categoria ${book.genre} — ${BOOK_STATUS_LABELS[book.status]}${
               book.rating ? `, avaliado com ${book.rating} de 5 estrelas` : ''
+            }${
+              reactionCount > 0
+                ? `, ${reactionCount} ${reactionCount === 1 ? 'reação recebida' : 'reações recebidas'}`
+                : ''
             }`}
             className={`group flex flex-col min-w-0 text-left rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 border-[1.5px] sm:border-2 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF5E8] ${
               isSelected
@@ -102,6 +114,20 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                 )}
 
                 <div className="inline-flex items-center gap-1 shrink-0">
+                  {reactionCount > 0 && (
+                    <span
+                      data-testid={`book-reactions-badge-${book.id}`}
+                      title={`Reações de ${reactionNames}`}
+                      aria-label={`${reactionCount} ${reactionCount === 1 ? 'reação' : 'reações'} de amigos e clubes`}
+                      className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 font-mono text-[9.5px] sm:text-[10.5px] font-extrabold text-[#B83220] tabular-nums"
+                    >
+                      <Heart
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#B83220] text-[#B83220]"
+                        aria-hidden="true"
+                      />
+                      <span>{reactionCount}</span>
+                    </span>
+                  )}
                   {book.format === 'audiobook' && (
                     <span
                       title="Audiolivro"
@@ -111,7 +137,7 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                       <Headphones className="w-3 h-3" aria-hidden="true" />
                     </span>
                   )}
-                  {book.sharedWithClub && (
+                  {book.sharedWithClub && reactionCount === 0 && (
                     <span
                       title="Compartilhado com amigos e clubes"
                       aria-label="Compartilhado com amigos e clubes"

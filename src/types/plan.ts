@@ -23,6 +23,7 @@ export type UserPlanSource =
 export type PremiumFeatureKey =
   | 'premium_pawns'
   | 'pawn_colors'
+  | 'premium_accessories'
   | 'dual_clubs'
   | 'general';
 
@@ -225,6 +226,16 @@ export function sanitizePawnIdForPlan(
  * are strictly exclusive to Premium accounts. Free accounts keep default mascot colors.
  */
 export function canUsePawnColorCustomization(
+  planTier: UserPlanTier
+): boolean {
+  return planTier === 'premium';
+}
+
+/**
+ * Special themed accessory collections (e.g. Mundo Bruxo) are strictly exclusive
+ * to Premium accounts. Free accounts can preview them in the shop showcase.
+ */
+export function canUsePremiumAccessories(
   planTier: UserPlanTier
 ): boolean {
   return planTier === 'premium';
