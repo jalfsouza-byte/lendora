@@ -1,0 +1,28 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-aventuraentrepgi-4ae72501-b526-4220-b6b4-129f25c0f197",
+      "rules": "firestore.rules"
+    }
+  ],
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8089
+    }
+  }
+}

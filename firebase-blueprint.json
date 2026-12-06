@@ -1,0 +1,1410 @@
+{
+  "entities": {
+    "UserCloudDocument": {
+      "title": "UserCloudDocument",
+      "description": "Private cloud save and guild identity state owned by an authenticated Google player (Schema v6 Grande Expedição 160 casas, with coordinated backwards compatibility for published beta v5 clients and anti-downgrade protection).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Reader display name shown in local/guild UI.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional Google avatar URL (HTTPS only).",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https://.*"
+        },
+        "saveVersion": {
+          "type": "integer",
+          "description": "Schema version of the embedded GameSaveData (6 for Grande Expedição 160 casas; 5 accepted during coordinated beta transition with strict anti-downgrade guard)."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically increasing optimistic concurrency revision counter (starts at 1, increments by +1 on each confirmed update)."
+        },
+        "migratedFromLocal": {
+          "type": "boolean",
+          "description": "True once a local v1-v6 save has been safely migrated or merged into this cloud account."
+        },
+        "saveData": {
+          "type": "object",
+          "description": "Complete v6 (or transition v5) GameSaveData map (19 top-level keys; v6 board carries routeVersion='expedition_160', boardLength=160, currentTile 1..160, expeditionSteps 0..160, completedTerritoriesThisLap, non-destructive legacy migration metadata, activeMission/missionHistory supporting both 'roulette' and 'free_reading' stopwatch sessions with bounded sessionIntegrity audit segments, and private books[] with optional HTTPS coverUrl <= 500 chars, personal rating null|1..5, and updatedAt)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cloud record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cloud record was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "saveVersion",
+        "revision",
+        "migratedFromLocal",
+        "saveData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Isolated PII record containing the player's verified email address, readable only by the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google email address isolated from shared profiles.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPlanEntitlement": {
+      "title": "UserPlanEntitlement",
+      "description": "Manually managed Free/Premium plan entitlement stored at /users/{userId}/entitlements/plan. Readable only by the owner or platform administrator; strictly writable only by the platform administrator (blocks client self-promotion).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tier": {
+          "type": "string",
+          "description": "Active plan tier.",
+          "enum": ["free", "premium"]
+        },
+        "source": {
+          "type": "string",
+          "description": "Manual grant origin recorded by the administrator.",
+          "enum": ["manual_admin", "founder_grant", "beta_gift"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short internal note explaining the manual grant.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Optional administrator UID who recorded the entitlement.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entitlement was created or updated."
+        }
+      },
+      "required": [
+        "uid",
+        "tier",
+        "source",
+        "updatedAt"
+      ]
+    },
+    "UserClubMembership": {
+      "title": "UserClubMembership",
+      "description": "Active club membership pointer for an authenticated player, independent of private GameSaveData. Enforces max 1 active club for Free users, 1 own + 1 external (max 2) for Premium users, and up to 10 active clubs for the authorized multi-club creator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current club membership status.",
+          "enum": ["none", "pending", "active"]
+        },
+        "activeClubId": {
+          "type": "string",
+          "description": "Currently selected active club ID (null when not in an active club).",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeClubIds": {
+          "type": "array",
+          "description": "Optional bounded list of active club IDs (max 1 for Free users, max 2 for Premium users with 1 own + 1 external, max 10 for the authorized multi-club creator)."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role in active club (null when not active).",
+          "enum": ["founder", "member"]
+        },
+        "pendingClubId": {
+          "type": "string",
+          "description": "Club ID of pending join request (null when none).",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pendingClubName": {
+          "type": "string",
+          "description": "Display name of club for pending join request (null when none).",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "pendingInviteToken": {
+          "type": "string",
+          "description": "Invite token used for pending join request (null when none).",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when membership state last changed."
+        }
+      },
+      "required": [
+        "uid",
+        "status",
+        "activeClubId",
+        "role",
+        "pendingClubId",
+        "pendingClubName",
+        "pendingInviteToken",
+        "updatedAt"
+      ]
+    },
+    "AdventureClub": {
+      "title": "AdventureClub",
+      "description": "Private reading adventure club supporting up to 6 members (Etapa E2, E3-ready).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique club ID matching the document ID.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Club display name.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional short description of the reading club.",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "emblemId": {
+          "type": "string",
+          "description": "Illustrated fantasy emblem identifier.",
+          "enum": [
+            "owl_crest",
+            "compass_rose",
+            "lantern_keep",
+            "book_tree",
+            "dragon_quill",
+            "star_tower"
+          ]
+        },
+        "founderUid": {
+          "type": "string",
+          "description": "Authenticated UID of the current club founder/administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the club.",
+          "enum": ["active", "closed"]
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Club discovery visibility: 'public' (discoverable in open club search and open to direct join) or 'invite_only' (hidden from search; requires active invite + founder approval). Legacy docs without this field default to 'invite_only' in rules.",
+          "enum": ["public", "invite_only"]
+        },
+        "memberCount": {
+          "type": "integer",
+          "description": "Current number of active members (0..6, atomically equal to memberUids.size())."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Strictly bounded array (max 6) of active member UIDs synchronized atomically with the members subcollection."
+        },
+        "maxMembers": {
+          "type": "integer",
+          "description": "Hard member limit (6 for MVP)."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically increasing optimistic concurrency counter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the club was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the club was last modified."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "emblemId",
+        "founderUid",
+        "status",
+        "memberCount",
+        "memberUids",
+        "maxMembers",
+        "revision",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClubMember": {
+      "title": "ClubMember",
+      "description": "Minimal shared member profile visible to fellow club members (zero private PII, E3-ready sharing preferences).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Parent club ID.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Player's chosen nickname shared with the club.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnId": {
+          "type": "string",
+          "description": "Selected mascot pawn ID (wolf and turtle are Premium-exclusive).",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "role": {
+          "type": "string",
+          "description": "Club permission role.",
+          "enum": ["founder", "member"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Participation state.",
+          "enum": ["active"]
+        },
+        "sharingPreferences": {
+          "type": "object",
+          "description": "Opt-in visibility preferences (shareBoardPosition, shareLibrarySummary, shareChronicleEvents, shareClubRankings — all default false)."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player joined the club."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last shared profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "clubId",
+        "nickname",
+        "pawnId",
+        "role",
+        "status",
+        "sharingPreferences",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "ClubMemberProgress": {
+      "title": "ClubMemberProgress",
+      "description": "Minimal shared board position for an active club member (Etapa E3A). Never duplicates private GameSaveData, books, ratings, emails, or member nickname/role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Parent club ID matching the collection path.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pawnId": {
+          "type": "string",
+          "description": "Selected mascot pawn displayed on the shared journey (wolf and turtle are Premium-exclusive).",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "currentTile": {
+          "type": "integer",
+          "description": "Current tile on the shared board (1..160 for expedition_160; 1..40 for classic_40)."
+        },
+        "lapsCompleted": {
+          "type": "integer",
+          "description": "Completed full laps (0..2500; lap number = lapsCompleted + 1)."
+        },
+        "totalSteps": {
+          "type": "integer",
+          "description": "Cumulative steps reported by the member's own synced journey (0..100000)."
+        },
+        "routeVersion": {
+          "type": "string",
+          "description": "Board route version ('expedition_160' or legacy 'classic_40').",
+          "enum": ["expedition_160", "classic_40"]
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically increasing revision counter (1 on create, +1 on each update)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest confirmed position sync."
+        }
+      },
+      "required": [
+        "uid",
+        "clubId",
+        "pawnId",
+        "currentTile",
+        "lapsCompleted",
+        "totalSteps",
+        "routeVersion",
+        "revision",
+        "updatedAt"
+      ]
+    },
+    "ClubMemberRankingSummary": {
+      "title": "ClubMemberRankingSummary",
+      "description": "Minimal shared ranking metrics for an active club member who explicitly opted into shareClubRankings (Etapa S2). Never includes GameSaveData, session logs, book titles, emails, personal rewards, or exact board currentTile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Parent club ID matching the collection path.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "ISO-8601 week key (YYYY-Www) in the member's IANA time zone.",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$"
+        },
+        "weeklyMinutes": {
+          "type": "integer",
+          "description": "Effective reading minutes from valid deduplicated sessions in weekKey (0..10080)."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Calendar month key (YYYY-MM) in the member's IANA time zone.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "monthlyMinutes": {
+          "type": "integer",
+          "description": "Effective reading minutes from valid deduplicated sessions in monthKey (0..44640)."
+        },
+        "totalHistoricalMinutes": {
+          "type": "integer",
+          "description": "Accumulated reliable historical effective reading minutes (0..5000000)."
+        },
+        "hasReliableHistory": {
+          "type": "boolean",
+          "description": "True when at least one valid, non-demo completed session exists."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current consecutive reading days with >= 10 effective min/day (0..10000, <= longestStreak)."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Personal record longest consecutive reading streak days (0..10000)."
+        },
+        "streakValidUntilMs": {
+          "type": "integer",
+          "description": "UTC epoch ms until which currentStreak stays active without a new reading day (0 when inactive)."
+        },
+        "journeyTotalSteps": {
+          "type": "integer",
+          "description": "Official Journey evolution metric: cumulative board.totalSteps across all laps (0..1000000)."
+        },
+        "journeyLapsCompleted": {
+          "type": "integer",
+          "description": "Completed full Journey laps (board.lapsCompleted, 0..2500)."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically increasing revision counter (1 on create, +1 on update)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest confirmed ranking summary sync."
+        }
+      },
+      "required": [
+        "uid",
+        "clubId",
+        "weekKey",
+        "weeklyMinutes",
+        "monthKey",
+        "monthlyMinutes",
+        "totalHistoricalMinutes",
+        "hasReliableHistory",
+        "currentStreak",
+        "longestStreak",
+        "streakValidUntilMs",
+        "journeyTotalSteps",
+        "journeyLapsCompleted",
+        "revision",
+        "updatedAt"
+      ]
+    },
+    "ClubSharedBook": {
+      "title": "ClubSharedBook",
+      "description": "Opt-in lean per-book projection shared by an active club member at /clubs/{clubId}/sharedBooks/{bookId} (Etapa S1). Strictly isolated from users/{uid}.saveData and never includes personalReward, epicMissionId, session logs, private notes, or email.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic collision-safe shared book document ID matching the path parameter.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceBookId": {
+          "type": "string",
+          "description": "Owner's original shelf book ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Parent club ID matching the collection path.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the book owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerNickname": {
+          "type": "string",
+          "description": "Owner display nickname shown in the shared club library.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ownerPawnId": {
+          "type": "string",
+          "description": "Owner mascot pawn identifier (wolf and turtle are Premium-exclusive).",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Book title.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "author": {
+          "type": "string",
+          "description": "Book author.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "genre": {
+          "type": "string",
+          "description": "Book literary genre/category.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "format": {
+          "type": "string",
+          "description": "Book reading format.",
+          "enum": ["book", "audiobook"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Current shelf status of the shared book.",
+          "enum": ["reading", "want_to_read", "completed", "paused"]
+        },
+        "currentPage": {
+          "type": "integer",
+          "description": "Current page read (0..totalPages)."
+        },
+        "totalPages": {
+          "type": "integer",
+          "description": "Total book pages (1..10000)."
+        },
+        "progressPercent": {
+          "type": "integer",
+          "description": "Reading progress percentage (0..100)."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Optional personal 1..5 star rating (null when unrated)."
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "Optional HTTPS book cover URL (null when using default illustrated cover).",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https://.*"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest shared book projection update."
+        }
+      },
+      "required": [
+        "id",
+        "sourceBookId",
+        "clubId",
+        "ownerUid",
+        "ownerNickname",
+        "ownerPawnId",
+        "title",
+        "author",
+        "genre",
+        "format",
+        "status",
+        "currentPage",
+        "totalPages",
+        "progressPercent",
+        "rating",
+        "coverUrl",
+        "updatedAt"
+      ]
+    },
+    "ClubNudge": {
+      "title": "ClubNudge",
+      "description": "Lightweight structured in-app encouragement signal ('Dar toque') between active club members at /clubs/{clubId}/nudges/{senderUid}__{recipientUid}. Zero free-text chat, zero PII, fixed max cardinality (<= 30 docs/club), strictly rate-limited to 1 per sender->recipient pair per day.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic pair ID matching '{senderUid}__{recipientUid}' and the document ID.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Parent club ID matching the collection path.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Authenticated UID of the club member sending the nudge.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUid": {
+          "type": "string",
+          "description": "Authenticated UID of the fellow club member receiving the nudge (must differ from senderUid).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderNickname": {
+          "type": "string",
+          "description": "Sender display nickname in the club.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "senderPawnId": {
+          "type": "string",
+          "description": "Sender mascot pawn identifier (wolf and turtle are Premium-exclusive).",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar day key (YYYY-MM-DD) when the latest nudge was sent; strictly monotonically increasing per sender->recipient pair.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the latest nudge was sent."
+        },
+        "dismissedDateKey": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD key set by the recipient when acknowledging/dismissing the nudge (null while unread).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        }
+      },
+      "required": [
+        "id",
+        "clubId",
+        "senderUid",
+        "recipientUid",
+        "senderNickname",
+        "senderPawnId",
+        "dateKey",
+        "sentAt",
+        "dismissedDateKey"
+      ]
+    },
+    "ClubJoinRequest": {
+      "title": "ClubJoinRequest",
+      "description": "Pending or decided request to join a private club using a valid unexpired invite token.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Requester UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Target club ID.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteToken": {
+          "type": "string",
+          "description": "Active, unexpired invite token authorizing this request.",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Requester display nickname.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnId": {
+          "type": "string",
+          "description": "Requester chosen mascot pawn (wolf and turtle are Premium-exclusive).",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Request lifecycle status.",
+          "enum": ["pending", "approved", "rejected", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status change."
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when founder approved/rejected (null while pending/cancelled)."
+        },
+        "decidedByUid": {
+          "type": "string",
+          "description": "Founder UID who decided the request (null while pending/cancelled).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "uid",
+        "clubId",
+        "inviteToken",
+        "nickname",
+        "pawnId",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "decidedAt",
+        "decidedByUid"
+      ]
+    },
+    "ClubInvite": {
+      "title": "ClubInvite",
+      "description": "Cryptographically unpredictable, expirable, revocable invite card exposing only minimal public club preview (never members or PII).",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "High-entropy unpredictable invite token matching document ID.",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Target club ID.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Club name preview shown to invited friend.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "clubEmblemId": {
+          "type": "string",
+          "description": "Club emblem preview shown to invited friend.",
+          "enum": [
+            "owl_crest",
+            "compass_rose",
+            "lantern_keep",
+            "book_tree",
+            "dragon_quill",
+            "star_tower"
+          ]
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Founder UID who created the invite (never rendered in public UI).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "founderNickname": {
+          "type": "string",
+          "description": "Founder nickname preview shown on invite card.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "description": "Invite state (revoked invites cannot create join requests).",
+          "enum": ["active", "revoked"]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Expiration timestamp validated server-side via request.time."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the invite was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last invite update."
+        }
+      },
+      "required": [
+        "token",
+        "clubId",
+        "clubName",
+        "clubEmblemId",
+        "createdByUid",
+        "founderNickname",
+        "status",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReaderDirectoryEntry": {
+      "title": "ReaderDirectoryEntry",
+      "description": "Minimal zero-PII search card for discovering friends by name/nickname without exposing email, private books, or saveData.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "searchKey": {
+          "type": "string",
+          "description": "Single-field prefix key: 'pub:' + normalized lowercase nickname when discoverable, or 'hidden' when opted out of search.",
+          "minLength": 5,
+          "maxLength": 46
+        },
+        "pawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "friendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "discoverable": {
+          "type": "boolean"
+        },
+        "shareBoardPosition": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "nickname",
+        "searchKey",
+        "pawnId",
+        "friendCode",
+        "discoverable",
+        "shareBoardPosition",
+        "updatedAt"
+      ]
+    },
+    "FriendCodeLookup": {
+      "title": "FriendCodeLookup",
+      "description": "Direct single-doc lookup card mapping an explicit friend code to a reader's public nickname and mascot (list denied).",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "uid", "nickname", "pawnId", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Consent-gated friendship invitation keyed by deterministic canonical pairId preventing duplicate requests and self-invites.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 260,
+          "pattern": "^[a-zA-Z0-9_\\-]+__[a-zA-Z0-9_\\-]+$"
+        },
+        "pairUids": {
+          "type": "array",
+          "description": "Exact 2-element list [senderUid, recipientUid] of distinct verified user UIDs."
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "senderPawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "recipientNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "recipientPawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "rejected", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "pairUids",
+        "senderUid",
+        "recipientUid",
+        "senderNickname",
+        "senderPawnId",
+        "recipientNickname",
+        "recipientPawnId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Active mutual friendship link created atomically when a recipient accepts a pending FriendRequest; deleting immediately revokes friend-scoped access.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 260,
+          "pattern": "^[a-zA-Z0-9_\\-]+__[a-zA-Z0-9_\\-]+$"
+        },
+        "pairUids": {
+          "type": "array",
+          "description": "Exact 2-element lexicographically sorted list [uidA, uidB]."
+        },
+        "uidA": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uidB": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nicknameA": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnIdA": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "nicknameB": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnIdB": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "pairUids",
+        "uidA",
+        "uidB",
+        "nicknameA",
+        "pawnIdA",
+        "nicknameB",
+        "pawnIdB",
+        "createdAt"
+      ]
+    },
+    "FriendSharedProgress": {
+      "title": "FriendSharedProgress",
+      "description": "Opt-in journey position projection shared strictly with accepted friends outside clubs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "shareBoardPosition": {
+          "type": "boolean"
+        },
+        "routeVersion": {
+          "type": "string",
+          "enum": ["classic_40", "expedition_160"]
+        },
+        "currentTile": {
+          "type": "integer"
+        },
+        "lapsCompleted": {
+          "type": "integer"
+        },
+        "totalSteps": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "nickname",
+        "pawnId",
+        "shareBoardPosition",
+        "routeVersion",
+        "currentTile",
+        "lapsCompleted",
+        "totalSteps",
+        "updatedAt"
+      ]
+    },
+    "FriendSharedBook": {
+      "title": "FriendSharedBook",
+      "description": "Opt-in per-book projection shared with accepted friends without exposing personal rewards or private books.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceBookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ownerPawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "format": {
+          "type": "string",
+          "enum": ["book", "audiobook"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["reading", "want_to_read", "completed", "paused"]
+        },
+        "currentPage": {
+          "type": "integer"
+        },
+        "totalPages": {
+          "type": "integer"
+        },
+        "progressPercent": {
+          "type": "integer"
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "coverUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https://.*"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sourceBookId",
+        "ownerUid",
+        "ownerNickname",
+        "ownerPawnId",
+        "title",
+        "author",
+        "genre",
+        "format",
+        "status",
+        "currentPage",
+        "totalPages",
+        "progressPercent",
+        "rating",
+        "coverUrl",
+        "updatedAt"
+      ]
+    },
+    "FriendBookReaction": {
+      "title": "FriendBookReaction",
+      "description": "Lightweight reaction ('Amei' or 'Quero!') left by an accepted friend on a shared book.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]+__(loved|want_to_read)$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookOwnerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reactorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reactorNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "reactorPawnId": {
+          "type": "string",
+          "enum": ["owl", "fox", "cat", "frog", "wolf", "turtle"]
+        },
+        "reactionType": {
+          "type": "string",
+          "enum": ["loved", "want_to_read"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "bookId",
+        "bookOwnerUid",
+        "reactorUid",
+        "reactorNickname",
+        "reactorPawnId",
+        "reactionType",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudDocument" },
+      "description": "Owner-only v5 cloud save document for Lendora / Aventura entre Páginas (Etapa E1)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Owner-only PII subcollection (e.g., /users/{userId}/private/account)."
+    },
+    "/users/{userId}/entitlements/{docId}": {
+      "schema": { "$ref": "#/entities/UserPlanEntitlement" },
+      "description": "Manual Free/Premium plan entitlement (/users/{userId}/entitlements/plan). Readable by owner/admin; writable strictly by platform admin."
+    },
+    "/users/{userId}/clubMembership/{docId}": {
+      "schema": { "$ref": "#/entities/UserClubMembership" },
+      "description": "Club membership pointer (/users/{userId}/clubMembership/current) enforcing max 1 active club for Free users, 1 own + 1 external (max 2) for Premium users, and up to 10 active clubs for the authorized multi-club creator."
+    },
+    "/users/{userId}/friendProfile/{docId}": {
+      "schema": { "$ref": "#/entities/FriendSharedProgress" },
+      "description": "Opt-in shared journey position (/users/{userId}/friendProfile/progress) readable strictly by owner or accepted friends when shareBoardPosition == true."
+    },
+    "/users/{userId}/friendSharedBooks/{bookId}": {
+      "schema": { "$ref": "#/entities/FriendSharedBook" },
+      "description": "Opt-in per-book shelf projections readable strictly by owner or accepted friends."
+    },
+    "/users/{userId}/friendSharedBooks/{bookId}/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/FriendBookReaction" },
+      "description": "Lightweight reactions ('loved' / 'want_to_read') on a friend's shared book, readable/writable strictly by accepted friends."
+    },
+    "/readerDirectory/{userId}": {
+      "schema": { "$ref": "#/entities/ReaderDirectoryEntry" },
+      "description": "Minimal zero-PII search card for friend lookup by nickname prefix (limit <= 10, discoverable-only via searchKey)."
+    },
+    "/friendCodes/{code}": {
+      "schema": { "$ref": "#/entities/FriendCodeLookup" },
+      "description": "Direct single-doc friend code lookup (allow get only; list strictly denied)."
+    },
+    "/friendRequests/{pairId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Consent-gated friendship invitations readable/listable strictly by sender or recipient."
+    },
+    "/friendships/{pairId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Active mutual friendships created atomically on request acceptance; deletion immediately revokes friend-scoped access."
+    },
+    "/clubs/{clubId}": {
+      "schema": { "$ref": "#/entities/AdventureClub" },
+      "description": "Adventure club metadata readable by active members, or discoverable via public listing strictly when visibility == 'public' and status == 'active'. Invite-only clubs remain hidden from search and require invite + founder approval."
+    },
+    "/clubs/{clubId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ClubMember" },
+      "description": "Minimal shared member roster readable strictly by active members of the club."
+    },
+    "/clubs/{clubId}/progress/{memberUid}": {
+      "schema": { "$ref": "#/entities/ClubMemberProgress" },
+      "description": "Shared multiplayer board position readable via individual get strictly by active club members when the target member enabled sharingPreferences.shareBoardPosition (allow list: if false), and writable strictly by the owner member (Etapa E3A)."
+    },
+    "/clubs/{clubId}/rankings/{memberUid}": {
+      "schema": { "$ref": "#/entities/ClubMemberRankingSummary" },
+      "description": "Minimal shared club ranking summary readable via individual get strictly by active club members when the target member explicitly opted into sharingPreferences.shareClubRankings (allow list: if false), and writable strictly by the owner member (Etapa S2)."
+    },
+    "/clubs/{clubId}/sharedBooks/{bookId}": {
+      "schema": { "$ref": "#/entities/ClubSharedBook" },
+      "description": "Opt-in lean per-book projections readable strictly by active club members and writable strictly by the authenticated owner member (delete also permitted to club founder for member removal / dissolution cleanup) (Etapa S1)."
+    },
+    "/clubs/{clubId}/nudges/{nudgeId}": {
+      "schema": { "$ref": "#/entities/ClubNudge" },
+      "description": "Lightweight structured in-app encouragement nudges ('Dar toque') between active club members, strictly rate-limited to 1 per sender->recipient pair per calendar day with >= 4h anti-spam cooldown, zero free-text chat, and query-enforced sender/recipient visibility."
+    },
+    "/clubs/{clubId}/joinRequests/{requesterUid}": {
+      "schema": { "$ref": "#/entities/ClubJoinRequest" },
+      "description": "Join requests readable only by the requester and the club founder; approval exclusively by founder."
+    },
+    "/clubInvites/{inviteToken}": {
+      "schema": { "$ref": "#/entities/ClubInvite" },
+      "description": "Unpredictable invite token cards (direct get only by token possession; list restricted to invite creator)."
+    }
+  }
+}

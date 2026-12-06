@@ -1,0 +1,932 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Boot connectivity probe document (read-only single doc, no PII, no writes)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Reusable Global Primitives ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidClubId(id) {
+      return id is string
+        && id.size() >= 8
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInviteToken(tok) {
+      return tok is string
+        && tok.size() >= 16
+        && tok.size() <= 64
+        && tok.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedAuth() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && isValidId(request.auth.uid);
+    }
+
+    function isOwner(userId) {
+      return isVerifiedAuth()
+        && request.auth.uid == userId
+        && isValidId(userId);
+    }
+
+    function isValidPhotoUrlValue(p) {
+      return p == null
+        || (p is string && p.size() >= 8 && p.size() <= 500 && p.matches('^https://.*'));
+    }
+
+    function isValidOptionalPhotoUrl(data) {
+      return !('photoURL' in data) || isValidPhotoUrlValue(data.photoURL);
+    }
+
+    // =========================================================================
+    // ETAPA E1 — Strict v5/v6 Private User Save Rules (Coordinated Beta Rollout)
+    // =========================================================================
+
+    function isValidBoardV6(b) {
+      return b.routeVersion == 'expedition_160'
+        && b.boardLength == 160
+        && b.expeditionSteps is number && b.expeditionSteps >= 0 && b.expeditionSteps <= 160
+        && b.completedTerritoriesThisLap is list && b.completedTerritoriesThisLap.size() <= 4;
+    }
+
+    // Strict v5/v6 saveData validation engineered well inside Firestore's 1,000-expression runtime ceiling.
+    // save.size() == 19 paired with checking all 19 keys blocks both missing keys and extra/shadow keys in O(1).
+    function isValidGameSaveData(save, userId, expectedVersion) {
+      let p = save.profile;
+      let b = save.board;
+      let ja = save.journeyAchievements;
+      let cd = save.challengeTileDiscoveries;
+      let maxTile = expectedVersion == 6 ? 160 : 40;
+      return save is map
+        && save.size() == 19
+        && save.version == expectedVersion
+        && save.onboarded is bool
+        && p is map && p.size() == 9 && p.id == userId && p.name is string && p.name.size() <= 80
+        && p.pawnId in ['owl', 'fox', 'cat', 'frog']
+        && b is map
+        && b.currentTile is number && b.currentTile >= 1 && b.currentTile <= maxTile
+        && b.previousTile is number && b.previousTile >= 1 && b.previousTile <= maxTile
+        && b.totalSteps is number && b.totalSteps >= 0 && b.totalSteps <= 100000
+        && b.lapsCompleted is number && b.lapsCompleted >= 0 && b.lapsCompleted <= 2500
+        && (expectedVersion == 5 || isValidBoardV6(b))
+        && save.dailyProgress is map && save.dailyProgress.size() == 2
+        && (save.activeMission == null || save.activeMission is map)
+        && save.missionHistory is list && save.missionHistory.size() <= 60
+        && save.books is list && save.books.size() <= 300
+        && save.epicMissions is list && save.epicMissions.size() <= 150
+        && save.bingo is map && save.bingo.cells is list && save.bingo.cells.size() == 16
+        && save.usedBingoEventKeys is list && save.usedBingoEventKeys.size() <= 500
+        && save.unlockedTrophies is list && save.unlockedTrophies.size() <= 30
+        && save.personalRewards is list && save.personalRewards.size() <= 300
+        && ja is list && ja.size() <= 600 && (ja.size() == 0 || ja[0].playerId == userId)
+        && cd is list && cd.size() <= 300 && (cd.size() == 0 || cd[0].playerId == userId)
+        && (save.pendingChallengeOffer == null || save.pendingChallengeOffer is map)
+        && save.adventureLog is list && save.adventureLog.size() <= 80
+        && save.processedOperationIds is list && save.processedOperationIds.size() <= 5000
+        && save.rewardLedger is list && save.rewardLedger.size() <= 250;
+    }
+
+    function isValidUserCloudDoc(data, userId) {
+      return data.size() == ('photoURL' in data ? 9 : 8)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isValidOptionalPhotoUrl(data)
+        && data.saveVersion in [5, 6]
+        && data.revision is number && data.revision >= 1 && data.revision <= 10000000
+        && data.migratedFromLocal is bool
+        && isValidGameSaveData(data.saveData, userId, data.saveVersion)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccountDoc(data, userId) {
+      return data.size() == 4
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRevisionAdvance(inc, ex) {
+      let exRev = ex.get('revision', 0);
+      return (!(exRev is number) || exRev < 1)
+        ? inc.revision == 1
+        : inc.revision == exRev + 1;
+    }
+
+    function isLegacyOrMalformedExistingDoc(ex, userId) {
+      let exRev = ex.get('revision', 0);
+      let exVer = ex.get('saveVersion', 0);
+      return !(exRev is number) || exRev < 1
+        || !(exVer is number) || exVer < 5
+        || ex.get('uid', '') != userId
+        || !(ex.get('migratedFromLocal', null) is bool)
+        || !(ex.get('createdAt', null) is timestamp)
+        || 'email' in ex
+        || ex.size() != ('photoURL' in ex ? 9 : 8)
+        || !isValidOptionalPhotoUrl(ex);
+    }
+
+    function isLegacySchemaUpgradeValid(inc, ex, userId) {
+      let exMig = ex.get('migratedFromLocal', null);
+      return inc.saveVersion in [5, 6]
+        && (!(exMig is bool) || exMig == false || inc.migratedFromLocal == true)
+        && inc.saveData.board.totalSteps <= 100000
+        && inc.uid == userId;
+    }
+
+    function isProgressionUpdateValid(inc, ex) {
+      let inSave = inc.saveData;
+      let exSave = ex.saveData;
+      let inSteps = inSave.board.totalSteps;
+      let exSteps = exSave.board.totalSteps;
+      let inLedger = inSave.rewardLedger.size();
+      let exLedger = exSave.rewardLedger.size();
+      let inOps = inSave.processedOperationIds.size();
+      let exOps = exSave.processedOperationIds.size();
+      return inc.migratedFromLocal == ex.migratedFromLocal
+        && inSteps >= exSteps
+        && inSteps - exSteps <= 2000
+        && (
+          inSteps == exSteps
+          || inLedger > exLedger
+          || inOps > exOps
+          || inLedger >= 200
+          || inOps >= 5000
+          || inSave.books.size() > exSave.books.size()
+          || inSave.missionHistory.size() > exSave.missionHistory.size()
+          || inSave.unlockedTrophies.size() > exSave.unlockedTrophies.size()
+        )
+        && (inLedger >= exLedger || inLedger >= 200)
+        && (inOps >= exOps || inOps >= 5000);
+    }
+
+    function isOneTimeLocalMigrationValid(inc, ex) {
+      let inSave = inc.saveData;
+      let exSave = ex.saveData;
+      let inOps = inSave.processedOperationIds.size();
+      return inc.migratedFromLocal == true
+        && ex.migratedFromLocal == false
+        && inSave.board.totalSteps >= exSave.board.totalSteps
+        && inSave.board.totalSteps <= 100000
+        && (inOps >= exSave.processedOperationIds.size() || inOps >= 5000);
+    }
+
+    function isAdventureResetValid(inc, ex) {
+      let inSave = inc.saveData;
+      let b = inSave.board;
+      return inc.migratedFromLocal == ex.migratedFromLocal
+        && b.totalSteps == 0
+        && b.lapsCompleted == 0
+        && b.currentTile == 1
+        && (inc.saveVersion == 5 || (b.expeditionSteps == 0 && b.completedTerritoriesThisLap.size() == 0))
+        && inSave.rewardLedger.size() == 0
+        && inSave.processedOperationIds.size() == 0;
+    }
+
+    function canCreateUserDoc(userId) {
+      let inc = request.resource.data;
+      return isOwner(userId)
+        && inc.revision == 1
+        && inc.createdAt == request.time
+        && inc.updatedAt == request.time
+        && isValidUserCloudDoc(inc, userId);
+    }
+
+    function canUpdateUserDoc(userId) {
+      let inc = request.resource.data;
+      let ex = resource.data;
+      let exUid = ex.get('uid', '');
+      let exCreatedAt = ex.get('createdAt', null);
+      let exVer = ex.get('saveVersion', 0);
+      return isOwner(userId)
+        && inc.updatedAt == request.time
+        && (!(exUid is string) || exUid == '' || inc.uid == exUid)
+        && ((exCreatedAt is timestamp) ? inc.createdAt == exCreatedAt : inc.createdAt == request.time)
+        && (!(exVer is number) || exVer < 5 || inc.saveVersion >= exVer)
+        && isValidRevisionAdvance(inc, ex)
+        && isValidUserCloudDoc(inc, userId)
+        && (
+          isLegacyOrMalformedExistingDoc(ex, userId)
+            ? isLegacySchemaUpgradeValid(inc, ex, userId)
+            : (
+              inc.migratedFromLocal != ex.migratedFromLocal
+                ? isOneTimeLocalMigrationValid(inc, ex)
+                : (
+                  (inc.saveData.board.totalSteps == 0
+                    && inc.saveData.rewardLedger.size() == 0
+                    && inc.saveData.processedOperationIds.size() == 0)
+                    ? isAdventureResetValid(inc, ex)
+                    : isProgressionUpdateValid(inc, ex)
+                )
+            )
+        );
+    }
+
+    // =========================================================================
+    // ETAPA E2 — Adventure Clubs, Members, Join Requests & Invites (Spark Plan)
+    // =========================================================================
+
+    function isValidClubEmblem(emblemId) {
+      return emblemId in [
+        'owl_crest',
+        'compass_rose',
+        'lantern_keep',
+        'book_tree',
+        'dragon_quill',
+        'star_tower'
+      ];
+    }
+
+    function isValidPawnId(pawnId) {
+      return pawnId in ['owl', 'fox', 'cat', 'frog'];
+    }
+
+    function isClubMember(clubId) {
+      return exists(/databases/$(database)/documents/clubs/$(clubId))
+        && request.auth.uid in get(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids
+        && exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid));
+    }
+
+    function isClubFounder(clubId) {
+      return exists(/databases/$(database)/documents/clubs/$(clubId))
+        && get(/databases/$(database)/documents/clubs/$(clubId)).data.founderUid == request.auth.uid;
+    }
+
+    function hasNoActiveClub(uid) {
+      return !exists(/databases/$(database)/documents/users/$(uid)/clubMembership/current)
+        || get(/databases/$(database)/documents/users/$(uid)/clubMembership/current).data.activeClubId == null;
+    }
+
+    function isValidClubDoc(data, clubId) {
+      return data.size() == 12
+        && data.keys().hasAll([
+          'id', 'name', 'description', 'emblemId', 'founderUid',
+          'status', 'memberCount', 'memberUids', 'maxMembers', 'revision', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'description', 'emblemId', 'founderUid',
+          'status', 'memberCount', 'memberUids', 'maxMembers', 'revision', 'createdAt', 'updatedAt'
+        ])
+        && data.id == clubId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 50
+        && data.description is string && data.description.size() <= 200
+        && isValidClubEmblem(data.emblemId)
+        && isValidId(data.founderUid)
+        && data.status in ['active', 'closed']
+        && data.maxMembers == 6
+        && data.memberUids is list
+        && data.memberUids.size() <= 6
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.memberCount is int
+        && data.memberCount >= 0
+        && data.memberCount <= 6
+        && data.memberCount == data.memberUids.size()
+        && data.revision is int && data.revision >= 1 && data.revision <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharingPreferences(prefs) {
+      return prefs is map
+        && prefs.size() == 3
+        && prefs.keys().hasOnly(['shareBoardPosition', 'shareLibrarySummary', 'shareChronicleEvents'])
+        && prefs.shareBoardPosition is bool
+        && prefs.shareLibrarySummary is bool
+        && prefs.shareChronicleEvents is bool;
+    }
+
+    function isValidClubMemberDoc(data, clubId, memberUid) {
+      return data.size() == 9
+        && data.keys().hasAll([
+          'uid', 'clubId', 'nickname', 'pawnId', 'role',
+          'status', 'sharingPreferences', 'joinedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'clubId', 'nickname', 'pawnId', 'role',
+          'status', 'sharingPreferences', 'joinedAt', 'updatedAt'
+        ])
+        && data.uid == memberUid
+        && data.clubId == clubId
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40
+        && isValidPawnId(data.pawnId)
+        && data.role in ['founder', 'member']
+        && data.status == 'active'
+        && isValidSharingPreferences(data.sharingPreferences)
+        && data.joinedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJoinRequestDoc(data, clubId, requesterUid) {
+      return data.size() == 10
+        && data.keys().hasAll([
+          'uid', 'clubId', 'inviteToken', 'nickname', 'pawnId',
+          'status', 'createdAt', 'updatedAt', 'decidedAt', 'decidedByUid'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'clubId', 'inviteToken', 'nickname', 'pawnId',
+          'status', 'createdAt', 'updatedAt', 'decidedAt', 'decidedByUid'
+        ])
+        && data.uid == requesterUid
+        && data.clubId == clubId
+        && isValidInviteToken(data.inviteToken)
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40
+        && isValidPawnId(data.pawnId)
+        && data.status in ['pending', 'approved', 'rejected', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.decidedAt == null || data.decidedAt is timestamp)
+        && (data.decidedByUid == null || isValidId(data.decidedByUid));
+    }
+
+    function isValidClubInviteDoc(data, inviteToken) {
+      return data.size() == 10
+        && data.keys().hasAll([
+          'token', 'clubId', 'clubName', 'clubEmblemId', 'createdByUid',
+          'founderNickname', 'status', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'token', 'clubId', 'clubName', 'clubEmblemId', 'createdByUid',
+          'founderNickname', 'status', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.token == inviteToken
+        && isValidClubId(data.clubId)
+        && data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 50
+        && isValidClubEmblem(data.clubEmblemId)
+        && isValidId(data.createdByUid)
+        && data.founderNickname is string && data.founderNickname.size() >= 1 && data.founderNickname.size() <= 40
+        && data.status in ['active', 'revoked']
+        && data.expiresAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserClubMembershipDoc(data, userId) {
+      return data.size() == 8
+        && data.keys().hasAll([
+          'uid', 'status', 'activeClubId', 'role',
+          'pendingClubId', 'pendingClubName', 'pendingInviteToken', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'status', 'activeClubId', 'role',
+          'pendingClubId', 'pendingClubName', 'pendingInviteToken', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.status in ['none', 'pending', 'active']
+        && (data.activeClubId == null || isValidClubId(data.activeClubId))
+        && (data.role == null || data.role in ['founder', 'member'])
+        && (data.pendingClubId == null || isValidClubId(data.pendingClubId))
+        && (data.pendingClubName == null || (data.pendingClubName is string && data.pendingClubName.size() >= 2 && data.pendingClubName.size() <= 50))
+        && (data.pendingInviteToken == null || isValidInviteToken(data.pendingInviteToken))
+        && data.updatedAt is timestamp
+        && (data.status != 'active' || (data.activeClubId != null && data.role in ['founder', 'member'] && data.pendingClubId == null))
+        && (data.status != 'pending' || (data.activeClubId == null && data.role == null && data.pendingClubId != null && data.pendingInviteToken != null))
+        && (data.status != 'none' || (data.activeClubId == null && data.role == null && data.pendingClubId == null));
+    }
+
+    function isActiveUnexpiredInviteForClub(inviteToken, clubId) {
+      return exists(/databases/$(database)/documents/clubInvites/$(inviteToken))
+        && get(/databases/$(database)/documents/clubInvites/$(inviteToken)).data.clubId == clubId
+        && get(/databases/$(database)/documents/clubInvites/$(inviteToken)).data.status == 'active'
+        && get(/databases/$(database)/documents/clubInvites/$(inviteToken)).data.expiresAt > request.time;
+    }
+
+    function isClubAcceptingJoinRequest(clubId, requesterUid) {
+      return exists(/databases/$(database)/documents/clubs/$(clubId))
+        && get(/databases/$(database)/documents/clubs/$(clubId)).data.status == 'active'
+        && get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount < get(/databases/$(database)/documents/clubs/$(clubId)).data.maxMembers
+        && !exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(requesterUid))
+        && hasNoActiveClub(requesterUid);
+    }
+
+    // =========================================================================
+    // Collection Match Blocks
+    // =========================================================================
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow delete: if false;
+      allow create: if canCreateUserDoc(userId);
+      allow update: if canUpdateUserDoc(userId);
+
+      match /private/{docId} {
+        allow get: if isOwner(userId) && docId == 'account';
+        allow list: if false;
+        allow delete: if false;
+
+        allow create: if isOwner(userId)
+          && docId == 'account'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateAccountDoc(request.resource.data, userId);
+
+        allow update: if isOwner(userId)
+          && docId == 'account'
+          && isValidPrivateAccountDoc(request.resource.data, userId)
+          && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
+          && (
+            (resource.data.get('createdAt', null) is timestamp)
+              ? request.resource.data.createdAt == resource.data.createdAt
+              : request.resource.data.createdAt == request.time
+          )
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'updatedAt']);
+      }
+
+      // Single-active-club pointer for Etapa E2
+      match /clubMembership/{docId} {
+        allow get: if isVerifiedAuth()
+          && docId == 'current'
+          && isValidId(userId)
+          && (
+            request.auth.uid == userId
+            || (
+              resource != null
+              && resource.data.activeClubId != null
+              && isClubFounder(resource.data.activeClubId)
+            )
+            || (
+              resource != null
+              && resource.data.pendingClubId != null
+              && isClubFounder(resource.data.pendingClubId)
+            )
+          );
+        allow list: if false;
+        allow delete: if false;
+
+        allow create: if isVerifiedAuth()
+          && docId == 'current'
+          && isValidId(userId)
+          && isValidUserClubMembershipDoc(request.resource.data, userId)
+          && request.resource.data.updatedAt == request.time
+          && (
+            // Owner initializes as none or pending (with valid atomic join request)
+            (
+              request.auth.uid == userId
+              && (
+                request.resource.data.status == 'none'
+                || (
+                  request.resource.data.status == 'pending'
+                  && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.pendingClubId)/joinRequests/$(userId))
+                  && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.pendingClubId)/joinRequests/$(userId)).data.status == 'pending'
+                )
+                || (
+                  request.resource.data.status == 'active'
+                  && request.resource.data.role == 'founder'
+                  && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)).data.founderUid == userId
+                  && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/members/$(userId))
+                )
+              )
+            )
+            // Founder approves a pending request for a user who did not yet have a membership doc
+            || (
+              request.resource.data.status == 'active'
+              && request.resource.data.role == 'member'
+              && isClubFounder(request.resource.data.activeClubId)
+              && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/members/$(userId))
+              && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/joinRequests/$(userId)).data.status == 'approved'
+            )
+          );
+
+        allow update: if isVerifiedAuth()
+          && docId == 'current'
+          && isValidId(userId)
+          && isValidUserClubMembershipDoc(request.resource.data, userId)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'activeClubId', 'role',
+            'pendingClubId', 'pendingClubName', 'pendingInviteToken', 'updatedAt'
+          ])
+          && (
+            // Action 1: Owner creates a new club when they have no active club
+            (
+              request.auth.uid == userId
+              && resource.data.activeClubId == null
+              && request.resource.data.status == 'active'
+              && request.resource.data.role == 'founder'
+              && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)).data.founderUid == userId
+              && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/members/$(userId))
+            )
+            // Action 2: Owner submits a join request when they have no active club
+            || (
+              request.auth.uid == userId
+              && resource.data.activeClubId == null
+              && request.resource.data.status == 'pending'
+              && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.pendingClubId)/joinRequests/$(userId))
+              && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.pendingClubId)/joinRequests/$(userId)).data.status == 'pending'
+            )
+            // Action 3: Owner cancels pending request or leaves/closes club atomically
+            || (
+              request.auth.uid == userId
+              && request.resource.data.status == 'none'
+              && (
+                resource.data.activeClubId == null
+                || !existsAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)/members/$(userId))
+              )
+            )
+            // Action 4: Owner transfers founder role away (becomes member atomically)
+            || (
+              request.auth.uid == userId
+              && resource.data.activeClubId != null
+              && request.resource.data.activeClubId == resource.data.activeClubId
+              && resource.data.role == 'founder'
+              && request.resource.data.role == 'member'
+              && getAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)).data.founderUid != userId
+              && getAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)/members/$(userId)).data.role == 'member'
+            )
+            // Action 5: Founder approves requester who has NO active club
+            || (
+              resource.data.activeClubId == null
+              && request.resource.data.status == 'active'
+              && request.resource.data.role == 'member'
+              && isClubFounder(request.resource.data.activeClubId)
+              && existsAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/members/$(userId))
+              && getAfter(/databases/$(database)/documents/clubs/$(request.resource.data.activeClubId)/joinRequests/$(userId)).data.status == 'approved'
+            )
+            // Action 6: Founder rejects requester's pending request
+            || (
+              resource.data.activeClubId == null
+              && resource.data.pendingClubId != null
+              && request.resource.data.status == 'none'
+              && isClubFounder(resource.data.pendingClubId)
+              && getAfter(/databases/$(database)/documents/clubs/$(resource.data.pendingClubId)/joinRequests/$(userId)).data.status == 'rejected'
+            )
+            // Action 7: Founder removes member or dissolves club
+            || (
+              resource.data.activeClubId != null
+              && request.resource.data.status == 'none'
+              && isClubFounder(resource.data.activeClubId)
+              && !existsAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)/members/$(userId))
+            )
+            // Action 8: Founder transfers leadership to this member
+            || (
+              resource.data.activeClubId != null
+              && request.resource.data.activeClubId == resource.data.activeClubId
+              && request.resource.data.status == 'active'
+              && request.resource.data.role == 'founder'
+              && isClubFounder(resource.data.activeClubId)
+              && getAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)).data.founderUid == userId
+              && getAfter(/databases/$(database)/documents/clubs/$(resource.data.activeClubId)/members/$(userId)).data.role == 'founder'
+            )
+          );
+      }
+    }
+
+    match /clubs/{clubId} {
+      // Strictly private: only active members can read club metadata; listing clubs is forbidden.
+      allow get: if isVerifiedAuth()
+        && isValidClubId(clubId)
+        && resource != null
+        && request.auth.uid in resource.data.memberUids
+        && exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid));
+      allow list: if false;
+      allow delete: if false;
+
+      allow create: if isVerifiedAuth()
+        && isValidClubId(clubId)
+        && isValidClubDoc(request.resource.data, clubId)
+        && request.resource.data.founderUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.memberCount == 1
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.maxMembers == 6
+        && request.resource.data.revision == 1
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasNoActiveClub(request.auth.uid)
+        && existsAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid)).data.role == 'founder'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/clubMembership/current).data.activeClubId == clubId;
+
+      allow update: if isVerifiedAuth()
+        && isValidClubId(clubId)
+        && isValidClubDoc(request.resource.data, clubId)
+        && resource.data.status == 'active'
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.maxMembers == 6
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.revision == resource.data.revision + 1
+        && (
+          // Action 1: Founder edits name, description, emblem
+          (
+            resource.data.founderUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'name', 'description', 'emblemId', 'revision', 'updatedAt'
+            ])
+          )
+          // Action 2: Founder approves a new member (strictly bounded < 6 -> +1)
+          || (
+            resource.data.founderUid == request.auth.uid
+            && resource.data.memberCount < resource.data.maxMembers
+            && request.resource.data.memberCount == resource.data.memberCount + 1
+            && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'memberCount', 'memberUids', 'revision', 'updatedAt'
+            ])
+          )
+          // Action 3: Founder removes an existing member (> 1 -> -1, founder stays in club)
+          || (
+            resource.data.founderUid == request.auth.uid
+            && resource.data.memberCount > 1
+            && request.resource.data.memberCount == resource.data.memberCount - 1
+            && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+            && resource.data.founderUid in request.resource.data.memberUids
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'memberCount', 'memberUids', 'revision', 'updatedAt'
+            ])
+          )
+          // Action 4: Non-founder member leaves voluntarily (atomic removal from memberUids & members subcollection)
+          || (
+            resource.data.founderUid != request.auth.uid
+            && request.auth.uid in resource.data.memberUids
+            && !(request.auth.uid in request.resource.data.memberUids)
+            && resource.data.memberCount > 1
+            && request.resource.data.memberCount == resource.data.memberCount - 1
+            && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+            && resource.data.founderUid in request.resource.data.memberUids
+            && !existsAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'memberCount', 'memberUids', 'revision', 'updatedAt'
+            ])
+          )
+          // Action 5: Founder transfers leadership to another existing member
+          || (
+            resource.data.founderUid == request.auth.uid
+            && request.resource.data.founderUid != resource.data.founderUid
+            && request.resource.data.founderUid in resource.data.memberUids
+            && exists(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.resource.data.founderUid))
+            && getAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.resource.data.founderUid)).data.role == 'founder'
+            && getAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid)).data.role == 'member'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'founderUid', 'revision', 'updatedAt'
+            ])
+          )
+          // Action 6: Founder dissolves / closes the club atomically
+          || (
+            resource.data.founderUid == request.auth.uid
+            && request.resource.data.status == 'closed'
+            && request.resource.data.memberCount == 0
+            && request.resource.data.memberUids.size() == 0
+            && !existsAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(request.auth.uid))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'memberCount', 'memberUids', 'revision', 'updatedAt'
+            ])
+          )
+        );
+
+      match /members/{memberUid} {
+        allow get: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(memberUid)
+          && isClubMember(clubId);
+
+        allow list: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isClubMember(clubId);
+
+        allow create: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(memberUid)
+          && isValidClubMemberDoc(request.resource.data, clubId, memberUid)
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && (
+            // Action 1: Founder creates initial member doc atomically with new club
+            (
+              request.auth.uid == memberUid
+              && request.resource.data.role == 'founder'
+              && !exists(/databases/$(database)/documents/clubs/$(clubId))
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.founderUid == memberUid
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == 1
+            )
+            // Action 2: Founder approves a pending join request (hard cap <= 6)
+            || (
+              request.auth.uid != memberUid
+              && request.resource.data.role == 'member'
+              && isClubFounder(clubId)
+              && exists(/databases/$(database)/documents/clubs/$(clubId)/joinRequests/$(memberUid))
+              && get(/databases/$(database)/documents/clubs/$(clubId)/joinRequests/$(memberUid)).data.status == 'pending'
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)/joinRequests/$(memberUid)).data.status == 'approved'
+              && !(memberUid in get(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids)
+              && memberUid in getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids
+              && get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount < 6
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount + 1
+              && hasNoActiveClub(memberUid)
+            )
+          );
+
+        allow update: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(memberUid)
+          && isValidClubMemberDoc(request.resource.data, clubId, memberUid)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.clubId == resource.data.clubId
+          && request.resource.data.joinedAt == resource.data.joinedAt
+          && request.resource.data.updatedAt == request.time
+          && (
+            // Action 1: Member updates own public display nickname/pawn/E3 sharing preferences
+            (
+              request.auth.uid == memberUid
+              && isClubMember(clubId)
+              && request.resource.data.role == resource.data.role
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'nickname', 'pawnId', 'sharingPreferences', 'updatedAt'
+              ])
+            )
+            // Action 2: Founder transfers leadership role atomically
+            || (
+              isClubFounder(clubId)
+              && (
+                (
+                  memberUid == request.auth.uid
+                  && resource.data.role == 'founder'
+                  && request.resource.data.role == 'member'
+                  && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.founderUid != memberUid
+                )
+                || (
+                  memberUid != request.auth.uid
+                  && resource.data.role == 'member'
+                  && request.resource.data.role == 'founder'
+                  && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.founderUid == memberUid
+                )
+              )
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'role', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(memberUid)
+          && (
+            // Action 1: Non-founder leaves voluntarily
+            (
+              request.auth.uid == memberUid
+              && resource.data.role == 'member'
+              && !(memberUid in getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids)
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount - 1
+            )
+            // Action 2: Founder removes another participant
+            || (
+              isClubFounder(clubId)
+              && memberUid != request.auth.uid
+              && !(memberUid in getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberUids)
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount - 1
+            )
+            // Action 3: Founder dissolves the club
+            || (
+              isClubFounder(clubId)
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.status == 'closed'
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == 0
+            )
+          );
+      }
+
+      match /joinRequests/{requesterUid} {
+        allow get: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(requesterUid)
+          && (request.auth.uid == requesterUid || isClubFounder(clubId));
+
+        allow list: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isClubFounder(clubId);
+
+        allow delete: if false;
+
+        allow create: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(requesterUid)
+          && request.auth.uid == requesterUid
+          && isValidJoinRequestDoc(request.resource.data, clubId, requesterUid)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.decidedAt == null
+          && request.resource.data.decidedByUid == null
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && isActiveUnexpiredInviteForClub(request.resource.data.inviteToken, clubId)
+          && isClubAcceptingJoinRequest(clubId, requesterUid);
+
+        allow update: if isVerifiedAuth()
+          && isValidClubId(clubId)
+          && isValidId(requesterUid)
+          && isValidJoinRequestDoc(request.resource.data, clubId, requesterUid)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.clubId == resource.data.clubId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && (
+            // Action 1: Founder approves pending request atomically with member creation & capacity check
+            (
+              isClubFounder(clubId)
+              && request.auth.uid != requesterUid
+              && resource.data.status == 'pending'
+              && request.resource.data.status == 'approved'
+              && request.resource.data.decidedByUid == request.auth.uid
+              && request.resource.data.decidedAt == request.time
+              && existsAfter(/databases/$(database)/documents/clubs/$(clubId)/members/$(requesterUid))
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount == get(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount + 1
+              && getAfter(/databases/$(database)/documents/clubs/$(clubId)).data.memberCount <= 6
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'status', 'decidedAt', 'decidedByUid', 'updatedAt'
+              ])
+            )
+            // Action 2: Founder rejects pending request
+            || (
+              isClubFounder(clubId)
+              && request.auth.uid != requesterUid
+              && resource.data.status == 'pending'
+              && request.resource.data.status == 'rejected'
+              && request.resource.data.decidedByUid == request.auth.uid
+              && request.resource.data.decidedAt == request.time
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'status', 'decidedAt', 'decidedByUid', 'updatedAt'
+              ])
+            )
+            // Action 3: Requester cancels their own pending request
+            || (
+              request.auth.uid == requesterUid
+              && resource.data.status == 'pending'
+              && request.resource.data.status == 'cancelled'
+              && request.resource.data.decidedAt == null
+              && request.resource.data.decidedByUid == null
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'status', 'updatedAt'
+              ])
+            )
+            // Action 4: Requester re-submits after rejection/cancellation/leaving with a fresh active unexpired invite
+            || (
+              request.auth.uid == requesterUid
+              && resource.data.status in ['rejected', 'cancelled', 'approved']
+              && request.resource.data.status == 'pending'
+              && request.resource.data.decidedAt == null
+              && request.resource.data.decidedByUid == null
+              && isActiveUnexpiredInviteForClub(request.resource.data.inviteToken, clubId)
+              && isClubAcceptingJoinRequest(clubId, requesterUid)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'inviteToken', 'nickname', 'pawnId', 'status', 'decidedAt', 'decidedByUid', 'updatedAt'
+              ])
+            )
+          );
+      }
+    }
+
+    match /clubInvites/{inviteToken} {
+      // Direct lookup by unpredictable token only; never exposes club members or private data.
+      allow get: if isVerifiedAuth() && isValidInviteToken(inviteToken);
+      // Only the founder who created the invites can query/list their own invites.
+      allow list: if isVerifiedAuth() && resource.data.createdByUid == request.auth.uid;
+      allow delete: if false;
+
+      allow create: if isVerifiedAuth()
+        && isValidInviteToken(inviteToken)
+        && isValidClubInviteDoc(request.resource.data, inviteToken)
+        && request.resource.data.createdByUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(30, 'd')
+        && isClubFounder(request.resource.data.clubId)
+        && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.status == 'active';
+
+      allow update: if isVerifiedAuth()
+        && isValidInviteToken(inviteToken)
+        && isValidClubInviteDoc(request.resource.data, inviteToken)
+        && request.resource.data.token == resource.data.token
+        && request.resource.data.clubId == resource.data.clubId
+        && request.resource.data.createdByUid == resource.data.createdByUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.expiresAt == resource.data.expiresAt
+        && request.resource.data.updatedAt == request.time
+        && resource.data.status == 'active'
+        && request.resource.data.status == 'revoked'
+        && isClubFounder(resource.data.clubId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'updatedAt'
+        ]);
+    }
+  }
+}

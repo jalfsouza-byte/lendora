@@ -1,0 +1,1160 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowUpDown,
+  BookMarked,
+  BookOpen,
+  Bookmark,
+  CheckCircle2,
+  ChevronDown,
+  Headphones,
+  Heart,
+  LayoutGrid,
+  List,
+  Lock,
+  PauseCircle,
+  Plus,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  X,
+} from 'lucide-react';
+import { GAME_CONFIG } from '@/src/config/gameConfig';
+import {
+  MAX_BOOK_AUTHOR_LENGTH,
+  MAX_BOOK_GENRE_LENGTH,
+  MAX_BOOK_REWARD_LENGTH,
+  MAX_BOOK_TITLE_LENGTH,
+  validateBookCoverUrl,
+} from '@/src/engine/gameEngine';
+import type {
+  ActiveMission,
+  AdventureLogEntry,
+  Book,
+  BookFormat,
+  BookRating,
+  BookStatus,
+  EpicMission,
+  PersonalRewardRecord,
+  RewardLedgerEntry,
+} from '@/src/types/game';
+import { BookCategoryField } from './library/BookCategoryField';
+import { BookCoverArtwork } from './library/BookCoverArtwork';
+import { BookCoverSelector } from './library/BookCoverSelector';
+import { BookDetailSheet, type BookUpdatePatch } from './library/BookDetailSheet';
+import { BookListView } from './library/BookListView';
+import { BookshelfGrid } from './library/BookshelfGrid';
+import { BookStarRating } from './library/BookStarRating';
+import {
+  LIBRARY_SORT_OPTIONS,
+  canonicalizeBookCategory,
+  filterAndSortBooks,
+  getLibraryCategoryFilterOptions,
+  isFavoriteBook,
+  isPausedBook,
+  type LibrarySortOption,
+  type LibraryTabFilter,
+  type LibraryViewMode,
+} from './library/bookVisuals';
+
+export interface AddBookFormInput {
+  title: string;
+  author: string;
+  genre: string;
+  totalPages: number;
+  status: BookStatus;
+  personalReward: string;
+  epicMissionId?: string;
+  format?: BookFormat;
+  coverUrl?: string | null;
+  rating?: BookRating | null;
+  sharedWithClub?: boolean;
+}
+
+interface LibraryViewProps {
+  books: Book[];
+  epicMissions: EpicMission[];
+  missionHistory: ActiveMission[];
+  activeMission: ActiveMission | null;
+  personalRewards: PersonalRewardRecord[];
+  rewardLedger: RewardLedgerEntry[];
+  adventureLog: AdventureLogEntry[];
+  isReadingLocked: boolean;
+  hasActiveClub?: boolean;
+  activeClubName?: string | null;
+  defaultFiltersExpanded?: boolean;
+  initialStatusFilter?: LibraryTabFilter;
+  initialCategoryFilter?: string;
+  initialFormatFilter?: 'all' | BookFormat;
+  initialSharedOnly?: boolean;
+  initialSearchQuery?: string;
+  initialSortBy?: LibrarySortOption;
+  onAddBook: (input: AddBookFormInput) => void;
+  onUpdateBook: (bookId: string, patch: BookUpdatePatch) => void;
+  onCompleteBook: (bookId: string) => void;
+  onDeleteBook: (bookId: string) => void;
+}
+
+const STATUS_TABS: Array<{
+  key: LibraryTabFilter;
+  label: string;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+}> = [
+  { key: 'all', label: 'Tudo', icon: BookMarked },
+  { key: 'reading', label: 'Lendo', icon: BookOpen },
+  { key: 'favorites', label: 'Favoritos', icon: Heart },
+  { key: 'want_to_read', label: 'Quero ler', icon: Bookmark },
+  { key: 'completed', label: 'Concluídos', icon: CheckCircle2 },
+  { key: 'paused', label: 'Pausados', icon: PauseCircle },
+];
+
+export const LibraryView: React.FC<LibraryViewProps> = ({
+  books,
+  epicMissions,
+  missionHistory,
+  activeMission,
+  personalRewards,
+  rewardLedger,
+  adventureLog,
+  isReadingLocked,
+  hasActiveClub = false,
+  activeClubName = null,
+  defaultFiltersExpanded = false,
+  initialStatusFilter = 'all',
+  initialCategoryFilter = 'all',
+  initialFormatFilter = 'all',
+  initialSharedOnly = false,
+  initialSearchQuery = '',
+  initialSortBy = 'updated_desc',
+  onAddBook,
+  onUpdateBook,
+  onCompleteBook,
+  onDeleteBook,
+}) => {
+  const [viewMode, setViewMode] = useState<LibraryViewMode>('shelf');
+  const [filtersExpanded, setFiltersExpanded] = useState(defaultFiltersExpanded);
+  const [statusFilter, setStatusFilter] = useState<LibraryTabFilter>(initialStatusFilter);
+  const [categoryFilter, setCategoryFilter] = useState<string>(initialCategoryFilter);
+  const [formatFilter, setFormatFilter] = useState<'all' | BookFormat>(initialFormatFilter);
+  const [sharedOnly, setSharedOnly] = useState<boolean>(initialSharedOnly);
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [sortBy, setSortBy] = useState<LibrarySortOption>(initialSortBy);
+  const [openedBookId, setOpenedBookId] = useState<string | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  // Add Book modal state
+  const [newTitle, setNewTitle] = useState('');
+  const [newAuthor, setNewAuthor] = useState('');
+  const [newGenre, setNewGenre] = useState('');
+  const [newFormat, setNewFormat] = useState<BookFormat>('book');
+  const [newTotalPages, setNewTotalPages] = useState('250');
+  const [newStatus, setNewStatus] = useState<BookStatus>('reading');
+  const [newReward, setNewReward] = useState('');
+  const [newEpicMissionId, setNewEpicMissionId] = useState('');
+  const [newCoverUrl, setNewCoverUrl] = useState('');
+  const [newRating, setNewRating] = useState<BookRating | null>(null);
+  const [newSharedWithClub, setNewSharedWithClub] = useState(false);
+  const [addPreviewStatus, setAddPreviewStatus] = useState<'idle' | 'loaded' | 'error'>('idle');
+  const [addFormError, setAddFormError] = useState<string | null>(null);
+
+  const counts = useMemo(() => {
+    let reading = 0;
+    let favorites = 0;
+    let wantToRead = 0;
+    let completed = 0;
+    let paused = 0;
+    let rated = 0;
+    let shared = 0;
+    let audiobooks = 0;
+    let readingBooks = 0;
+    for (const book of books) {
+      if (book.status === 'reading') reading += 1;
+      else if (book.status === 'want_to_read') wantToRead += 1;
+      else if (book.status === 'completed') completed += 1;
+      if (isPausedBook(book)) paused += 1;
+      if (isFavoriteBook(book)) favorites += 1;
+      if (book.rating != null) rated += 1;
+      if (book.sharedWithClub) shared += 1;
+      if ((book.format ?? 'book') === 'audiobook') audiobooks += 1;
+      else readingBooks += 1;
+    }
+    return {
+      all: books.length,
+      reading,
+      favorites,
+      want_to_read: wantToRead,
+      completed,
+      paused,
+      rated,
+      shared,
+      audiobooks,
+      readingBooks,
+    };
+  }, [books]);
+
+  const categoryFilterOptions = useMemo(
+    () => getLibraryCategoryFilterOptions(books),
+    [books]
+  );
+
+  const filteredBooks = useMemo(
+    () =>
+      filterAndSortBooks(books, {
+        statusFilter,
+        categoryFilter,
+        formatFilter,
+        sharedOnly,
+        searchQuery,
+        sortBy,
+      }),
+    [books, statusFilter, categoryFilter, formatFilter, sharedOnly, searchQuery, sortBy]
+  );
+
+  const openedBook = useMemo(
+    () => (openedBookId ? books.find((b) => b.id === openedBookId) ?? null : null),
+    [books, openedBookId]
+  );
+
+  const linkableEpicMissions = useMemo(
+    () => epicMissions.filter((m) => m.status === 'active'),
+    [epicMissions]
+  );
+
+  const activeFilterCount =
+    (statusFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0) +
+    (formatFilter !== 'all' ? 1 : 0) +
+    (sharedOnly ? 1 : 0) +
+    (searchQuery.trim().length > 0 ? 1 : 0);
+
+  const hasCustomSort = sortBy !== 'updated_desc';
+  const hasActiveFilters = activeFilterCount > 0;
+  const hasActiveFilterOrSort = hasActiveFilters || hasCustomSort;
+
+  const coverCheck = useMemo(() => validateBookCoverUrl(newCoverUrl), [newCoverUrl]);
+
+  const previewBook = useMemo(
+    () => ({
+      id: 'preview_new_book',
+      title: newTitle.trim() || 'Novo volume da estante',
+      author: newAuthor.trim() || 'Autor desconhecido',
+      genre: canonicalizeBookCategory(newGenre),
+      format: newFormat,
+      status: newStatus,
+      currentPage: 0,
+      totalPages: Math.max(1, Number.parseInt(newTotalPages, 10) || 250),
+      completionRewardClaimed: false,
+      coverUrl: coverCheck.valid ? coverCheck.normalized : null,
+      rating: newRating,
+    }),
+    [newTitle, newAuthor, newGenre, newFormat, newStatus, newTotalPages, coverCheck, newRating]
+  );
+
+  useEffect(() => {
+    if (!showAddForm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowAddForm(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddForm]);
+
+  const resetAddForm = () => {
+    setNewTitle('');
+    setNewAuthor('');
+    setNewGenre('');
+    setNewFormat('book');
+    setNewTotalPages('250');
+    setNewStatus('reading');
+    setNewReward('');
+    setNewEpicMissionId('');
+    setNewCoverUrl('');
+    setNewRating(null);
+    setNewSharedWithClub(false);
+    setAddPreviewStatus('idle');
+    setAddFormError(null);
+  };
+
+  const handleOpenAddModal = () => {
+    if (isReadingLocked) return;
+    resetAddForm();
+    setShowAddForm(true);
+  };
+
+  const handleAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddFormError(null);
+
+    const trimmedTitle = newTitle.trim();
+    if (!trimmedTitle) {
+      setAddFormError('Informe o título do livro para colocá-lo na estante.');
+      return;
+    }
+
+    const parsedPages = Number.parseInt(newTotalPages, 10);
+    if (!Number.isFinite(parsedPages) || parsedPages < 1 || parsedPages > 10000) {
+      setAddFormError('Informe um total de páginas válido (entre 1 e 10.000).');
+      return;
+    }
+
+    if (!coverCheck.valid) {
+      setAddFormError(coverCheck.error || 'URL de capa inválida.');
+      return;
+    }
+
+    onAddBook({
+      title: trimmedTitle.slice(0, MAX_BOOK_TITLE_LENGTH),
+      author: newAuthor.trim().slice(0, MAX_BOOK_AUTHOR_LENGTH) || 'Autor desconhecido',
+      genre: canonicalizeBookCategory(newGenre).slice(0, MAX_BOOK_GENRE_LENGTH),
+      totalPages: parsedPages,
+      status: newStatus,
+      personalReward: newReward.trim().slice(0, MAX_BOOK_REWARD_LENGTH),
+      epicMissionId: newEpicMissionId || undefined,
+      format: newFormat,
+      coverUrl: coverCheck.normalized,
+      rating: newRating,
+      sharedWithClub: newSharedWithClub,
+    });
+
+    resetAddForm();
+    setShowAddForm(false);
+  };
+
+  const handleClearFilters = () => {
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setFormatFilter('all');
+    setSharedOnly(false);
+    setSearchQuery('');
+  };
+
+  const activeStatusLabel = useMemo(
+    () => STATUS_TABS.find((t) => t.key === statusFilter)?.label ?? 'Tudo',
+    [statusFilter]
+  );
+
+  const activeFilterSummaryParts = useMemo(() => {
+    const parts: string[] = [];
+    if (statusFilter !== 'all') parts.push(activeStatusLabel);
+    if (formatFilter === 'book') parts.push('Livro');
+    else if (formatFilter === 'audiobook') parts.push('Audiolivro');
+    if (categoryFilter !== 'all') parts.push(categoryFilter);
+    if (sharedOnly) parts.push('Compartilhados com amigos e clubes');
+    if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
+    return parts;
+  }, [statusFilter, activeStatusLabel, formatFilter, categoryFilter, sharedOnly, searchQuery]);
+
+  return (
+    <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip">
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-24 sm:pb-20 lg:pb-14 space-y-3 sm:space-y-4">
+      {/* Cabeçalho Compacto da Estante */}
+      <header className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#231B15] tracking-tight leading-tight">
+              Biblioteca de Lendora
+            </h2>
+            {books.length > 0 && (
+              <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#5C4C40] font-medium">
+                <span>
+                  <strong className="font-mono text-[#B83220] tabular-nums">{counts.reading}</strong> lendo
+                </span>
+                <span className="text-[#9A8B7A]" aria-hidden="true">·</span>
+                <span>
+                  <strong className="font-mono text-[#1A4D38] tabular-nums">{counts.completed}</strong>{' '}
+                  {counts.completed === 1 ? 'concluído' : 'concluídos'}
+                </span>
+                {counts.shared > 0 && (
+                  <>
+                    <span className="text-[#9A8B7A]" aria-hidden="true">·</span>
+                    <span
+                      title="Livros compartilhados com amigos e clubes"
+                      className="inline-flex items-center gap-1 text-[#1A4D38]"
+                    >
+                      <Users className="w-3 h-3" aria-hidden="true" />
+                      <strong className="font-mono tabular-nums">{counts.shared}</strong>{' '}
+                      {counts.shared === 1 ? 'compartilhado' : 'compartilhados'}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenAddModal}
+            disabled={isReadingLocked}
+            className="board-button inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+            <span>Cadastrar Livro</span>
+          </button>
+        </div>
+
+        {isReadingLocked && (
+          <div className="flex items-start gap-2 rounded-xl border border-[#D9910F]/45 bg-[#F5CE52]/20 px-3 py-2 text-xs text-[#5E3B00]">
+            <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#8A5A00]" aria-hidden="true" />
+            <span>
+              <strong>Modo Leitura em andamento:</strong> você pode consultar sua estante e abrir fichas livremente. Pause ou conclua a sessão ativa para cadastrar ou editar livros.
+            </span>
+          </div>
+        )}
+      </header>
+
+      {/* Quadro Enxuto em 2 Linhas (Linha 1: Busca + Limpar/Filtrar -> Linha 2: Abas + Contagem + Exibir/Ordenar) */}
+      {books.length > 0 && (
+        <section
+          data-testid="library-controls-bar"
+          aria-label="Organização da biblioteca"
+          className="rounded-2xl bg-[#F2EBD9] border-2 border-[#231B15]/20 shadow-[0_2px_0_rgba(35,27,21,0.10)] overflow-hidden"
+        >
+          {/* Linha 1: Busca ampla + Ação compacta de limpar filtros (quando ativo) + Botão Filtrar */}
+          <div
+            data-testid="library-top-toolbar"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2"
+          >
+            <div className="relative flex-1 min-w-0">
+              <Search
+                className="w-4 h-4 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                data-testid="library-search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar na sua estante..."
+                aria-label="Buscar na sua estante por título ou autor"
+                className="w-full min-h-[38px] sm:min-h-[40px] pl-9 pr-8 py-1.5 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/18 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-sm font-medium text-[#231B15] placeholder:text-[#7A6A5B]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Limpar busca"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                data-testid="library-clear-filters-inline"
+                onClick={handleClearFilters}
+                aria-label="Limpar filtros ativos"
+                title={
+                  activeFilterSummaryParts.length > 0
+                    ? `Limpar filtros: ${activeFilterSummaryParts.join(' · ')}`
+                    : 'Limpar filtros'
+                }
+                className="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 rounded-xl border border-[#B83220]/35 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38]"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Limpar filtros</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-testid="library-filters-toggle"
+              aria-expanded={filtersExpanded}
+              aria-controls="library-filters-panel"
+              aria-label={filtersExpanded ? 'Recolher filtros da estante' : 'Expandir filtros da estante'}
+              onClick={() => setFiltersExpanded((prev) => !prev)}
+              className={`min-h-[38px] sm:min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
+                hasActiveFilterOrSort
+                  ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
+                  : filtersExpanded
+                    ? 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15]'
+                    : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/18 hover:border-[#231B15]'
+              }`}
+            >
+              <SlidersHorizontal
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  hasActiveFilterOrSort ? 'text-[#F5CE52]' : 'text-[#1A4D38]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Filtrar</span>
+              {hasActiveFilterOrSort && (
+                <span
+                  data-testid="library-active-filters-indicator"
+                  aria-label={
+                    activeFilterCount > 0
+                      ? `${activeFilterCount} ${activeFilterCount === 1 ? 'filtro ativo' : 'filtros ativos'}`
+                      : 'Ordenação personalizada ativa'
+                  }
+                  className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold leading-none tabular-nums"
+                >
+                  {activeFilterCount > 0 ? activeFilterCount : '•'}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Painel de Filtros Avançados (recolhido por padrão — ponto único de categoria, formato e compartilhamento opt-in) */}
+          {filtersExpanded && (
+            <div
+              id="library-filters-panel"
+              data-testid="library-filters-panel"
+              className="border-t border-[#231B15]/14 bg-[#FAF5E8]/80 px-2.5 sm:px-3.5 py-2.5"
+            >
+              <div
+                data-testid="library-filter-controls"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] gap-2 items-center"
+              >
+                <div className="relative min-w-0">
+                  <label htmlFor="library-category-select" className="sr-only">
+                    Filtrar biblioteca por categoria
+                  </label>
+                  <Tag
+                    className="w-3.5 h-3.5 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="library-category-select"
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className="w-full min-h-[38px] appearance-none pl-9 pr-7 py-1.5 rounded-xl bg-[#FAF5E8] border border-[#231B15]/22 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-[13px] font-semibold text-[#231B15] truncate cursor-pointer"
+                  >
+                    <option value="all">Todas as categorias</option>
+                    {categoryFilterOptions.map((opt) => (
+                      <option key={opt.key} value={opt.label}>
+                        {opt.count > 0 ? `${opt.label} (${opt.count})` : opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="w-3.5 h-3.5 text-[#5C4C40] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                {/* Controle único de Formato (Todos / Livro / Audiolivro) */}
+                <div
+                  data-testid="library-format-filter"
+                  role="group"
+                  aria-label="Filtrar por formato"
+                  className="inline-flex items-center rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-0.5 shrink-0"
+                >
+                  {(
+                    [
+                      { key: 'all', label: 'Todos', count: counts.all },
+                      { key: 'book', label: 'Livro', count: counts.readingBooks },
+                      { key: 'audiobook', label: 'Audiolivro', count: counts.audiobooks },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      data-testid={`library-format-option-${opt.key}`}
+                      aria-pressed={formatFilter === opt.key}
+                      title={`${opt.label} (${opt.count})`}
+                      onClick={() => setFormatFilter(opt.key)}
+                      className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                        formatFilter === opt.key
+                          ? 'bg-[#1A4D38] text-[#FAF5E8]'
+                          : 'text-[#5C4C40] hover:text-[#231B15]'
+                      }`}
+                    >
+                      {opt.key === 'book' && (
+                        <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      {opt.key === 'audiobook' && (
+                        <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Filtro opt-in de compartilhamento com amigos e clubes */}
+                <button
+                  type="button"
+                  data-testid="library-filter-shared-toggle"
+                  aria-pressed={sharedOnly}
+                  onClick={() => setSharedOnly((prev) => !prev)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    sharedOnly
+                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15]'
+                      : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#1A4D38]'
+                  }`}
+                >
+                  <Users
+                    className={`w-3.5 h-3.5 shrink-0 ${sharedOnly ? 'text-[#F5CE52]' : 'text-[#1A4D38]'}`}
+                    aria-hidden="true"
+                  />
+                  <span>Compartilhados com amigos e clubes</span>
+                  <span
+                    className={`font-mono text-[10.5px] tabular-nums ${
+                      sharedOnly ? 'text-[#F5CE52]' : 'text-[#7A6A5B]'
+                    }`}
+                  >
+                    {counts.shared}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Linha 2: Abas de Status em linha única + Contagem de livros + Exibir (Estante/Lista) + Ordenar */}
+          <div
+            data-testid="library-secondary-row"
+            className="border-t border-[#231B15]/14 bg-[#FAF5E8]/90 px-1.5 sm:px-3 py-1 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5"
+          >
+            <div
+              data-testid="library-status-tablist"
+              role="tablist"
+              aria-label="Filtrar livros por status ou coleção"
+              className="w-full lg:w-auto flex items-stretch justify-between lg:justify-start lg:gap-0.5"
+            >
+              {STATUS_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = statusFilter === tab.key;
+                const tabCount = counts[tab.key];
+                const tabHint =
+                  tab.key === 'favorites'
+                    ? 'Livros avaliados com 5 estrelas'
+                    : tab.key === 'paused'
+                      ? 'Livros pausados ou em leitura há mais de 30 dias sem atualização'
+                      : undefined;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    title={tabHint}
+                    onClick={() => setStatusFilter(tab.key)}
+                    className={`flex-auto lg:flex-initial min-w-0 min-h-[42px] px-1 sm:px-2.5 py-1.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-bold whitespace-nowrap border-b-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38] ${
+                      isActive
+                        ? 'border-[#1A4D38] text-[#1A4D38] bg-[#F5CE52]/18'
+                        : 'border-transparent text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9]/70'
+                    }`}
+                  >
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isActive ? 'text-[#1A4D38]' : 'text-[#7A6A5B]'
+                      }`}
+                      aria-hidden={true}
+                    />
+                    <span className="leading-none">{tab.label}</span>
+                    <span
+                      className={`hidden xl:inline font-mono text-[10.5px] tabular-nums ${
+                        isActive ? 'text-[#1A4D38]/85' : 'text-[#7A6A5B]'
+                      }`}
+                    >
+                      {tabCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              data-testid="library-summary-bar"
+              className="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-2 pt-1 pb-0.5 lg:py-1.5 border-t lg:border-t-0 border-[#231B15]/10 shrink-0"
+            >
+              <div
+                data-testid="library-filtered-summary"
+                className="text-xs font-semibold text-[#5C4C40] whitespace-nowrap shrink-0"
+              >
+                <strong className="font-mono text-[#231B15] tabular-nums">
+                  {filteredBooks.length}
+                </strong>
+                {hasActiveFilters ? (
+                  <>
+                    {' '}de{' '}
+                    <strong className="font-mono text-[#231B15] tabular-nums">
+                      {books.length}
+                    </strong>{' '}
+                    {books.length === 1 ? 'livro' : 'livros'}
+                  </>
+                ) : (
+                  <>
+                    {' '}
+                    {filteredBooks.length === 1 ? 'livro' : 'livros'}
+                    <span className="sr-only"> na estante</span>
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0 ml-auto lg:ml-0">
+                <div
+                  data-testid="library-view-mode-toggle"
+                  role="group"
+                  aria-label="Exibir estante como grade ou lista"
+                  className="inline-flex items-center rounded-xl border border-[#231B15]/22 bg-[#F2EBD9]/75 p-0.5 shrink-0"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === 'shelf'}
+                    onClick={() => setViewMode('shelf')}
+                    className={`min-h-[30px] w-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      viewMode === 'shelf'
+                        ? 'bg-[#1A4D38] text-[#FAF5E8]'
+                        : 'text-[#5C4C40] hover:text-[#231B15]'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Estante</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === 'list'}
+                    onClick={() => setViewMode('list')}
+                    className={`min-h-[30px] w-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      viewMode === 'list'
+                        ? 'bg-[#1A4D38] text-[#FAF5E8]'
+                        : 'text-[#5C4C40] hover:text-[#231B15]'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Lista</span>
+                  </button>
+                </div>
+
+                <div
+                  data-testid="library-sort-control"
+                  className={`relative inline-flex items-center justify-center w-[34px] h-[34px] shrink-0 rounded-xl border transition-colors focus-within:border-[#1A4D38] focus-within:ring-2 focus-within:ring-[#1A4D38]/30 ${
+                    sortBy !== 'updated_desc'
+                      ? 'bg-[#1A4D38] border-[#231B15]'
+                      : 'bg-[#FAF5E8] border-[#231B15]/22 hover:border-[#1A4D38]'
+                  }`}
+                >
+                  <label htmlFor="library-sort-select" className="sr-only">
+                    Ordenar livros
+                  </label>
+                  <ArrowUpDown
+                    className={`w-4 h-4 pointer-events-none ${
+                      sortBy !== 'updated_desc' ? 'text-[#F5CE52]' : 'text-[#1A4D38]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="library-sort-select"
+                    aria-label="Ordenar livros"
+                    title={`Ordenar: ${LIBRARY_SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label ?? 'Atualização mais recente'}`}
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as LibrarySortOption)}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  >
+                    {LIBRARY_SORT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Conteúdo Principal: Vazio / Sem resultados / Estante / Lista */}
+      {books.length === 0 ? (
+        <section
+          data-testid="library-empty-state"
+          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-10 sm:py-12 text-center space-y-4"
+        >
+          <div className="mx-auto w-20 h-28 rounded-xl border-2 border-dashed border-[#145338]/45 bg-[#FAF5E8] flex flex-col items-center justify-center text-[#145338]">
+            <BookOpen className="w-7 h-7" aria-hidden="true" />
+            <span className="mt-1 text-[10px] font-bold uppercase tracking-wider">1º volume</span>
+          </div>
+
+          <div className="max-w-md mx-auto space-y-1.5">
+            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#231B15] text-balance">
+              Sua estante de Lendora está pronta
+            </h3>
+            <p className="text-sm text-[#5C4C40] leading-relaxed">
+              Cadastre os livros que está lendo ou deseja ler para montar sua coleção, acompanhar páginas e conquistar{' '}
+              <strong className="text-[#145338]">+{GAME_CONFIG.bookRewards.completionSteps} casas</strong> ao concluir cada leitura.
+            </p>
+          </div>
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={handleOpenAddModal}
+              disabled={isReadingLocked}
+              className="board-button inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Cadastrar primeiro livro</span>
+            </button>
+          </div>
+        </section>
+      ) : filteredBooks.length === 0 ? (
+        <section
+          data-testid="library-no-results-state"
+          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-8 sm:py-10 text-center space-y-4"
+        >
+          <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/20 flex items-center justify-center text-[#145338]">
+            <Search className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="max-w-md mx-auto space-y-1.5">
+            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#231B15] text-balance">
+              Nenhum livro encontrado nesta seleção
+            </h3>
+            <p className="text-sm text-[#5C4C40] leading-relaxed">
+              {searchQuery.trim()
+                ? `Não encontramos resultados para "${searchQuery.trim()}". Limpe os filtros ou cadastre este volume na sua estante.`
+                : 'Tente outra aba ou categoria, volte para todos os livros ou cadastre um novo volume.'}
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-sm font-extrabold cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Limpar filtros</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenAddModal}
+              disabled={isReadingLocked}
+              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#FAF5E8] hover:bg-[#EFE6D2] text-[#231B15] text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Cadastrar livro</span>
+            </button>
+          </div>
+        </section>
+      ) : viewMode === 'shelf' ? (
+        <BookshelfGrid
+          books={filteredBooks}
+          selectedBookId={openedBookId}
+          onSelectBook={setOpenedBookId}
+        />
+      ) : (
+        <BookListView
+          books={filteredBooks}
+          selectedBookId={openedBookId}
+          onSelectBook={setOpenedBookId}
+        />
+      )}
+
+      {/* Modal de Cadastro de Novo Livro */}
+      {showAddForm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-book-modal-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1a110c]/65 backdrop-blur-[2px] p-0 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowAddForm(false);
+            }
+          }}
+        >
+          <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_12px_36px_rgba(35,27,21,0.45)]">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BookMarked className="w-5 h-5 text-[#F5CE52] shrink-0" aria-hidden="true" />
+                <h3
+                  id="add-book-modal-title"
+                  className="font-display text-lg sm:text-xl font-black truncate"
+                >
+                  Adicionar Livro à Estante
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddForm(false)}
+                aria-label="Fechar formulário de cadastro"
+                className="p-1.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F2EBD9] text-[#231B15] border-2 border-[#231B15] cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddSubmit} className="p-4 sm:p-6 space-y-5">
+              {/* Pré-visualização ao vivo da capa + campos principais */}
+              <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                <div className="flex flex-col items-center gap-2 shrink-0">
+                  <div className="w-28 sm:w-32">
+                    <BookCoverArtwork
+                      book={previewBook}
+                      size="md"
+                      showStatusRibbon
+                      showRatingBadge
+                      showProgressEdge={false}
+                      onImageStatusChange={setAddPreviewStatus}
+                    />
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#5C4C40] text-center">
+                    Prévia na estante
+                  </span>
+                </div>
+
+                <div className="w-full space-y-3">
+                  <div>
+                    <label
+                      htmlFor="add-book-title"
+                      className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                    >
+                      Título *
+                    </label>
+                    <input
+                      id="add-book-title"
+                      type="text"
+                      required
+                      maxLength={MAX_BOOK_TITLE_LENGTH}
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      placeholder="Ex.: O Nome do Vento"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="add-book-author"
+                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                      >
+                        Autor
+                      </label>
+                      <input
+                        id="add-book-author"
+                        type="text"
+                        maxLength={MAX_BOOK_AUTHOR_LENGTH}
+                        value={newAuthor}
+                        onChange={(e) => setNewAuthor(e.target.value)}
+                        placeholder="Ex.: Patrick Rothfuss"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="add-book-genre"
+                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                      >
+                        Categoria / Gênero
+                      </label>
+                      <BookCategoryField
+                        id="add-book-genre"
+                        value={newGenre}
+                        onChange={setNewGenre}
+                        selectClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer"
+                        inputClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                        customPlaceholder="Ex.: Poesia, Teatro, Ensaio..."
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Formato, Páginas e Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1">
+                    Formato
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setNewFormat('book')}
+                      className={`min-h-[42px] inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold border-2 cursor-pointer transition-colors ${
+                        newFormat === 'book'
+                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15]'
+                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9]'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Livro</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewFormat('audiobook')}
+                      className={`min-h-[42px] inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold border-2 cursor-pointer transition-colors ${
+                        newFormat === 'audiobook'
+                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15]'
+                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9]'
+                      }`}
+                    >
+                      <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Áudio</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="add-book-pages"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                  >
+                    Total de páginas *
+                  </label>
+                  <input
+                    id="add-book-pages"
+                    type="number"
+                    min={1}
+                    max={10000}
+                    required
+                    value={newTotalPages}
+                    onChange={(e) => setNewTotalPages(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-mono tabular-nums text-[#231B15]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="add-book-status"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                  >
+                    Status inicial
+                  </label>
+                  <select
+                    id="add-book-status"
+                    value={newStatus}
+                    onChange={(e) => setNewStatus(e.target.value as BookStatus)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer"
+                  >
+                    <option value="reading">Lendo agora</option>
+                    <option value="want_to_read">Quero ler</option>
+                    <option value="paused">Pausado</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Busca Automática de Capa + URL Manual HTTPS (opcional) */}
+              <BookCoverSelector
+                inputId="add-book-cover"
+                bookTitle={newTitle}
+                bookAuthor={newAuthor}
+                coverUrl={newCoverUrl}
+                coverValidation={coverCheck}
+                previewImageStatus={addPreviewStatus}
+                onChangeCoverUrl={setNewCoverUrl}
+                onResetPreviewStatus={() => setAddPreviewStatus('idle')}
+              />
+
+              {/* Avaliação pessoal opcional + Recompensa pessoal */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40]">
+                    Avaliação pessoal (opcional)
+                  </span>
+                  <BookStarRating
+                    value={newRating}
+                    onChange={setNewRating}
+                    compact
+                    label="Avaliação pessoal inicial do livro"
+                  />
+                  <p className="text-[11px] text-[#5C4C40]">
+                    Registro pessoal na estante — não concede casas extras.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="add-book-reward"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                  >
+                    Recompensa pessoal ao concluir
+                  </label>
+                  <input
+                    id="add-book-reward"
+                    type="text"
+                    maxLength={MAX_BOOK_REWARD_LENGTH}
+                    value={newReward}
+                    onChange={(e) => setNewReward(e.target.value)}
+                    placeholder="Ex.: Café especial ou novo marcador"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                  />
+                </div>
+              </div>
+
+              {/* Opt-In Friends & Clubs Sharing Control (privado por padrão) */}
+              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 flex items-start justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <label
+                    htmlFor="add-book-share-club"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] cursor-pointer"
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                    <span>Compartilhar este livro com amigos e clubes</span>
+                  </label>
+                  <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    {hasActiveClub
+                      ? `Privado por padrão. Se ativar, seus amigos conectados e integrantes de "${activeClubName || 'seu clube'}" verão capa, título, autor, gênero, status, progresso e avaliação — nunca sua recompensa pessoal ou sessões.`
+                      : 'Privado por padrão. Se ativar, este livro ficará visível para seus amigos conectados e também nos clubes de que você participar — nunca sua recompensa pessoal ou sessões.'}
+                  </p>
+                </div>
+                <input
+                  id="add-book-share-club"
+                  type="checkbox"
+                  checked={newSharedWithClub}
+                  onChange={(e) => setNewSharedWithClub(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#145338] cursor-pointer shrink-0"
+                />
+              </div>
+
+              {addFormError && (
+                <div className="rounded-xl border-2 border-[#D63B27] bg-[#D63B27]/10 px-3.5 py-2.5 text-xs font-bold text-[#9c1d12] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-[#D63B27]" aria-hidden="true" />
+                  <span>{addFormError}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-[#231B15]/15">
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(false)}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] font-bold text-sm border-2 border-[#231B15]/30 cursor-pointer transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="board-button min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] font-bold text-sm cursor-pointer"
+                >
+                  <BookMarked className="w-4 h-4" aria-hidden="true" />
+                  <span>Colocar na Estante</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Ficha Interativa Individual do Livro */}
+      {openedBook && (
+        <BookDetailSheet
+          book={openedBook}
+          allBooks={books}
+          epicMissions={epicMissions}
+          missionHistory={missionHistory}
+          activeMission={activeMission}
+          personalRewards={personalRewards}
+          rewardLedger={rewardLedger}
+          adventureLog={adventureLog}
+          isReadingLocked={isReadingLocked}
+          hasActiveClub={hasActiveClub}
+          activeClubName={activeClubName}
+          onClose={() => setOpenedBookId(null)}
+          onUpdateBook={onUpdateBook}
+          onCompleteBook={onCompleteBook}
+          onDeleteBook={(bookId) => {
+            onDeleteBook(bookId);
+            setOpenedBookId(null);
+          }}
+        />
+      )}
+      </div>
+    </div>
+  );
+};
