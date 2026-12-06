@@ -71,15 +71,27 @@ export const BookListView: React.FC<BookListViewProps> = ({
                     {reactionCount > 0 && (
                       <span
                         data-testid={`book-list-reactions-badge-${book.id}`}
-                        title={`Reações de ${reactionNames}`}
-                        aria-label={`${reactionCount} ${reactionCount === 1 ? 'reação' : 'reações'} de amigos e clubes`}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 font-mono text-[11px] font-extrabold text-[#B83220] tabular-nums"
+                        title={
+                          reactions.length === 1
+                            ? `${reactions[0].reactorNickname} curtiu`
+                            : `Reações de ${reactionNames}`
+                        }
+                        aria-label={`${reactionCount} ${reactionCount === 1 ? 'reação' : 'reações'}`}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 text-[11px] font-bold text-[#B83220] max-w-[180px]"
                       >
                         <Heart
-                          className="w-3 h-3 fill-[#B83220] text-[#B83220]"
+                          className="w-3 h-3 fill-[#B83220] text-[#B83220] shrink-0"
                           aria-hidden="true"
                         />
-                        <span>{reactionCount}</span>
+                        <span className="font-mono font-extrabold tabular-nums shrink-0">
+                          {reactionCount}
+                        </span>
+                        <span className="hidden sm:inline truncate font-semibold text-[#7F1D1D]">
+                          ·{' '}
+                          {reactions.length === 1
+                            ? `${reactions[0].reactorNickname} curtiu`
+                            : `${reactions[0].reactorNickname} +${reactions.length - 1}`}
+                        </span>
                       </span>
                     )}
                     {book.rating && book.rating >= 1 ? (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Crown,
@@ -149,6 +149,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
   const [previewAccessoryId, setPreviewAccessoryId] =
     useState<CoinCosmeticId | null>(null);
 
+  const vitrineRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
     setSelectedColorPawnId(profile.pawnId);
@@ -156,6 +158,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     setPreviewColorVariantId(null);
     setPreviewAccessoryId(null);
   }, [open, profile.pawnId]);
+
+  useEffect(() => {
+    if (!open) return;
+    vitrineRef.current?.scrollTo({ top: 0 });
+  }, [open, activeTab]);
 
   useEffect(() => {
     if (!open || mode === 'page') return;
@@ -322,10 +329,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
   const storefrontContent = (
     <div
+      data-testid="coin-shop-shell"
       className={
         isPageMode
-          ? 'collectible-card rounded-2xl w-full flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15]'
-          : 'collectible-card rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15]'
+          ? 'collectible-card rounded-2xl w-full max-h-[calc(100dvh-9.75rem)] sm:max-h-[calc(100dvh-10.25rem)] lg:max-h-[calc(100dvh-2.75rem)] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15]'
+          : 'collectible-card rounded-2xl max-w-5xl w-full max-h-[90dvh] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15]'
       }
     >
       {/* 1. Cozy Bookshop Awning + Compact Integrated Fascia Header */}
@@ -451,8 +459,9 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
       {/* 3. Main Storefront Vitrine Shelves — Single clean vertical scroll region */}
       <main
+        ref={vitrineRef}
         data-testid="coin-shop-vitrine"
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 bg-[#FAF5E8] space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-3 sm:p-5 pb-6 bg-[#FAF5E8] space-y-4"
       >
         {activeTab === 'rewards' && (
           <div className="space-y-3.5 sm:space-y-4">
@@ -1798,7 +1807,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
       <section
         aria-labelledby="coin-shop-modal-title"
         data-testid="coin-shop-page"
-        className="w-full max-w-5xl mx-auto pb-4"
+        className="w-full max-w-5xl mx-auto min-h-0 flex flex-col"
       >
         {storefrontContent}
       </section>
@@ -1807,7 +1816,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#231B15]/65 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
+      className="fixed inset-0 z-50 h-[100dvh] max-h-[100dvh] bg-[#231B15]/65 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="coin-shop-modal-title"

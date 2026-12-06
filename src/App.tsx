@@ -5554,7 +5554,7 @@ export default function App() {
         )}
 
         {currentScreen === 'shop' && (
-          <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 sm:pb-20 lg:pb-14">
+          <div className="bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-0">
             <CoinShopModal
               open={true}
               mode="page"

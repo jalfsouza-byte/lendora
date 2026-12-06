@@ -811,13 +811,32 @@ test('CoinShopModal editorial storefront and ProfileView Perfil/Configurações 
   assert.match(shopSrc, /data-testid="coin-shop-vitrine"/);
   assert.match(shopSrc, /data-item-state=\{itemState\}/);
   assert.match(shopSrc, /COIN_REWARDS_CONFIG\.trophyUnlockCoins/);
-  // Single scroll container without nested horizontal or backdrop scrollbars
-  assert.match(shopSrc, /fixed inset-0 z-50[\s\S]*overflow-hidden/);
+  // Single scroll container without nested horizontal or backdrop scrollbars — hardened for mobile & desktop
+  assert.match(shopSrc, /fixed inset-0 z-50 h-\[100dvh\] max-h-\[100dvh\][\s\S]*overflow-hidden/);
+  assert.match(shopSrc, /max-h-\[90dvh\] min-h-0 flex flex-col overflow-hidden/);
+  assert.match(shopSrc, /max-h-\[calc\(100dvh-9\.75rem\)\][\s\S]*min-h-0 flex flex-col overflow-hidden/);
+  assert.match(shopSrc, /<header className="shrink-0/);
+  assert.match(shopSrc, /data-testid="coin-shop-sidebar"\s+className="shrink-0/);
+  assert.match(
+    shopSrc,
+    /data-testid="coin-shop-vitrine"\s+className="flex-1 min-h-0 overflow-y-auto overscroll-contain/
+  );
   assert.equal(shopSrc.includes('overflow-x-auto'), false);
   assert.match(shopSrc, /grid grid-cols-4/);
   assert.match(shopSrc, /grid grid-cols-2 lg:grid-cols-4/);
   assert.match(shopSrc, /grid grid-cols-3 sm:grid-cols-6/);
   assert.equal(shopSrc.includes('profile.readerTitle'), false);
+
+  const appSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/App.tsx'),
+    'utf8'
+  );
+  // Top coin shortcut and sidebar coin shortcut both open the unified shop screen
+  assert.match(appSrc, /<TopNav[\s\S]*onOpenCoinShop=\{\(\) => handleNavigate\('shop'\)\}/);
+  assert.match(
+    appSrc,
+    /<DesktopSidebarNav[\s\S]*onOpenCoinShop=\{\(\) => handleNavigate\('shop'\)\}/
+  );
 
   const profileSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/ProfileView.tsx'),

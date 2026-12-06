@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  BookmarkPlus,
   BookOpen,
   Check,
   ChevronDown,
@@ -57,6 +56,7 @@ import { PawnAvatar } from '@/src/components/IllustratedIcons';
 import { FriendShelfModal } from '@/src/components/friends/FriendShelfModal';
 import {
   formatRelativeFeedTime,
+  formatShortReactionTargetTitle,
   FriendFeedCard,
   type FriendFeedEvent,
   type FriendFeedReactor,
@@ -1609,7 +1609,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           {ownSocialReactions.length > 0 && (
             <div
               data-testid="friends-received-reactions"
-              className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3.5 space-y-2.5"
+              className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <button
@@ -1619,27 +1619,26 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
                   className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
                 >
-                  <span className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FEE2E2] text-[#B91C1C] inline-flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg border border-[#231B15]/25 bg-[#FEE2E2] text-[#B91C1C] inline-flex items-center justify-center shrink-0">
                     <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
-                        Reações recebidas ({ownSocialReactions.length})
-                      </h2>
-                      {unreadSocialReactionsCount > 0 && (
-                        <span
-                          data-testid="friends-received-reactions-unread"
-                          className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
-                        >
-                          {unreadSocialReactionsCount}{' '}
-                          {unreadSocialReactionsCount === 1 ? 'nova' : 'novas'}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[#5C4C40]">
-                      Curtidas e reações de amigos e clubes nos seus livros e atividades
-                    </p>
+                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                    <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
+                      Reações
+                    </h2>
+                    {unreadSocialReactionsCount > 0 ? (
+                      <span
+                        data-testid="friends-received-reactions-unread"
+                        className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
+                      >
+                        {unreadSocialReactionsCount}{' '}
+                        {unreadSocialReactionsCount === 1 ? 'nova' : 'novas'}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-xs font-bold text-[#5C4C40] tabular-nums">
+                        {ownSocialReactions.length}
+                      </span>
+                    )}
                   </div>
                 </button>
 
@@ -1648,18 +1647,19 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                     <button
                       type="button"
                       data-testid="friends-mark-reactions-seen"
+                      aria-label="Marcar reações como vistas"
                       onClick={onMarkReactionsSeen}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                      className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
                     >
-                      Marcar vistas
+                      Vistas
                     </button>
                   )}
                   <button
                     type="button"
                     aria-label={
                       receivedReactionsExpanded
-                        ? 'Recolher reações recebidas'
-                        : 'Expandir reações recebidas'
+                        ? 'Recolher reações'
+                        : 'Expandir reações'
                     }
                     onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
                     className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer"
@@ -1674,7 +1674,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               </div>
 
               {receivedReactionsExpanded && (
-                <div className="space-y-1.5 pt-1 border-t border-[#231B15]/10">
+                <div className="space-y-1.5 pt-1.5 border-t border-[#231B15]/10">
                   {(showAllReceivedReactions
                     ? ownSocialReactions
                     : ownSocialReactions.slice(0, 4)
@@ -1683,11 +1683,12 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       reaction.targetType === 'friend_book' ||
                       reaction.targetType === 'club_book';
                     const actionText =
-                      reaction.reactionType === 'loved'
-                        ? 'amou o livro'
-                        : reaction.reactionType === 'want_to_read'
-                          ? 'quer ler'
-                          : 'curtiu sua atividade';
+                      reaction.reactionType === 'want_to_read'
+                        ? 'quer ler'
+                        : 'curtiu';
+                    const shortTargetTitle = formatShortReactionTargetTitle(
+                      reaction.targetTitle
+                    );
                     const relTime = formatRelativeFeedTime(
                       reaction.createdAt,
                       feedNowMs
@@ -1697,48 +1698,28 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       <div
                         key={reaction.id}
                         data-testid={`received-reaction-row-${reaction.id}`}
-                        className="rounded-xl border border-[#231B15]/15 bg-[#FAF5E8] px-2.5 py-2 flex items-center justify-between gap-2.5"
+                        className="rounded-xl border border-[#231B15]/14 bg-[#FAF5E8] px-2.5 py-1.5 flex items-center justify-between gap-2"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
                           <PawnAvatar
                             pawnId={reaction.reactorPawnId}
                             outlineColor={reaction.reactorColorHex ?? undefined}
                             size="sm"
                           />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs sm:text-[13px] text-[#231B15] leading-snug">
-                              <strong className="font-bold">
-                                {reaction.reactorNickname}
-                              </strong>{' '}
-                              {actionText}{' '}
-                              <span className="font-semibold text-[#1A4D38]">
-                                &ldquo;{reaction.targetTitle}&rdquo;
+                          <p className="text-xs sm:text-[13px] text-[#231B15] leading-snug min-w-0 flex-1">
+                            <strong className="font-bold">
+                              {reaction.reactorNickname}
+                            </strong>{' '}
+                            {actionText}{' '}
+                            <span className="font-semibold text-[#1A4D38]">
+                              &ldquo;{shortTargetTitle}&rdquo;
+                            </span>
+                            {relTime && (
+                              <span className="text-[11px] font-medium text-[#7A6A5B] tabular-nums">
+                                {' '}· {relTime}
                               </span>
-                            </p>
-                            <div className="flex items-center gap-1.5 mt-0.5 text-[10.5px] font-semibold text-[#5C4C40]">
-                              <span className="inline-flex items-center gap-0.5">
-                                {reaction.reactionType === 'want_to_read' ? (
-                                  <BookmarkPlus
-                                    className="w-3 h-3 text-[#1A4D38]"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <Heart
-                                    className="w-3 h-3 fill-[#B83220] text-[#B83220]"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span>
-                                  {reaction.sourceContext === 'club'
-                                    ? 'Clube'
-                                    : 'Amigo'}
-                                </span>
-                              </span>
-                              {relTime && (
-                                <span className="tabular-nums">· {relTime}</span>
-                              )}
-                            </div>
-                          </div>
+                            )}
+                          </p>
                         </div>
 
                         {isBookReaction && (
@@ -1751,7 +1732,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                                 onOpenLibrary();
                               }
                             }}
-                            className="shrink-0 min-h-[32px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                            className="shrink-0 min-h-[30px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
                           >
                             Ver livro
                           </button>
@@ -1766,11 +1747,11 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       onClick={() =>
                         setShowAllReceivedReactions((prev) => !prev)
                       }
-                      className="w-full py-1.5 text-center text-[11.5px] font-bold text-[#1A4D38] hover:underline cursor-pointer"
+                      className="w-full py-1 text-center text-[11.5px] font-bold text-[#1A4D38] hover:underline cursor-pointer"
                     >
                       {showAllReceivedReactions
                         ? 'Mostrar menos'
-                        : `Ver todas as reações (+${ownSocialReactions.length - 4})`}
+                        : `Ver todas (+${ownSocialReactions.length - 4})`}
                     </button>
                   )}
                 </div>

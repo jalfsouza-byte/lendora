@@ -56,6 +56,7 @@ import { BookListView } from '../../components/library/BookListView';
 import { BookDetailSheet } from '../../components/library/BookDetailSheet';
 import { buildClubBookReactionProjection } from '../clubSharedBooksHelpers';
 import { CoinShopModal } from '../../components/coins/CoinShopModal';
+import { formatShortReactionTargetTitle } from '../../components/friends/FriendFeedCard';
 import { resolveReturnNavigation } from '../../components/club/clubNavigationHelpers';
 
 const sampleProfile: PlayerProfile = {
@@ -1294,9 +1295,20 @@ test('8. Social reactions persistence, rules/blueprint coverage, and recipient v
       onOpenClubs: () => {},
     })
   );
+  assert.equal(formatShortReactionTargetTitle('Avançou para a Casa 1'), 'Casa 1');
+  assert.equal(formatShortReactionTargetTitle('Avançou para a Casa 45'), 'Casa 45');
+  assert.equal(formatShortReactionTargetTitle('Concluiu "Duna"'), 'Duna');
+
   assert.match(friendsRecipientHtml, /data-testid="friends-received-reactions"/);
-  assert.match(friendsRecipientHtml, /Reações recebidas/);
+  assert.match(friendsRecipientHtml, />Reações<\/h2>/);
   assert.match(friendsRecipientHtml, /2 novas/);
+  assert.match(friendsRecipientHtml, />Vistas<\/button>/);
+  assert.doesNotMatch(
+    friendsRecipientHtml,
+    /Curtidas e reações de amigos e clubes nos seus livros e atividades/
+  );
+  assert.doesNotMatch(friendsRecipientHtml, /curtiu sua atividade/);
+  assert.match(friendsRecipientHtml, /Casa 45/);
   assert.match(friendsRecipientHtml, /Bruno/);
   assert.match(friendsRecipientHtml, /Clara/);
   assert.match(friendsRecipientHtml, /Ver livro/);
@@ -1364,11 +1376,11 @@ test('8. Social reactions persistence, rules/blueprint coverage, and recipient v
     })
   );
   assert.match(detailHtml, /data-testid="book-detail-reactions"/);
-  assert.match(detailHtml, /Reações de amigos e clubes/);
+  assert.match(detailHtml, />Reações<\/h4>/);
   assert.match(detailHtml, /Bruno/);
   assert.match(detailHtml, /Clara/);
-  assert.match(detailHtml, /Amigo/);
-  assert.match(detailHtml, /Clube/);
+  assert.match(detailHtml, /curtiu/);
+  assert.match(detailHtml, /quer ler/);
   assert.match(detailHtml, /Amei/);
   assert.match(detailHtml, /Quero!/);
 });

@@ -95,6 +95,29 @@ export function formatFeedReactorsLabel(
   return `${others[0].nickname}, ${others[1].nickname} e +${others.length - 2}`;
 }
 
+/**
+ * Condenses a reaction target title into a crisp short label
+ * (e.g. "Avançou para a Casa 1" -> "Casa 1", "Concluiu \"Duna\"" -> "Duna").
+ */
+export function formatShortReactionTargetTitle(rawTitle: string): string {
+  const cleaned = rawTitle.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return 'atividade';
+
+  const tileMatch = cleaned.match(/\bCasa\s+\d+\b/i);
+  if (tileMatch) {
+    return tileMatch[0].replace(/^casa/i, 'Casa');
+  }
+
+  const quotedMatch = cleaned.match(/[“"]([^”"]+)[”"]/);
+  if (quotedMatch && quotedMatch[1]?.trim()) {
+    return quotedMatch[1].trim();
+  }
+
+  return cleaned
+    .replace(/^(?:avançou para a|está na|chegou na|concluiu|começou a ler|lendo|adicionou)\s+/i, '')
+    .trim();
+}
+
 const FeedEventIllustration: React.FC<{ event: FriendFeedEvent }> = ({
   event,
 }) => {

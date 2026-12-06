@@ -917,21 +917,26 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 </div>
               </div>
 
-              {/* Reações recebidas de amigos e clubes neste livro */}
+              {/* Reações recebidas neste livro */}
               {(bookReactions.length > 0 || book.sharedWithClub) && (
                 <section
                   data-testid="book-detail-reactions"
-                  className="rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] p-4 space-y-3"
+                  className="rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] p-3.5 sm:p-4 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-2">
+                    <div className="inline-flex items-center gap-1.5">
                       <Heart
                         className="w-4 h-4 fill-[#B83220] text-[#B83220]"
                         aria-hidden="true"
                       />
-                      <h4 className="font-display text-base font-bold text-[#231915]">
-                        Reações de amigos e clubes
+                      <h4 className="font-display text-sm sm:text-base font-bold text-[#231915]">
+                        Reações
                       </h4>
+                      {bookReactions.length > 0 && (
+                        <span className="font-mono text-xs font-bold text-[#5C4C40] tabular-nums">
+                          {bookReactions.length}
+                        </span>
+                      )}
                     </div>
                     {bookReactions.length > 0 && (
                       <div className="inline-flex items-center gap-1.5 text-[11px] font-bold">
@@ -957,7 +962,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
                   {bookReactions.length === 0 ? (
                     <p className="text-xs text-[#554238]">
-                      Este livro está visível para seus amigos e clubes. Quando alguém reagir com &ldquo;Amei&rdquo; ou &ldquo;Quero!&rdquo;, o nome e mascote aparecerão aqui.
+                      Visível para amigos e clubes. As reações aparecem aqui.
                     </p>
                   ) : (
                     <ul className="divide-y divide-[#231915]/10">
@@ -970,40 +975,39 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                             data-testid={`book-detail-reaction-item-${reaction.id}`}
                             className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               <PawnAvatar
                                 pawnId={reaction.reactorPawnId}
                                 outlineColor={reaction.reactorColorHex ?? undefined}
                                 size="sm"
                               />
-                              <div className="min-w-0">
-                                <p className="text-xs sm:text-[13px] font-bold text-[#231915] truncate">
+                              <p className="text-xs sm:text-[13px] text-[#231915] truncate">
+                                <strong className="font-bold">
                                   {reaction.reactorNickname}
-                                </p>
-                                <p className="text-[11px] text-[#554238]">
-                                  {reaction.sourceContext === 'club' ? 'Clube' : 'Amigo'}
-                                  {dateLabel ? ` · ${dateLabel}` : ''}
-                                </p>
-                              </div>
+                                </strong>{' '}
+                                <span className="text-[#554238]">
+                                  {isWant ? 'quer ler' : 'curtiu'}
+                                </span>
+                                {dateLabel && (
+                                  <span className="text-[11px] text-[#7A6A5B] tabular-nums">
+                                    {' '}· {dateLabel}
+                                  </span>
+                                )}
+                              </p>
                             </div>
 
                             <span
-                              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${
+                              aria-hidden="true"
+                              className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg border ${
                                 isWant
-                                  ? 'border-[#231B15]/25 bg-[#F5CE52]/45 text-[#145338]'
-                                  : 'border-[#B83220]/30 bg-[#FEE2E2] text-[#B91C1C]'
+                                  ? 'border-[#231B15]/20 bg-[#F5CE52]/40 text-[#145338]'
+                                  : 'border-[#B83220]/25 bg-[#FEE2E2] text-[#B91C1C]'
                               }`}
                             >
                               {isWant ? (
-                                <>
-                                  <BookmarkPlus className="w-3 h-3" aria-hidden="true" />
-                                  <span>Quero!</span>
-                                </>
+                                <BookmarkPlus className="w-3.5 h-3.5" />
                               ) : (
-                                <>
-                                  <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
-                                  <span>Amei</span>
-                                </>
+                                <Heart className="w-3.5 h-3.5 fill-[#DC2626] text-[#DC2626]" />
                               )}
                             </span>
                           </li>
