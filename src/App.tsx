@@ -1617,7 +1617,7 @@ export default function App() {
           `lendora_social_reactions_seen_ms_v1:${uid}`
         );
         const parsed = storedSeen ? Number(storedSeen) : 0;
-        setSocialReactionsLastSeenMs(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
+        if (Number.isFinite(parsed) && parsed > 0) { setSocialReactionsLastSeenMs((prev) => Math.max(prev, parsed)); }
       } catch {
         setSocialReactionsLastSeenMs(0);
       }

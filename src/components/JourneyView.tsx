@@ -1882,7 +1882,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                         {/* Winding Editorial Trail Canvas (10 Tiles per Segment) */}
                         <div
                           className="relative w-full overflow-visible"
-                          style={{ height: `${totalHeight}px` }}
+                          style={{ height: `${totalHeight + (trailingChest ? 48 : 0)}px` }}
                         >
                           <TerritoryAtmosphereBackdrop
                             territoryId={territory.id}
