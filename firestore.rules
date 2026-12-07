@@ -1032,6 +1032,18 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPrivateSocialReactionsStateDoc(data, userId) {
+      return data.size() >= 3 && data.size() <= 4
+        && data.keys().hasAll(['seenMs', 'dismissedIds', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'seenMs', 'dismissedIds', 'updatedAt'])
+        && (!('uid' in data) || data.uid == userId)
+        && data.seenMs is number
+        && data.seenMs >= 0
+        && data.dismissedIds is list
+        && data.dismissedIds.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collection Match Blocks
     // =========================================================================
@@ -1044,7 +1056,7 @@ service cloud.firestore {
       allow update: if canUpdateUserDoc(userId);
 
       match /private/{docId} {
-        allow get: if isOwner(userId) && docId == 'account';
+        allow get: if isOwner(userId) && (docId == 'account' || docId == 'socialReactionsState');
         allow list: if false;
         allow delete: if false;
 
@@ -1053,6 +1065,11 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
           && isValidPrivateAccountDoc(request.resource.data, userId);
+
+        allow create: if isOwner(userId)
+          && docId == 'socialReactionsState'
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateSocialReactionsStateDoc(request.resource.data, userId);
 
         allow update: if isOwner(userId)
           && docId == 'account'
@@ -1065,6 +1082,12 @@ service cloud.firestore {
           )
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+        allow update: if isOwner(userId)
+          && docId == 'socialReactionsState'
+          && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateSocialReactionsStateDoc(request.resource.data, userId);
       }
 
       // Manual Free / Premium plan entitlement (owner read-only; strictly platform-admin writable, blocks self-promotion)

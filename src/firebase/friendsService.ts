@@ -1221,3 +1221,51 @@ export async function fetchFriendsSocialReactions(
 }
 
 export { buildSocialReactionDocId };
+
+export interface PersistedSocialReactionsState {
+  seenMs: number;
+  dismissedIds: string[];
+}
+
+export async function fetchOwnSocialReactionsState(
+  uid: string
+): Promise<PersistedSocialReactionsState | null> {
+  if (!isVerifiedSignedInAs(uid)) return null;
+  try {
+    const snap = await getDoc(doc(db, 'users', uid, 'private', 'socialReactionsState'));
+    if (!snap.exists()) return null;
+    const raw = snap.data() as Record<string, unknown>;
+    const seenNum = typeof raw.seenMs === 'number' && Number.isFinite(raw.seenMs) && raw.seenMs > 0 ? raw.seenMs : 0;
+    const dismissed = Array.isArray(raw.dismissedIds)
+      ? raw.dismissedIds.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(-120)
+      : [];
+    return { seenMs: seenNum, dismissedIds: dismissed };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveOwnSocialReactionsState(
+  uid: string,
+  state: PersistedSocialReactionsState
+): Promise<void> {
+  if (!isVerifiedSignedInAs(uid)) return;
+  try {
+    const safeSeen = Number.isFinite(state.seenMs) && state.seenMs > 0 ? Math.floor(state.seenMs) : 0;
+    const safeDismissed = Array.isArray(state.dismissedIds)
+      ? state.dismissedIds.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(-120)
+      : [];
+    await setDoc(
+      doc(db, 'users', uid, 'private', 'socialReactionsState'),
+      {
+        uid,
+        seenMs: safeSeen,
+        dismissedIds: safeDismissed,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch {
+    // Ignore cloud persistence errors so local UI remains responsive
+  }
+}

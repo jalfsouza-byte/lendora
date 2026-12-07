@@ -282,6 +282,8 @@ import {
   subscribeOwnFriendRequests,
   subscribeOwnFriendships,
   subscribeOwnSocialReactions,
+  fetchOwnSocialReactionsState,
+  saveOwnSocialReactionsState,
   syncOwnFriendSharedBooks,
   syncOwnFriendSharedProgress,
   syncOwnReaderDirectory,
@@ -1518,7 +1520,10 @@ export default function App() {
         // Ignore storage errors
       }
     }
-  }, [cloudUser?.uid, ownSocialReactions, socialReactionsLastSeenMs]);
+    if (uid && cloudUser?.emailVerified) {
+      void saveOwnSocialReactionsState(uid, { seenMs, dismissedIds: [] });
+    }
+  }, [cloudUser?.uid, cloudUser?.emailVerified, ownSocialReactions, socialReactionsLastSeenMs]);
 
   const handleDismissSocialReaction = useCallback(
     (reactionId: string) => {
@@ -1538,8 +1543,14 @@ export default function App() {
           // Ignore storage errors
         }
       }
+      if (uid && cloudUser?.emailVerified) {
+        void saveOwnSocialReactionsState(uid, {
+          seenMs: socialReactionsLastSeenMs,
+          dismissedIds: base,
+        });
+      }
     },
-    [cloudUser?.uid, dismissedSocialReactionIds]
+    [cloudUser?.uid, cloudUser?.emailVerified, dismissedSocialReactionIds, socialReactionsLastSeenMs]
   );
 
   const playerColorHex = useMemo(() => {
@@ -1670,6 +1681,21 @@ export default function App() {
         if (!cancelled) setFriendDirectoryLoadedForUid(uid);
       });
 
+    fetchOwnSocialReactionsState(uid).then((remoteState) => {
+      if (cancelled || !remoteState) return;
+      if (remoteState.seenMs > 0) {
+        setSocialReactionsLastSeenMs((prev) => Math.max(prev, remoteState.seenMs));
+        try {
+          window.localStorage.setItem(`lendora_social_reactions_seen_ms_v1:${uid}`, String(remoteState.seenMs));
+        } catch {}
+      }
+      if (remoteState.dismissedIds.length > 0) {
+        setDismissedSocialReactionIds((prev) => Array.from(new Set([...prev, ...remoteState.dismissedIds])).slice(-120));
+        try {
+          window.localStorage.setItem(`lendora_social_reactions_dismissed_v1:${uid}`, JSON.stringify(remoteState.dismissedIds));
+        } catch {}
+      }
+    }).catch(() => {});
     const unsubReqs = subscribeOwnFriendRequests(uid, (reqs) => {
       if (!cancelled) setFriendRequests(reqs);
     });
