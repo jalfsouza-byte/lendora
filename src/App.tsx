@@ -1524,23 +1524,22 @@ export default function App() {
     (reactionId: string) => {
       if (!reactionId) return;
       const uid = cloudUser?.uid;
-      setDismissedSocialReactionIds((prev) => {
-        if (prev.includes(reactionId)) return prev;
-        const next = [...prev, reactionId].slice(-120);
-        if (uid && typeof window !== 'undefined') {
-          try {
-            window.localStorage.setItem(
-              `lendora_social_reactions_dismissed_v1:${uid}`,
-              JSON.stringify(next)
-            );
-          } catch {
-            // Ignore storage errors
-          }
+      const base = dismissedSocialReactionIds.includes(reactionId)
+        ? dismissedSocialReactionIds
+        : [...dismissedSocialReactionIds, reactionId].slice(-120);
+      setDismissedSocialReactionIds(base);
+      if (uid && typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(
+            `lendora_social_reactions_dismissed_v1:${uid}`,
+            JSON.stringify(base)
+          );
+        } catch {
+          // Ignore storage errors
         }
-        return next;
-      });
+      }
     },
-    [cloudUser?.uid]
+    [cloudUser?.uid, dismissedSocialReactionIds]
   );
 
   const playerColorHex = useMemo(() => {
