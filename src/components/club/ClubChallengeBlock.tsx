@@ -540,7 +540,7 @@ export const ClubChallengeBlock: React.FC<ClubChallengeBlockProps> = ({
 
           <div className="flex items-center gap-2.5">
             <div
-              className="flex-1 h-3.5 rounded-full border-2 border-[#231B15] bg-[#E8DEC5] overflow-hidden dark:border-[#64766B]"
+              className="flex-1 h-3.5 rounded-full border-2 border-[#231B15] bg-[#E8DEC5] overflow-hidden dark:bg-[#2B3630] dark:border-[#64766B]"
               role="progressbar"
               aria-label="Progresso semanal do desafio do clube"
               aria-valuenow={challenge.progressPercent}
@@ -809,7 +809,7 @@ export const ClubChallengeBlock: React.FC<ClubChallengeBlockProps> = ({
 
               <div className="flex items-center gap-2.5">
                 <div
-                  className="flex-1 h-3 rounded-full border-2 border-[#231B15] bg-[#E8DEC5] overflow-hidden dark:border-[#64766B]"
+                  className="flex-1 h-3 rounded-full border-2 border-[#231B15] bg-[#E8DEC5] overflow-hidden dark:bg-[#2B3630] dark:border-[#64766B]"
                   role="progressbar"
                   aria-label="Progresso do Livro em Comum do clube"
                   aria-valuenow={commonBookProgress.progressPercent}

@@ -104,10 +104,84 @@ export function normalizeAtmosphereVariant(
   return mod as TerritoryAtmosphereVariant;
 }
 
+const TERRITORY_ATMOSPHERE_DARK_THEMES: Record<1 | 2 | 3 | 4, TerritoryAtmosphereTheme> = {
+  1: {
+    territoryId: 1,
+    name: 'Bosques da Manhã',
+    surfaceRgba: 'rgba(18, 25, 21, 0.56)',
+    washPrimary: 'rgba(98, 211, 154, 0.11)',
+    washSecondary: 'rgba(22, 94, 64, 0.14)',
+    warmGlow: 'rgba(245, 206, 82, 0.12)',
+    silhouetteFar: '#1D2B23',
+    silhouetteMid: '#24362C',
+    silhouetteNear: '#2C4236',
+    lineTint: '#62D39A',
+    softInk: '#8BB89E',
+    accentSoft: '#4E8F6B',
+    accentWarm: '#E5BE52',
+    accentLight: '#F5EFE1',
+  },
+  2: {
+    territoryId: 2,
+    name: 'Arquivo dos Pergaminhos',
+    surfaceRgba: 'rgba(18, 24, 21, 0.56)',
+    washPrimary: 'rgba(201, 158, 92, 0.11)',
+    washSecondary: 'rgba(154, 99, 18, 0.10)',
+    warmGlow: 'rgba(245, 206, 82, 0.13)',
+    silhouetteFar: '#24221C',
+    silhouetteMid: '#2E2B22',
+    silhouetteNear: '#3B3629',
+    lineTint: '#D7B26E',
+    softInk: '#C4B18A',
+    accentSoft: '#9A7844',
+    accentWarm: '#E5BE52',
+    accentLight: '#F5EFE1',
+  },
+  3: {
+    territoryId: 3,
+    name: 'Costa da Cartografia',
+    surfaceRgba: 'rgba(17, 23, 27, 0.56)',
+    washPrimary: 'rgba(130, 183, 255, 0.11)',
+    washSecondary: 'rgba(31, 86, 214, 0.10)',
+    warmGlow: 'rgba(245, 206, 82, 0.11)',
+    silhouetteFar: '#1B252E',
+    silhouetteMid: '#22303C',
+    silhouetteNear: '#2A3B4A',
+    lineTint: '#82B7FF',
+    softInk: '#93B2CF',
+    accentSoft: '#5A7FA3',
+    accentWarm: '#E5BE52',
+    accentLight: '#F5EFE1',
+  },
+  4: {
+    territoryId: 4,
+    name: 'Cume da Lareira Estelar',
+    surfaceRgba: 'rgba(21, 20, 19, 0.58)',
+    washPrimary: 'rgba(255, 138, 122, 0.11)',
+    washSecondary: 'rgba(184, 50, 32, 0.10)',
+    warmGlow: 'rgba(245, 206, 82, 0.14)',
+    silhouetteFar: '#27201E',
+    silhouetteMid: '#332825',
+    silhouetteNear: '#40322E',
+    lineTint: '#F09B8A',
+    softInk: '#C99E93',
+    accentSoft: '#A86556',
+    accentWarm: '#F0C752',
+    accentLight: '#F5EFE1',
+  },
+};
+
+function isDarkAtmosphereActive(): boolean {
+  if (typeof document === 'undefined' || !document.documentElement) return false;
+  const root = document.documentElement;
+  return root.classList.contains('dark') || root.getAttribute('data-theme') === 'dark';
+}
+
 export function getTerritoryAtmosphereTheme(
   territoryId: number
 ): TerritoryAtmosphereTheme {
-  return TERRITORY_ATMOSPHERE_THEMES[normalizeTerritoryAtmosphereId(territoryId)];
+  const id = normalizeTerritoryAtmosphereId(territoryId);
+  return isDarkAtmosphereActive() ? TERRITORY_ATMOSPHERE_DARK_THEMES[id] : TERRITORY_ATMOSPHERE_THEMES[id];
 }
 
 export interface TerritoryAtmosphereBackdropProps {
@@ -929,9 +1003,27 @@ const GLINT_SPECS_BY_VARIANT: Record<TerritoryAtmosphereVariant, GlintSpec[]> = 
 export const TerritoryAtmosphereBackdrop: React.FC<
   TerritoryAtmosphereBackdropProps
 > = ({ territoryId, segmentIndexInTerritory, isCurrentSegment = false }) => {
+  const [isDark, setIsDark] = React.useState<boolean>(() => isDarkAtmosphereActive());
+  React.useEffect(() => {
+    setIsDark(isDarkAtmosphereActive());
+    if (typeof document === 'undefined' || !document.documentElement || typeof MutationObserver === 'undefined') {
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      setIsDark(isDarkAtmosphereActive());
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   const normalizedTerritoryId = normalizeTerritoryAtmosphereId(territoryId);
   const variant = normalizeAtmosphereVariant(segmentIndexInTerritory);
-  const theme = getTerritoryAtmosphereTheme(normalizedTerritoryId);
+  const theme = isDark
+    ? TERRITORY_ATMOSPHERE_DARK_THEMES[normalizedTerritoryId]
+    : TERRITORY_ATMOSPHERE_THEMES[normalizedTerritoryId];
   const glints = GLINT_SPECS_BY_VARIANT[variant];
 
   return (

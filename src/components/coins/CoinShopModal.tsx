@@ -1294,7 +1294,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               data-testid="coin-shop-mundo-bruxo-section"
               data-premium-locked={canUseMundoBruxo ? 'false' : 'true'}
               data-expanded={expandedCosmeticSections.mundoBruxo ? 'true' : 'false'}
-              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 overflow-hidden shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
+              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 overflow-hidden shadow-[0_2px_0_#231B15] dark:from-[#1B221E] dark:to-[#161D19] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4">
                 <button
