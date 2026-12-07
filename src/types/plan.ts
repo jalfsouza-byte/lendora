@@ -24,6 +24,8 @@ export type PremiumFeatureKey =
   | 'premium_pawns'
   | 'pawn_colors'
   | 'premium_accessories'
+  | 'library_collections'
+  | 'reading_notes'
   | 'dual_clubs'
   | 'general';
 
@@ -236,6 +238,27 @@ export function canUsePawnColorCustomization(
  * to Premium accounts. Free accounts can preview them in the shop showcase.
  */
 export function canUsePremiumAccessories(
+  planTier: UserPlanTier
+): boolean {
+  return planTier === 'premium';
+}
+
+/**
+ * Custom thematic bookshelf collections/lists are strictly exclusive to Premium
+ * accounts. Zero competitive advantage — personal library organization only.
+ */
+export function canUseShelfCollections(
+  planTier: UserPlanTier
+): boolean {
+  return planTier === 'premium';
+}
+
+/**
+ * Per-book reading notes (quotes with optional page numbers and personal
+ * impressions) are strictly exclusive to Premium accounts. Zero competitive
+ * advantage — personal reading journal only.
+ */
+export function canUseReadingNotes(
   planTier: UserPlanTier
 ): boolean {
   return planTier === 'premium';

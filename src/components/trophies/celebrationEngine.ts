@@ -1,6 +1,6 @@
 import { TROPHY_CATALOG } from '@/src/config/gameConfig';
 import type { ReadingStreakSummary } from '@/src/engine/readingStreak';
-import type { GameSaveData, TrophyDefinition } from '@/src/types/game';
+import type { GameSaveData, PawnId, TrophyDefinition } from '@/src/types/game';
 
 export const STREAK_CELEBRATION_MILESTONES = [3, 7, 14, 30, 50, 100, 365] as const;
 
@@ -20,6 +20,7 @@ export interface CelebrationEvent {
   metricBadge: string;
   achievedDateLabel: string;
   playerName: string;
+  pawnId?: PawnId;
   /** True when explicitly re-opened by the user from TrophiesView */
   isReplay?: boolean;
 }
@@ -129,10 +130,11 @@ export function buildTrophyCelebrationEvent(params: {
   trophy: TrophyDefinition;
   unlockedAt?: string | null;
   playerName: string;
+  pawnId?: PawnId;
   accentHex: string;
   isReplay?: boolean;
 }): CelebrationEvent {
-  const { trophy, unlockedAt, playerName, accentHex, isReplay = false } = params;
+  const { trophy, unlockedAt, playerName, pawnId, accentHex, isReplay = false } = params;
   return {
     eventKey: `trophy:${trophy.id}`,
     kind: 'trophy',
@@ -145,6 +147,7 @@ export function buildTrophyCelebrationEvent(params: {
     metricBadge: trophy.category === 'relic' ? 'Relíquia Rara' : 'Troféu Lendora',
     achievedDateLabel: formatDatePtBr(unlockedAt),
     playerName,
+    pawnId,
     isReplay,
   };
 }
@@ -155,9 +158,18 @@ export function buildStreakCelebrationEvent(params: {
   todayKey: string;
   todayMinutes: number;
   playerName: string;
+  pawnId?: PawnId;
   isReplay?: boolean;
 }): CelebrationEvent {
-  const { kind, streakDays, todayKey, todayMinutes, playerName, isReplay = false } = params;
+  const {
+    kind,
+    streakDays,
+    todayKey,
+    todayMinutes,
+    playerName,
+    pawnId,
+    isReplay = false,
+  } = params;
 
   if (kind === 'streak_milestone') {
     return {
@@ -173,6 +185,7 @@ export function buildStreakCelebrationEvent(params: {
       metricBadge: `Chama de ${streakDays} dias`,
       achievedDateLabel: formatDatePtBr(),
       playerName,
+      pawnId,
       isReplay,
     };
   }
@@ -197,6 +210,7 @@ export function buildStreakCelebrationEvent(params: {
     metricBadge: `${Math.max(10, todayMinutes)} min hoje · ${streakDays}d`,
     achievedDateLabel: formatDatePtBr(),
     playerName,
+    pawnId,
     isReplay,
   };
 }
@@ -224,6 +238,7 @@ export function detectNewCelebrationsForTransition(params: {
 
   const events: CelebrationEvent[] = [];
   const playerName = nextState.profile.name || 'Explorador';
+  const pawnId = nextState.profile.pawnId;
 
   // 1. Streak milestone celebration (takes priority over generic daily_goal on milestone days)
   let triggeredMilestone = false;
@@ -245,6 +260,7 @@ export function detectNewCelebrationsForTransition(params: {
             todayKey: nextStreak.todayKey,
             todayMinutes: nextStreak.todayEffectiveMinutes,
             playerName,
+            pawnId,
           })
         );
         triggeredMilestone = true;
@@ -267,6 +283,7 @@ export function detectNewCelebrationsForTransition(params: {
         todayKey: nextStreak.todayKey,
         todayMinutes: nextStreak.todayEffectiveMinutes,
         playerName,
+        pawnId,
       })
     );
   }
@@ -284,6 +301,7 @@ export function detectNewCelebrationsForTransition(params: {
         trophy: def,
         unlockedAt: unlock.unlockedAt,
         playerName,
+        pawnId,
         accentHex: getAccentForTrophy ? getAccentForTrophy(def) : '#D9910F',
       })
     );

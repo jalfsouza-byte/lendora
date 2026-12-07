@@ -1,10 +1,33 @@
-import React from 'react';
-import { Award, BookCheck, Gift, Grid2x2, Sparkles, Trophy } from 'lucide-react';
-import type { BookCompletionCelebration } from '@/src/types/game';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Award,
+  BookCheck,
+  Check,
+  Download,
+  Gift,
+  Grid2x2,
+  Image as ImageIcon,
+  Share2,
+  Trophy,
+} from 'lucide-react';
+import type { BookCompletionCelebration, PawnId } from '@/src/types/game';
 import { usePrefersReducedMotion } from '@/src/utils/usePrefersReducedMotion';
+import {
+  buildShareCardPayloadFromBookCelebration,
+  downloadShareCardPng,
+  getShareCardFeedbackMessage,
+  loadLendoraLogoImage,
+  loadMascotImage,
+  renderCelebrationShareCard,
+  resolveMascotImageSrc,
+  shareCardViaNavigator,
+} from '@/src/components/trophies/shareCardCanvas';
 
 interface BookCelebrationModalProps {
   celebration: BookCompletionCelebration;
+  playerName?: string;
+  pawnId?: PawnId;
+  pawnImageSrc?: string;
   onGoToBoard: () => void;
   onGoToBingo: () => void;
   onGoToEpics?: () => void;
@@ -14,16 +37,93 @@ interface BookCelebrationModalProps {
 
 export const BookCelebrationModal: React.FC<BookCelebrationModalProps> = ({
   celebration,
+  playerName = 'Explorador',
+  pawnId,
+  pawnImageSrc,
   onGoToBoard,
   onGoToBingo,
-  onGoToEpics,
   onGoToTrophies,
   onClose,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [showCardPreview, setShowCardPreview] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<'download' | 'share' | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const sharePayload = useMemo(
+    () =>
+      buildShareCardPayloadFromBookCelebration({
+        celebration,
+        playerName,
+        pawnId,
+        pawnImageSrc,
+      }),
+    [celebration, playerName, pawnId, pawnImageSrc]
+  );
+
+  useEffect(() => {
+    setShareFeedback(null);
+    setShowCardPreview(false);
+  }, [celebration.bookId]);
+
+  useEffect(() => {
+    if (!showCardPreview || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    renderCelebrationShareCard(canvas, sharePayload);
+
+    let cancelled = false;
+    const mascotSrc = resolveMascotImageSrc(
+      sharePayload.pawnId,
+      sharePayload.pawnImageSrc
+    );
+
+    void Promise.all([loadLendoraLogoImage(), loadMascotImage(mascotSrc)]).then(
+      ([logoImage, mascotImage]) => {
+        if (!cancelled && (logoImage || mascotImage) && canvasRef.current === canvas) {
+          renderCelebrationShareCard(canvas, sharePayload, {
+            logoImage,
+            mascotImage,
+          });
+        }
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showCardPreview, sharePayload]);
+
+  const handleDownload = async () => {
+    setBusyAction('download');
+    try {
+      const ok = await downloadShareCardPng(sharePayload);
+      setShareFeedback(
+        ok
+          ? 'Cartão PNG baixado com sucesso!'
+          : 'Não foi possível gerar o cartão neste navegador.'
+      );
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleShare = async () => {
+    setBusyAction('share');
+    try {
+      const result = await shareCardViaNavigator(sharePayload);
+      const message = getShareCardFeedbackMessage(result);
+      if (message) {
+        setShareFeedback(message);
+      }
+    } finally {
+      setBusyAction(null);
+    }
+  };
 
   return (
     <div
+      data-testid="book-celebration-modal"
       className="fixed inset-0 z-50 bg-[#231915]/70 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
@@ -137,6 +237,69 @@ export const BookCelebrationModal: React.FC<BookCelebrationModalProps> = ({
                   ))}
                 </ul>
               </div>
+            )}
+          </div>
+
+          {/* Shareable Collectible Card Section */}
+          <div
+            data-testid="book-celebration-share-section"
+            className="pt-4 border-t border-[#231915]/15 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-bold text-[#231915] flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4 text-[#145338] shrink-0" aria-hidden="true" />
+                <span>Cartão compartilhável (WhatsApp / Stories)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCardPreview((v) => !v)}
+                className="text-xs font-bold text-[#145338] underline underline-offset-4 hover:text-[#0f422c] cursor-pointer whitespace-nowrap min-h-[32px] px-1"
+              >
+                {showCardPreview ? 'Ocultar prévia' : 'Ver prévia'}
+              </button>
+            </div>
+
+            {showCardPreview && (
+              <div className="p-3 rounded-2xl bg-gradient-to-b from-[#FAF0CE] to-[#F2EBD9] border-2 border-[#B47608]/45 flex justify-center">
+                <canvas
+                  ref={canvasRef}
+                  data-testid="book-celebration-share-canvas"
+                  aria-label={`Prévia do cartão compartilhável: ${celebration.bookTitle}`}
+                  className="w-full max-w-[270px] h-auto aspect-[4/5] rounded-xl border-2 border-[#231B15] shadow-[0_4px_0_#231B15] bg-[#FAF5E8]"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleDownload}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] hover:bg-[#e6dcc4] text-[#231B15] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+              >
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Baixar PNG</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleShare}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+              >
+                <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Compartilhar</span>
+              </button>
+            </div>
+
+            {shareFeedback && (
+              <p
+                role="status"
+                className="text-xs font-bold text-[#145338] flex items-start justify-center gap-1.5 pt-0.5 text-center leading-snug"
+              >
+                <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{shareFeedback}</span>
+              </p>
             )}
           </div>
 

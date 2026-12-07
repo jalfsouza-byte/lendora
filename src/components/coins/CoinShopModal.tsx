@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Crown,
   Flame,
   Lock,
@@ -148,6 +149,24 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     useState<PawnColorCosmeticId | 'default' | null>(null);
   const [previewAccessoryId, setPreviewAccessoryId] =
     useState<CoinCosmeticId | null>(null);
+  const [expandedCosmeticSections, setExpandedCosmeticSections] = useState<{
+    mundoBruxo: boolean;
+    classicAccessories: boolean;
+    frames: boolean;
+  }>({
+    mundoBruxo: false,
+    classicAccessories: false,
+    frames: false,
+  });
+
+  const toggleCosmeticSection = (
+    sectionKey: 'mundoBruxo' | 'classicAccessories' | 'frames'
+  ) => {
+    setExpandedCosmeticSections((prev) => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey],
+    }));
+  };
 
   const vitrineRef = useRef<HTMLElement | null>(null);
 
@@ -1274,28 +1293,53 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             <section
               data-testid="coin-shop-mundo-bruxo-section"
               data-premium-locked={canUseMundoBruxo ? 'false' : 'true'}
-              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 p-3 sm:p-4 space-y-3 shadow-[0_2px_0_#231B15]"
+              data-expanded={expandedCosmeticSections.mundoBruxo ? 'true' : 'false'}
+              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 overflow-hidden shadow-[0_2px_0_#231B15]"
             >
-              <div className="flex flex-wrap items-start justify-between gap-2.5">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-display text-base sm:text-lg font-extrabold text-[#231B15] leading-tight">
-                      Mundo Bruxo
-                    </h4>
-                    <span
-                      data-testid="coin-shop-mundo-bruxo-badge"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#231B15] bg-[#231B15] text-[#F5CE52] text-[10.5px] font-extrabold tracking-tight"
-                    >
-                      <Crown className="w-3 h-3 shrink-0" aria-hidden="true" />
-                      <span>Mundo Bruxo · Premium</span>
-                    </span>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4">
+                <button
+                  type="button"
+                  data-testid="coin-shop-mundo-bruxo-toggle"
+                  aria-expanded={expandedCosmeticSections.mundoBruxo}
+                  aria-controls="coin-shop-mundo-bruxo-grid"
+                  onClick={() => toggleCosmeticSection('mundoBruxo')}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] rounded-xl"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-display text-base sm:text-lg font-extrabold text-[#231B15] leading-tight">
+                        Mundo Bruxo
+                      </h4>
+                      <span
+                        data-testid="coin-shop-mundo-bruxo-badge"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#231B15] bg-[#231B15] text-[#F5CE52] text-[10.5px] font-extrabold tracking-tight"
+                      >
+                        <Crown className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>Mundo Bruxo · Premium</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                        {mundoBruxoAccessories.length} itens
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#5C4C40] leading-snug">
+                      {canUseMundoBruxo
+                        ? 'Coleção especial de acessórios de escola de magia · 35 a 60 moedas · 100% estético.'
+                        : 'Vitrine especial · Exclusivo Plano Premium — expanda para experimentar a prévia nos mascotes.'}
+                    </p>
                   </div>
-                  <p className="text-xs text-[#5C4C40] leading-snug">
-                    {canUseMundoBruxo
-                      ? 'Coleção especial de acessórios de escola de magia · 35 a 60 moedas · 100% estético.'
-                      : 'Vitrine especial · Exclusivo Plano Premium — experimente a prévia nos mascotes e ative o Premium para comprar com moedas.'}
-                  </p>
-                </div>
+
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8]/90 group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                    <span className="hidden sm:inline">
+                      {expandedCosmeticSections.mundoBruxo ? 'Recolher' : 'Ver coleção'}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                        expandedCosmeticSections.mundoBruxo ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
 
                 {!canUseMundoBruxo && onRequestPremium && (
                   <button
@@ -1312,7 +1356,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {expandedCosmeticSections.mundoBruxo && (
+              <div
+                id="coin-shop-mundo-bruxo-grid"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5"
+              >
                 {mundoBruxoAccessories.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
                   const isLockedByPlan = !canUseMundoBruxo;
@@ -1460,22 +1508,58 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                   );
                 })}
               </div>
+              )}
             </section>
 
-            {/* Classic Mascot Bust Accessories Vitrine — 2 cols mobile, 3-4 cols desktop */}
+            {/* Classic Mascot Bust Accessories Vitrine — Expandable Collection */}
             <section
               data-testid="coin-shop-classic-accessories-section"
-              className="space-y-2.5"
+              data-expanded={
+                expandedCosmeticSections.classicAccessories ? 'true' : 'false'
+              }
+              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden"
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15]">
-                  Acessórios para Mascotes
-                </h4>
-                <span className="text-xs font-semibold text-[#5C4C40] tabular-nums">
-                  30 a 60 moedas
+              <button
+                type="button"
+                data-testid="coin-shop-classic-accessories-toggle"
+                aria-expanded={expandedCosmeticSections.classicAccessories}
+                aria-controls="coin-shop-classic-accessories-grid"
+                onClick={() => toggleCosmeticSection('classicAccessories')}
+                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38]"
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight">
+                      Acessórios para Mascotes
+                    </h4>
+                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                      {classicAccessories.length} itens
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums">
+                    Coleção clássica · 30 a 60 moedas
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                  <span className="hidden sm:inline">
+                    {expandedCosmeticSections.classicAccessories
+                      ? 'Recolher'
+                      : 'Ver coleção'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                      expandedCosmeticSections.classicAccessories ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                 </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              </button>
+
+              {expandedCosmeticSections.classicAccessories && (
+              <div
+                id="coin-shop-classic-accessories-grid"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5"
+              >
                 {classicAccessories.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
                   const equipped = effectiveEquippedAccessoryId === item.id;
@@ -1586,19 +1670,54 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                   );
                 })}
               </div>
+              )}
             </section>
 
-            {/* Frames Vitrine — 2 cols mobile, 3 cols desktop */}
-            <section className="space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15]">
-                  Molduras Editoriais de Perfil
-                </h4>
-                <span className="text-xs font-semibold text-[#5C4C40] tabular-nums">
-                  40 a 80 moedas
+            {/* Frames Vitrine — Expandable Collection */}
+            <section
+              data-testid="coin-shop-frames-section"
+              data-expanded={expandedCosmeticSections.frames ? 'true' : 'false'}
+              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden"
+            >
+              <button
+                type="button"
+                data-testid="coin-shop-frames-toggle"
+                aria-expanded={expandedCosmeticSections.frames}
+                aria-controls="coin-shop-frames-grid"
+                onClick={() => toggleCosmeticSection('frames')}
+                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38]"
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight">
+                      Molduras Editoriais de Perfil
+                    </h4>
+                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                      {frames.length} itens
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums">
+                    Base na trilha e ex-libris · 40 a 80 moedas
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                  <span className="hidden sm:inline">
+                    {expandedCosmeticSections.frames ? 'Recolher' : 'Ver coleção'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                      expandedCosmeticSections.frames ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                 </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+              </button>
+
+              {expandedCosmeticSections.frames && (
+              <div
+                id="coin-shop-frames-grid"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5"
+              >
                 {frames.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
                   const equipped = wallet.equippedFrameId === item.id;
@@ -1701,6 +1820,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                   );
                 })}
               </div>
+              )}
             </section>
           </div>
         )}

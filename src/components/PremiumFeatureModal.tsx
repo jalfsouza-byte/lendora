@@ -7,6 +7,7 @@ import {
   Copy,
   Crown,
   ExternalLink,
+  FolderHeart,
   Loader2,
   Lock,
   MessageCircle,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  Wand2,
   X,
 } from 'lucide-react';
 import {
@@ -99,6 +101,14 @@ export const PremiumFeatureModal: React.FC<PremiumFeatureModalProps> = ({
       ? contextLabel
         ? `${contextLabel} é exclusivo Premium`
         : 'Coleção Mundo Bruxo é exclusiva Premium'
+      : highlightedFeature === 'library_collections'
+      ? contextLabel
+        ? `Organize "${contextLabel}" em coleções no Premium`
+        : 'Listas e coleções extras na estante são Premium'
+      : highlightedFeature === 'reading_notes'
+      ? contextLabel
+        ? `Notas de leitura de "${contextLabel}" são Premium`
+        : 'Notas de leitura e citações por livro são Premium'
       : highlightedFeature === 'dual_clubs'
       ? 'Clube próprio + 1 externo é Premium'
       : isPremium
@@ -259,9 +269,10 @@ export const PremiumFeatureModal: React.FC<PremiumFeatureModalProps> = ({
                   Obrigado por apoiar o Lendora!
                 </p>
                 <p className="text-xs sm:text-[13px] text-[#3F3229] leading-relaxed">
-                  Seus personagens exclusivos, variações de cores na loja e 2
-                  vagas de clube (1 próprio + 1 externo) já estão liberados na
-                  sua conta.
+                  Seus personagens exclusivos, variações de cores e acessórios
+                  temáticos na loja, listas extras e notas de leitura na estante
+                  e 2 vagas de clube (1 próprio + 1 externo) já estão liberados
+                  na sua conta.
                 </p>
               </div>
               <button
@@ -496,7 +507,7 @@ export const PremiumFeatureModal: React.FC<PremiumFeatureModalProps> = ({
                   O que o Premium libera
                 </h3>
                 <span className="text-[11.5px] font-semibold text-[#5C4C40] whitespace-nowrap">
-                  {isPremium ? 'Liberado na sua conta' : 'Cosméticos e clubes'}
+                  {isPremium ? 'Liberado na sua conta' : 'Cosméticos, estante e clubes'}
                 </span>
               </div>
 
@@ -569,6 +580,46 @@ export const PremiumFeatureModal: React.FC<PremiumFeatureModalProps> = ({
                     <strong>Cores dos personagens:</strong> desbloqueie e troque
                     variações de cor de pelo e aparência dos mascotes com
                     moedas.
+                  </span>
+                </li>
+
+                <li
+                  className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 border transition-colors ${
+                    highlightedFeature === 'premium_accessories'
+                      ? 'bg-[#FFF8E3] border-[#D9910F]/60'
+                      : 'bg-[#F2EBD9]/55 border-[#231B15]/12'
+                  }`}
+                >
+                  <Wand2
+                    className="w-4 h-4 text-[#B47608] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span className="leading-snug">
+                    <strong>Coleções de acessórios exclusivos:</strong> itens
+                    temáticos especiais (como a coleção Mundo Bruxo) na loja
+                    cosmética.
+                  </span>
+                </li>
+
+                <li
+                  className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 border transition-colors ${
+                    highlightedFeature === 'library_collections' ||
+                    highlightedFeature === 'reading_notes'
+                      ? 'bg-[#FFF8E3] border-[#D9910F]/60'
+                      : 'bg-[#F2EBD9]/55 border-[#231B15]/12'
+                  }`}
+                >
+                  <FolderHeart
+                    className="w-4 h-4 text-[#145338] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span className="leading-snug">
+                    <strong>
+                      Listas/coleções extras na estante e notas de leitura:
+                    </strong>{' '}
+                    crie coleções temáticas personalizadas para seus livros e
+                    registre citações (com página) e impressões pessoais em cada
+                    ficha.
                   </span>
                 </li>
 

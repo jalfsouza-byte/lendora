@@ -19,7 +19,8 @@ describe('Privacidade & Beta — Modal e pontos de acesso', () => {
   );
 
   it('exposes the exact WhatsApp support channel with safe external link attributes', () => {
-    assert.equal(LENDORA_SUPPORT_WHATSAPP_URL, 'https://wa.me/5531994403707');
+    assert.equal(LENDORA_SUPPORT_WHATSAPP_URL, 'https://wa.me/5531992026435');
+    assert.equal(modalSource.includes('5531994403707'), false);
     assert.match(modalSource, /href=\{LENDORA_SUPPORT_WHATSAPP_URL\}/);
     assert.match(modalSource, /rel="noopener noreferrer"/);
     assert.doesNotMatch(modalSource, /window\.open/);

@@ -75,6 +75,8 @@ interface FriendsViewProps {
   friendsProgressByUid: Record<string, FriendSharedProgress>;
   /** Real-time reactions received by the signed-in user from friends and club members */
   ownSocialReactions?: SocialReaction[];
+  /** Filtered list of received reactions not yet marked as seen (used for the notification box) */
+  unreadSocialReactions?: SocialReaction[];
   /** Count of received reactions newer than the user's last seen timestamp */
   unreadSocialReactionsCount?: number;
   /** Current user's own board milestone summary (shown in feed when friends react to it) */
@@ -101,6 +103,7 @@ interface FriendsViewProps {
   initialFriendCode?: string | null;
   onClearInitialFriendCode?: () => void;
   onMarkReactionsSeen?: () => void;
+  onDismissReaction?: (reactionId: string) => void;
   onOpenBookFromReaction?: (bookId: string) => void;
   onUpdatePrivacySettings: (next: FriendPrivacySettings) => Promise<void>;
   onSignInGoogle: () => void;
@@ -160,6 +163,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   friendships,
   friendsProgressByUid,
   ownSocialReactions = [],
+  unreadSocialReactions,
   unreadSocialReactionsCount = 0,
   ownTrailSummary = null,
   recentFriendBooks = [],
@@ -172,6 +176,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   initialFriendCode = null,
   onClearInitialFriendCode,
   onMarkReactionsSeen,
+  onDismissReaction,
   onOpenBookFromReaction,
   onUpdatePrivacySettings,
   onSignInGoogle,
@@ -235,6 +240,19 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
     if (currentUid) return generateDeterministicFriendCode(currentUid);
     return null;
   }, [directoryEntry?.friendCode, currentUid]);
+
+  const visibleReactionNotifications = useMemo(() => {
+    if (unreadSocialReactions !== undefined) {
+      return unreadSocialReactions;
+    }
+    if (unreadSocialReactionsCount <= 0) return [];
+    return ownSocialReactions;
+  }, [unreadSocialReactions, unreadSocialReactionsCount, ownSocialReactions]);
+
+  const effectiveUnreadReactionsCount =
+    unreadSocialReactions !== undefined
+      ? unreadSocialReactions.length
+      : unreadSocialReactionsCount;
 
   const incomingRequests = useMemo(() => {
     if (!currentUid) return [];
@@ -448,7 +466,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             tileIndex: ownTrailSummary.currentTile,
             canOpenShelf: false,
             isOwnEvent: true,
-            hasNewReactions: unreadSocialReactionsCount > 0,
+            hasNewReactions: effectiveUnreadReactionsCount > 0,
           });
         } else {
           const kind: FriendFeedEvent['kind'] = eventId.startsWith('trail:')
@@ -468,7 +486,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             tileIndex: kind === 'trail' ? ownTrailSummary?.currentTile : undefined,
             canOpenShelf: false,
             isOwnEvent: true,
-            hasNewReactions: unreadSocialReactionsCount > 0,
+            hasNewReactions: effectiveUnreadReactionsCount > 0,
           });
         }
       }
@@ -501,7 +519,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
     ownTrailSummary,
     playerNickname,
     playerPawnId,
-    unreadSocialReactionsCount,
+    effectiveUnreadReactionsCount,
   ]);
 
   const socialReactionsByEventKey = useMemo(() => {
@@ -1606,7 +1624,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           aria-label="Feed de atividades dos amigos"
           className="space-y-3 pt-0.5"
         >
-          {ownSocialReactions.length > 0 && (
+          {visibleReactionNotifications.length > 0 && (
             <div
               data-testid="friends-received-reactions"
               className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3 space-y-2"
@@ -1626,28 +1644,22 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                     <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
                       Reações
                     </h2>
-                    {unreadSocialReactionsCount > 0 ? (
-                      <span
-                        data-testid="friends-received-reactions-unread"
-                        className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
-                      >
-                        {unreadSocialReactionsCount}{' '}
-                        {unreadSocialReactionsCount === 1 ? 'nova' : 'novas'}
-                      </span>
-                    ) : (
-                      <span className="font-mono text-xs font-bold text-[#5C4C40] tabular-nums">
-                        {ownSocialReactions.length}
-                      </span>
-                    )}
+                    <span
+                      data-testid="friends-received-reactions-unread"
+                      className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
+                    >
+                      {effectiveUnreadReactionsCount}{' '}
+                      {effectiveUnreadReactionsCount === 1 ? 'nova' : 'novas'}
+                    </span>
                   </div>
                 </button>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {unreadSocialReactionsCount > 0 && onMarkReactionsSeen && (
+                  {onMarkReactionsSeen && (
                     <button
                       type="button"
                       data-testid="friends-mark-reactions-seen"
-                      aria-label="Marcar reações como vistas"
+                      aria-label="Marcar todas as reações como vistas"
                       onClick={onMarkReactionsSeen}
                       className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
                     >
@@ -1676,8 +1688,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               {receivedReactionsExpanded && (
                 <div className="space-y-1.5 pt-1.5 border-t border-[#231B15]/10">
                   {(showAllReceivedReactions
-                    ? ownSocialReactions
-                    : ownSocialReactions.slice(0, 4)
+                    ? visibleReactionNotifications
+                    : visibleReactionNotifications.slice(0, 4)
                   ).map((reaction) => {
                     const isBookReaction =
                       reaction.targetType === 'friend_book' ||
@@ -1722,26 +1734,40 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                           </p>
                         </div>
 
-                        {isBookReaction && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onOpenBookFromReaction) {
-                                onOpenBookFromReaction(reaction.targetId);
-                              } else {
-                                onOpenLibrary();
-                              }
-                            }}
-                            className="shrink-0 min-h-[30px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
-                          >
-                            Ver livro
-                          </button>
-                        )}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isBookReaction && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onOpenBookFromReaction) {
+                                  onOpenBookFromReaction(reaction.targetId);
+                                } else {
+                                  onOpenLibrary();
+                                }
+                              }}
+                              className="min-h-[30px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                            >
+                              Ver livro
+                            </button>
+                          )}
+                          {onDismissReaction && (
+                            <button
+                              type="button"
+                              data-testid={`dismiss-reaction-${reaction.id}`}
+                              aria-label="Marcar reação como vista"
+                              title="Marcar como vista"
+                              onClick={() => onDismissReaction(reaction.id)}
+                              className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#1A4D38] hover:bg-[#1A4D38] hover:text-[#FAF5E8] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer transition-colors"
+                            >
+                              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
 
-                  {ownSocialReactions.length > 4 && (
+                  {visibleReactionNotifications.length > 4 && (
                     <button
                       type="button"
                       onClick={() =>
@@ -1751,7 +1777,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                     >
                       {showAllReceivedReactions
                         ? 'Mostrar menos'
-                        : `Ver todas (+${ownSocialReactions.length - 4})`}
+                        : `Ver todas (+${visibleReactionNotifications.length - 4})`}
                     </button>
                   )}
                 </div>

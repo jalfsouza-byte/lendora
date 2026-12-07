@@ -608,6 +608,103 @@ test('Interrupted streak expires cleanly after local grace midnight while preser
   assert.equal(rows[0].secondaryLabel, 'Recorde pessoal: 3 dias');
 });
 
+test('buildSharedRankingSnapshotFromSave aligns currentStreak with protectedDateKeys (Streak Freeze / 24h Rescue) without adding artificial days', () => {
+  // Player read on Nov 21 & Nov 22 (2 valid days), missed Nov 23, now it is Nov 24 15:00 BRT (18:00 UTC)
+  const nowNov24Ms = makeUtcMs('2026-11-24T18:00:00.000Z');
+  const saveTwoDays = makeSaveWithSessions('protected_reader', [
+    makeHistoryEntry({
+      id: 'pr-1',
+      completedAt: '2026-11-21T15:00:00.000Z',
+      effectiveMs: 15 * 60_000,
+    }),
+    makeHistoryEntry({
+      id: 'pr-2',
+      completedAt: '2026-11-22T15:00:00.000Z',
+      effectiveMs: 20 * 60_000,
+    }),
+  ]);
+
+  // 1. Default behavior without protectedDateKeys: streak is broken (0) on Nov 24
+  const snapUnprotected = buildSharedRankingSnapshotFromSave({
+    saveData: saveTwoDays,
+    timeZone: TZ_SP,
+    nowMs: nowNov24Ms,
+  });
+  assert.equal(snapUnprotected.currentStreak, 0);
+  assert.equal(snapUnprotected.longestStreak, 2);
+  assert.equal(snapUnprotected.streakValidUntilMs, 0);
+
+  // 2. With Nov 23 protected by reward (Streak Freeze / 24h Rescue):
+  // currentStreak stays strictly 2 (no artificial 3rd day), valid through end of Nov 24
+  const snapProtectedYesterday = buildSharedRankingSnapshotFromSave({
+    saveData: saveTwoDays,
+    protectedDateKeys: ['2026-11-23'] as readonly string[],
+    timeZone: TZ_SP,
+    nowMs: nowNov24Ms,
+  });
+  assert.equal(snapProtectedYesterday.currentStreak, 2);
+  assert.equal(snapProtectedYesterday.longestStreak, 2);
+  assert.equal(
+    snapProtectedYesterday.streakValidUntilMs,
+    getEndOfDateKeyUtcMs('2026-11-24', TZ_SP)
+  );
+  assert.equal(getEffectiveCurrentStreak(snapProtectedYesterday, nowNov24Ms), 2);
+  assert.equal(
+    getEffectiveCurrentStreak(
+      snapProtectedYesterday,
+      getEndOfDateKeyUtcMs('2026-11-24', TZ_SP) + 1
+    ),
+    0
+  );
+  // Fingerprint must differ from unprotected snapshot so ranking publish triggers
+  assert.equal(
+    hasSharedRankingChanged(snapUnprotected, snapProtectedYesterday),
+    true
+  );
+
+  // 3. When player reads again on Nov 24 after protected Nov 23:
+  // currentStreak is strictly 3 real completed days (Nov 21, 22, 24 — never 4!)
+  const saveBridged = makeSaveWithSessions('protected_reader', [
+    ...saveTwoDays.missionHistory,
+    makeHistoryEntry({
+      id: 'pr-3',
+      completedAt: '2026-11-24T16:00:00.000Z',
+      effectiveMs: 15 * 60_000,
+    }),
+  ]);
+  const snapBridged = buildSharedRankingSnapshotFromSave({
+    saveData: saveBridged,
+    protectedDateKeys: ['2026-11-23'] as readonly string[],
+    timeZone: TZ_SP,
+    nowMs: nowNov24Ms,
+  });
+  assert.equal(snapBridged.currentStreak, 3);
+  assert.equal(snapBridged.longestStreak, 3);
+  assert.equal(
+    snapBridged.streakValidUntilMs,
+    getEndOfDateKeyUtcMs('2026-11-25', TZ_SP)
+  );
+  assert.equal(getEffectiveCurrentStreak(snapBridged, nowNov24Ms), 3);
+
+  // 4. Isolated protected day with zero reading sessions never fabricates a streak
+  const snapIsolatedProtected = buildSharedRankingSnapshotFromSave({
+    saveData: makeSaveWithSessions('empty_reader', []),
+    protectedDateKeys: ['2026-11-23'] as readonly string[],
+    timeZone: TZ_SP,
+    nowMs: nowNov24Ms,
+  });
+  assert.equal(snapIsolatedProtected.currentStreak, 0);
+  assert.equal(snapIsolatedProtected.longestStreak, 0);
+  assert.equal(snapIsolatedProtected.streakValidUntilMs, 0);
+
+  // 5. Verify App.tsx passes getProtectedStreakDateKeys(coinWallet) into ownRankingSnapshot
+  const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+  assert.match(
+    appSrc,
+    /ownRankingSnapshot[\s\S]*?buildSharedRankingSnapshotFromSave\(\{[\s\S]*?protectedDateKeys:\s*getProtectedStreakDateKeys\(coinWallet\)[\s\S]*?\}\),\s*\[\s*saveData,\s*archivedReadingSessions,\s*coinWallet,\s*playerTimeZone,\s*nowMs\s*\]/
+  );
+});
+
 // ============================================================================
 // 7. Full Lap Completed on Journey (board.totalSteps) Without Exposing currentTile
 // ============================================================================

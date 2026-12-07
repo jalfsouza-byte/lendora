@@ -8,21 +8,26 @@ import {
   X,
 } from 'lucide-react';
 import { TROPHY_CATALOG } from '@/src/config/gameConfig';
+import type { PawnId } from '@/src/types/game';
 import { usePrefersReducedMotion } from '@/src/utils/usePrefersReducedMotion';
 import type { CelebrationEvent } from './celebrationEngine';
 import { getTrophyVisualTheme, type TrophyEmblemFrame } from './trophyProgress';
 import { TrophyReliquaryEmblem } from './TrophyReliquaryEmblem';
 import {
   buildShareCardPayloadFromEvent,
-  canBrowserShareFiles,
   downloadShareCardPng,
+  getShareCardFeedbackMessage,
   loadLendoraLogoImage,
+  loadMascotImage,
   renderCelebrationShareCard,
+  resolveMascotImageSrc,
   shareCardViaNavigator,
 } from './shareCardCanvas';
 
 interface HabitCelebrationModalProps {
   event: CelebrationEvent;
+  pawnId?: PawnId;
+  pawnImageSrc?: string;
   queuePosition?: number;
   queueTotal?: number;
   onContinue: () => void;
@@ -31,6 +36,8 @@ interface HabitCelebrationModalProps {
 
 export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
   event,
+  pawnId,
+  pawnImageSrc,
   queuePosition = 1,
   queueTotal = 1,
   onContinue,
@@ -42,12 +49,16 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
   const [busyAction, setBusyAction] = useState<'download' | 'share' | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const sharePayload = useMemo(
-    () => buildShareCardPayloadFromEvent(event),
-    [event]
-  );
+  const resolvedPawnId = pawnId ?? event.pawnId;
 
-  const canShareNative = useMemo(() => canBrowserShareFiles(), []);
+  const sharePayload = useMemo(
+    () =>
+      buildShareCardPayloadFromEvent(event, {
+        pawnId: resolvedPawnId,
+        pawnImageSrc,
+      }),
+    [event, resolvedPawnId, pawnImageSrc]
+  );
 
   const emblemFrame: TrophyEmblemFrame = useMemo(() => {
     if (event.trophyId) {
@@ -68,11 +79,21 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
     renderCelebrationShareCard(canvas, sharePayload);
 
     let cancelled = false;
-    void loadLendoraLogoImage().then((logoImage) => {
-      if (!cancelled && logoImage && canvasRef.current === canvas) {
-        renderCelebrationShareCard(canvas, sharePayload, { logoImage });
+    const mascotSrc = resolveMascotImageSrc(
+      sharePayload.pawnId,
+      sharePayload.pawnImageSrc
+    );
+
+    void Promise.all([loadLendoraLogoImage(), loadMascotImage(mascotSrc)]).then(
+      ([logoImage, mascotImage]) => {
+        if (!cancelled && (logoImage || mascotImage) && canvasRef.current === canvas) {
+          renderCelebrationShareCard(canvas, sharePayload, {
+            logoImage,
+            mascotImage,
+          });
+        }
       }
-    });
+    );
 
     return () => {
       cancelled = true;
@@ -112,10 +133,9 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
     setBusyAction('share');
     try {
       const result = await shareCardViaNavigator(sharePayload);
-      if (result === 'shared') {
-        setShareFeedback('Cartão compartilhado!');
-      } else if (result === 'fallback_download') {
-        setShareFeedback('Cartão PNG baixado para compartilhar!');
+      const message = getShareCardFeedbackMessage(result);
+      if (message) {
+        setShareFeedback(message);
       }
     } finally {
       setBusyAction(null);
@@ -223,7 +243,7 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
                   ref={canvasRef}
                   data-testid="celebration-share-canvas"
                   aria-label={`Prévia do cartão compartilhável: ${event.title}`}
-                  className="w-full max-w-[260px] h-auto aspect-[4/5] rounded-xl border-2 border-[#231B15] shadow-[0_4px_0_#231B15] bg-[#FAF5E8]"
+                  className="w-full max-w-[290px] h-auto aspect-[4/5] rounded-xl border-2 border-[#231B15] shadow-[0_4px_0_#231B15] bg-[#FAF5E8]"
                 />
               </div>
             )}
@@ -239,34 +259,23 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
                 <span>Baixar PNG</span>
               </button>
 
-              {canShareNative ? (
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={handleShare}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
-                >
-                  <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Compartilhar</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowCardPreview((v) => !v)}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
-                >
-                  <ImageIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{showCardPreview ? 'Atualizar prévia' : 'Visualizar cartão'}</span>
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleShare}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+              >
+                <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Compartilhar</span>
+              </button>
             </div>
 
             {shareFeedback && (
               <p
                 role="status"
-                className="text-xs font-bold text-[#145338] flex items-center justify-center gap-1.5 pt-0.5"
+                className="text-xs font-bold text-[#145338] flex items-start justify-center gap-1.5 pt-0.5 text-center leading-snug"
               >
-                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{shareFeedback}</span>
               </p>
             )}

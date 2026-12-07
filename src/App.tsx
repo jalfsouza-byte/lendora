@@ -117,6 +117,20 @@ import {
   skipChallengeChest,
   toggleEquipCoinCosmetic,
 } from '@/src/engine/coinEconomy';
+import {
+  addBookReadingNote,
+  createShelfCollection,
+  deleteBookReadingNote,
+  deleteShelfCollection,
+  loadLibraryExtras,
+  pruneRemovedBookFromExtras,
+  renameShelfCollection,
+  saveLibraryExtras,
+  toggleBookInCollection,
+  updateBookReadingNote,
+  type LibraryPremiumExtrasState,
+  type ReadingNoteKind,
+} from '@/src/engine/libraryPremiumExtras';
 import { getChallengeChestById } from '@/src/config/gameConfig';
 import type { CoinCosmeticId, CoinWalletState } from '@/src/types/coins';
 import {
@@ -166,6 +180,8 @@ import type {
 import {
   canUsePawnColorCustomization,
   canUsePremiumAccessories,
+  canUseReadingNotes,
+  canUseShelfCollections,
   canUserUseMultiClub,
   createDefaultFreeEntitlement,
   isPawnUnlockedForPlan,
@@ -185,7 +201,10 @@ import {
   MascotColorProvider,
   resolveMascotImageSrc,
 } from '@/src/components/CharacterMascots';
-import { preloadRecoloredMascot } from '@/src/components/mascotColorRecolor';
+import {
+  getCachedRecoloredMascotSrc,
+  preloadRecoloredMascot,
+} from '@/src/components/mascotColorRecolor';
 import {
   JourneyView,
   type JourneyFocusRequest,
@@ -215,7 +234,8 @@ import {
   type SocialReaction,
 } from '@/src/types/friends';
 import {
-  countUnreadSocialReactions,
+  computeMarkAllReactionsSeenMs,
+  filterUnreadSocialReactions,
   groupReceivedBookReactionsByBookId,
 } from '@/src/firebase/friendsHelpers';
 import {
@@ -410,6 +430,27 @@ export default function App() {
   planTierRef.current = planEntitlement.tier;
 
   // Pre-warm the persistent recolor cache for the active mascot's equipped color immediately
+  const shareCardPawnId = useMemo(
+    () => sanitizePawnIdForPlan(saveData.profile.pawnId, planEntitlement.tier),
+    [saveData.profile.pawnId, planEntitlement.tier]
+  );
+
+  const shareCardPawnImageSrc = useMemo(() => {
+    const baseSrc = resolveMascotImageSrc(shareCardPawnId);
+    const activeColors = getEquippedPawnColorVariants(
+      coinWallet,
+      shareCardPawnId,
+      planEntitlement.tier
+    );
+    if (activeColors.length === 0) {
+      return baseSrc;
+    }
+    return (
+      getCachedRecoloredMascotSrc(baseSrc, shareCardPawnId, activeColors) ??
+      baseSrc
+    );
+  }, [shareCardPawnId, coinWallet, planEntitlement.tier]);
+
   useEffect(() => {
     const safePawn = sanitizePawnIdForPlan(
       saveData.profile.pawnId,
@@ -504,6 +545,9 @@ export default function App() {
   );
   const [socialReactionsLastSeenMs, setSocialReactionsLastSeenMs] =
     useState<number>(0);
+  const [dismissedSocialReactionIds, setDismissedSocialReactionIds] = useState<
+    string[]
+  >([]);
   const [pendingOpenLibraryBookId, setPendingOpenLibraryBookId] = useState<
     string | null
   >(null);
@@ -582,6 +626,26 @@ export default function App() {
 
   // Cloud Auth & Controlled Sync State (Etapa E1)
   const [cloudUser, setCloudUser] = useState<CloudAuthUser | null>(null);
+  const activeLibraryExtrasKey = cloudUser?.uid || saveData.profile.id;
+  const [libraryExtras, setLibraryExtras] = useState<LibraryPremiumExtrasState>(() =>
+    loadLibraryExtras(saveData.profile.id)
+  );
+  const libraryExtrasRef = useRef<LibraryPremiumExtrasState>(libraryExtras);
+  libraryExtrasRef.current = libraryExtras;
+
+  useEffect(() => {
+    const loaded = loadLibraryExtras(activeLibraryExtrasKey);
+    libraryExtrasRef.current = loaded;
+    setLibraryExtras(loaded);
+  }, [activeLibraryExtrasKey]);
+
+  const commitLibraryExtras = useCallback((next: LibraryPremiumExtrasState) => {
+    saveLibraryExtras(next);
+    libraryExtrasRef.current = next;
+    setLibraryExtras(next);
+    return next;
+  }, []);
+
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('signed_out');
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [cloudDiagnostic, setCloudDiagnostic] =
@@ -1306,30 +1370,63 @@ export default function App() {
     ).length;
   }, [friendRequests, cloudUser?.uid]);
 
-  const unreadSocialReactionsCount = useMemo(
+  const unreadSocialReactions = useMemo(
     () =>
-      countUnreadSocialReactions(ownSocialReactions, socialReactionsLastSeenMs),
-    [ownSocialReactions, socialReactionsLastSeenMs]
+      filterUnreadSocialReactions(
+        ownSocialReactions,
+        socialReactionsLastSeenMs,
+        dismissedSocialReactionIds
+      ),
+    [ownSocialReactions, socialReactionsLastSeenMs, dismissedSocialReactionIds]
   );
+
+  const unreadSocialReactionsCount = unreadSocialReactions.length;
 
   const friendsNavAlertCount =
     incomingFriendRequestsCount + unreadSocialReactionsCount;
 
   const handleMarkSocialReactionsSeen = useCallback(() => {
     const uid = cloudUser?.uid;
-    const now = Date.now();
-    setSocialReactionsLastSeenMs(now);
+    const seenMs = computeMarkAllReactionsSeenMs(ownSocialReactions);
+    setSocialReactionsLastSeenMs(seenMs);
+    setDismissedSocialReactionIds([]);
     if (uid && typeof window !== 'undefined') {
       try {
         window.localStorage.setItem(
           `lendora_social_reactions_seen_ms_v1:${uid}`,
-          String(now)
+          String(seenMs)
+        );
+        window.localStorage.removeItem(
+          `lendora_social_reactions_dismissed_v1:${uid}`
         );
       } catch {
         // Ignore storage errors
       }
     }
-  }, [cloudUser?.uid]);
+  }, [cloudUser?.uid, ownSocialReactions]);
+
+  const handleDismissSocialReaction = useCallback(
+    (reactionId: string) => {
+      if (!reactionId) return;
+      const uid = cloudUser?.uid;
+      setDismissedSocialReactionIds((prev) => {
+        if (prev.includes(reactionId)) return prev;
+        const next = [...prev, reactionId].slice(-120);
+        if (uid && typeof window !== 'undefined') {
+          try {
+            window.localStorage.setItem(
+              `lendora_social_reactions_dismissed_v1:${uid}`,
+              JSON.stringify(next)
+            );
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return next;
+      });
+    },
+    [cloudUser?.uid]
+  );
 
   const playerColorHex = useMemo(() => {
     const safePawn = sanitizePawnIdForPlan(
@@ -1393,6 +1490,7 @@ export default function App() {
       setFriendsProgressByUid({});
       setOwnSocialReactions([]);
       setSocialReactionsLastSeenMs(0);
+      setDismissedSocialReactionIds([]);
       lastFriendProgressFingerprintRef.current = null;
       lastFriendBooksFingerprintRef.current = null;
       return;
@@ -1407,6 +1505,21 @@ export default function App() {
         setSocialReactionsLastSeenMs(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
       } catch {
         setSocialReactionsLastSeenMs(0);
+      }
+      try {
+        const storedDismissed = window.localStorage.getItem(
+          `lendora_social_reactions_dismissed_v1:${uid}`
+        );
+        const parsedDismissed = storedDismissed ? JSON.parse(storedDismissed) : [];
+        setDismissedSocialReactionIds(
+          Array.isArray(parsedDismissed)
+            ? parsedDismissed
+                .filter((id): id is string => typeof id === 'string' && id.length > 0)
+                .slice(-120)
+            : []
+        );
+      } catch {
+        setDismissedSocialReactionIds([]);
       }
     }
 
@@ -4167,10 +4280,11 @@ export default function App() {
       buildSharedRankingSnapshotFromSave({
         saveData,
         archivedSessions: archivedReadingSessions,
+        protectedDateKeys: getProtectedStreakDateKeys(coinWallet),
         timeZone: playerTimeZone,
         nowMs,
       }),
-    [saveData, archivedReadingSessions, playerTimeZone, nowMs]
+    [saveData, archivedReadingSessions, coinWallet, playerTimeZone, nowMs]
   );
 
   // Publish own ranking summary ONLY when opted in and individual cloud save is confirmed
@@ -5182,6 +5296,143 @@ export default function App() {
     }
   };
 
+  const handleCreateShelfCollection = useCallback(
+    (name: string, options?: { initialBookId?: string }) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
+      }
+      const result = createShelfCollection(libraryExtrasRef.current, name, options);
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(`Coleção "${result.collection?.name ?? name}" criada!`);
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleRenameShelfCollection = useCallback(
+    (collectionId: string, nextName: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
+      }
+      const result = renameShelfCollection(
+        libraryExtrasRef.current,
+        collectionId,
+        nextName
+      );
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(`Coleção renomeada para "${result.collection?.name ?? nextName}".`);
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleDeleteShelfCollection = useCallback(
+    (collectionId: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return;
+      }
+      const next = deleteShelfCollection(libraryExtrasRef.current, collectionId);
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+        showToast('Coleção removida. Seus livros continuam na estante.');
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleToggleBookCollection = useCallback(
+    (collectionId: string, bookId: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return;
+      }
+      const next = toggleBookInCollection(
+        libraryExtrasRef.current,
+        collectionId,
+        bookId
+      );
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal]
+  );
+
+  const handleAddReadingNote = useCallback(
+    (
+      bookId: string,
+      input: { kind: ReadingNoteKind; text: string; page?: number | null }
+    ) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
+      }
+      const result = addBookReadingNote(libraryExtrasRef.current, {
+        bookId,
+        kind: input.kind,
+        text: input.text,
+        page: input.page,
+      });
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(
+          input.kind === 'quote'
+            ? 'Citação salva nas notas do livro.'
+            : 'Impressão salva nas notas do livro.'
+        );
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleUpdateReadingNote = useCallback(
+    (
+      bookId: string,
+      noteId: string,
+      patch: { kind: ReadingNoteKind; text: string; page?: number | null }
+    ) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
+      }
+      const result = updateBookReadingNote(
+        libraryExtrasRef.current,
+        bookId,
+        noteId,
+        patch
+      );
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast('Nota de leitura atualizada.');
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleDeleteReadingNote = useCallback(
+    (bookId: string, noteId: string) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return;
+      }
+      const next = deleteBookReadingNote(libraryExtrasRef.current, bookId, noteId);
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+        showToast('Nota removida.');
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
   const handleDeleteBook = (bookId: string) => {
     if (isReadingModeLocked(saveRef.current)) {
       showToast('Modo Leitura ativo — pause a sessão para gerenciar a estante.');
@@ -5195,6 +5446,11 @@ export default function App() {
       showToast(
         'Livros concluídos ou com recompensa épica não podem ser removidos.'
       );
+      return;
+    }
+    const prunedExtras = pruneRemovedBookFromExtras(libraryExtrasRef.current, bookId);
+    if (prunedExtras !== libraryExtrasRef.current) {
+      commitLibraryExtras(prunedExtras);
     }
   };
 
@@ -5453,6 +5709,17 @@ export default function App() {
             bookReactionsByBookId={receivedBookReactionsByBookId}
             initialOpenedBookId={pendingOpenLibraryBookId}
             onClearInitialOpenedBookId={() => setPendingOpenLibraryBookId(null)}
+            planTier={planEntitlement.tier}
+            collections={libraryExtras.collections}
+            bookNotesByBookId={libraryExtras.notesByBookId}
+            onCreateCollection={handleCreateShelfCollection}
+            onRenameCollection={handleRenameShelfCollection}
+            onDeleteCollection={handleDeleteShelfCollection}
+            onToggleBookCollection={handleToggleBookCollection}
+            onAddReadingNote={handleAddReadingNote}
+            onUpdateReadingNote={handleUpdateReadingNote}
+            onDeleteReadingNote={handleDeleteReadingNote}
+            onRequestPremium={handleOpenPremiumModal}
             onAddBook={(input) => {
               if (isReadingModeLocked(saveRef.current)) {
                 showToast('Modo Leitura ativo — pause a sessão para cadastrar livros.');
@@ -5529,6 +5796,7 @@ export default function App() {
               friendships={friendships}
               friendsProgressByUid={friendsProgressByUid}
               ownSocialReactions={ownSocialReactions}
+              unreadSocialReactions={unreadSocialReactions}
               unreadSocialReactionsCount={unreadSocialReactionsCount}
               ownTrailSummary={{
                 currentTile: saveData.board.currentTile,
@@ -5537,6 +5805,7 @@ export default function App() {
                 updatedAt: saveData.profile.updatedAt,
               }}
               onMarkReactionsSeen={handleMarkSocialReactionsSeen}
+              onDismissReaction={handleDismissSocialReaction}
               onOpenBookFromReaction={(bookId) => {
                 setPendingOpenLibraryBookId(bookId);
                 handleNavigate('library');
@@ -6248,6 +6517,9 @@ export default function App() {
       {bookCelebration && (
         <BookCelebrationModal
           celebration={bookCelebration}
+          playerName={saveData.profile.name || 'Explorador'}
+          pawnId={shareCardPawnId}
+          pawnImageSrc={shareCardPawnImageSrc}
           onGoToBoard={() => {
             setBookCelebration(null);
             handleNavigate('board');
@@ -6302,6 +6574,8 @@ export default function App() {
       {replayCelebration ? (
         <HabitCelebrationModal
           event={replayCelebration}
+          pawnId={shareCardPawnId}
+          pawnImageSrc={shareCardPawnImageSrc}
           onContinue={() => setReplayCelebration(null)}
           onDismissAll={() => setReplayCelebration(null)}
         />
@@ -6313,6 +6587,8 @@ export default function App() {
         !cloudImportModal && (
           <HabitCelebrationModal
             event={celebrationQueue[0]}
+            pawnId={shareCardPawnId}
+            pawnImageSrc={shareCardPawnImageSrc}
             queuePosition={1}
             queueTotal={celebrationQueue.length}
             onContinue={() => setCelebrationQueue((prev) => prev.slice(1))}

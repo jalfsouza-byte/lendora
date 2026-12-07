@@ -5,13 +5,19 @@ import {
   BookmarkPlus,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
+  Crown,
   Edit3,
+  Feather,
+  FolderHeart,
   Gift,
   Headphones,
   Heart,
   History,
+  Plus,
+  Quote,
   Save,
   Sparkles,
   Trash2,
@@ -41,6 +47,19 @@ import type {
   RewardLedgerEntry,
 } from '@/src/types/game';
 import type { SocialReaction } from '@/src/types/friends';
+import {
+  MAX_COLLECTION_NAME_LENGTH,
+  MAX_READING_NOTE_LENGTH,
+  type BookReadingNote,
+  type ReadingNoteKind,
+  type ShelfCollection,
+} from '@/src/engine/libraryPremiumExtras';
+import {
+  canUseReadingNotes,
+  canUseShelfCollections,
+  type PremiumFeatureKey,
+  type UserPlanTier,
+} from '@/src/types/plan';
 import { PawnAvatar } from '@/src/components/IllustratedIcons';
 import { BookCategoryField } from './BookCategoryField';
 import { BookCoverArtwork } from './BookCoverArtwork';
@@ -83,6 +102,25 @@ interface BookDetailSheetProps {
   hasActiveClub?: boolean;
   activeClubName?: string | null;
   bookReactions?: SocialReaction[];
+  planTier?: UserPlanTier;
+  collections?: ShelfCollection[];
+  bookNotes?: BookReadingNote[];
+  onCreateCollection?: (
+    name: string,
+    options?: { initialBookId?: string }
+  ) => { ok: boolean; error?: string } | void;
+  onToggleBookCollection?: (collectionId: string, bookId: string) => void;
+  onAddReadingNote?: (
+    bookId: string,
+    input: { kind: ReadingNoteKind; text: string; page?: number | null }
+  ) => { ok: boolean; error?: string } | void;
+  onUpdateReadingNote?: (
+    bookId: string,
+    noteId: string,
+    patch: { kind: ReadingNoteKind; text: string; page?: number | null }
+  ) => { ok: boolean; error?: string } | void;
+  onDeleteReadingNote?: (bookId: string, noteId: string) => void;
+  onRequestPremium?: (feature: PremiumFeatureKey, contextLabel?: string) => void;
   onClose: () => void;
   onUpdateBook: (bookId: string, patch: BookUpdatePatch) => void;
   onCompleteBook: (bookId: string) => void;
@@ -102,6 +140,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
   hasActiveClub = false,
   activeClubName = null,
   bookReactions = [],
+  planTier = 'free',
+  collections = [],
+  bookNotes = [],
+  onCreateCollection,
+  onToggleBookCollection,
+  onAddReadingNote,
+  onUpdateReadingNote,
+  onDeleteReadingNote,
+  onRequestPremium,
   onClose,
   onUpdateBook,
   onCompleteBook,
@@ -112,6 +159,19 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pendingPagesImpactConfirm, setPendingPagesImpactConfirm] = useState<string | null>(null);
   const [showFullHistory, setShowFullHistory] = useState(true);
+
+  // Premium collections & reading notes inline state
+  const isCollectionsUnlocked = canUseShelfCollections(planTier);
+  const isReadingNotesUnlocked = canUseReadingNotes(planTier);
+  const [showQuickCollectionInput, setShowQuickCollectionInput] = useState(false);
+  const [quickCollectionName, setQuickCollectionName] = useState('');
+  const [quickCollectionError, setQuickCollectionError] = useState<string | null>(null);
+  const [showNoteForm, setShowNoteForm] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteKind, setNoteKind] = useState<ReadingNoteKind>('quote');
+  const [noteText, setNoteText] = useState('');
+  const [notePage, setNotePage] = useState('');
+  const [noteFormError, setNoteFormError] = useState<string | null>(null);
 
   // Edit form fields
   const [editTitle, setEditTitle] = useState(book.title);
@@ -140,6 +200,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
     setEditPersonalReward(book.personalReward);
     setEditCoverUrl(book.coverUrl ?? '');
     setEditSharedWithClub(Boolean(book.sharedWithClub));
+    setShowQuickCollectionInput(false);
+    setQuickCollectionName('');
+    setQuickCollectionError(null);
+    setShowNoteForm(false);
+    setEditingNoteId(null);
+    setNoteKind('quote');
+    setNoteText('');
+    setNotePage('');
+    setNoteFormError(null);
   }, [book.id]);
 
   // Escape key closes sheet cleanly
@@ -916,6 +985,438 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* Coleções Personalizadas na Estante (Exclusivo Premium) */}
+              <section
+                data-testid="book-detail-collections"
+                aria-label="Coleções personalizadas do livro"
+                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#231B15]">
+                    <FolderHeart className="w-4 h-4 text-[#145338]" aria-hidden="true" />
+                    <span>Coleções na estante</span>
+                  </div>
+                  {isCollectionsUnlocked ? (
+                    <button
+                      type="button"
+                      data-testid="book-detail-quick-collection-toggle"
+                      onClick={() => {
+                        setShowQuickCollectionInput((prev) => !prev);
+                        setQuickCollectionError(null);
+                      }}
+                      className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-dashed border-[#145338]/55 bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" aria-hidden="true" />
+                      <span>Nova lista</span>
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5CE52]/35 border border-[#D9910F]/45 text-[10px] font-extrabold text-[#6E4500]">
+                      <Crown className="w-3 h-3" aria-hidden="true" />
+                      <span>Premium</span>
+                    </span>
+                  )}
+                </div>
+
+                {isCollectionsUnlocked ? (
+                  <div className="space-y-2">
+                    {collections.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {collections.map((col) => {
+                          const isInCollection = col.bookIds.includes(book.id);
+                          return (
+                            <button
+                              key={col.id}
+                              type="button"
+                              data-testid={`book-detail-collection-toggle-${col.id}`}
+                              aria-pressed={isInCollection}
+                              onClick={() => onToggleBookCollection?.(col.id, book.id)}
+                              className={`min-h-[32px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                                isInCollection
+                                  ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
+                                  : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                              }`}
+                            >
+                              {isInCollection ? (
+                                <Check className="w-3.5 h-3.5 text-[#F5CE52]" aria-hidden="true" />
+                              ) : (
+                                <Plus className="w-3 h-3 text-[#6B5B4E]" aria-hidden="true" />
+                              )}
+                              <span>{col.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[#5C4C40]">
+                        Você ainda não criou nenhuma coleção personalizada. Crie uma lista para organizar este livro sem duplicá-lo na estante.
+                      </p>
+                    )}
+
+                    {showQuickCollectionInput && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const result = onCreateCollection?.(quickCollectionName, {
+                            initialBookId: book.id,
+                          });
+                          if (result && !result.ok) {
+                            setQuickCollectionError(
+                              result.error ?? 'Não foi possível criar a coleção.'
+                            );
+                            return;
+                          }
+                          setQuickCollectionName('');
+                          setQuickCollectionError(null);
+                          setShowQuickCollectionInput(false);
+                        }}
+                        className="flex flex-wrap items-center gap-1.5 pt-1"
+                      >
+                        <input
+                          type="text"
+                          value={quickCollectionName}
+                          onChange={(e) => {
+                            setQuickCollectionName(e.target.value);
+                            if (quickCollectionError) setQuickCollectionError(null);
+                          }}
+                          maxLength={MAX_COLLECTION_NAME_LENGTH}
+                          placeholder="Ex.: Clássicos de 2026"
+                          aria-label="Nome da nova coleção para este livro"
+                          className="flex-1 min-w-[160px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15]"
+                        />
+                        <button
+                          type="submit"
+                          className="min-h-[34px] px-3 py-1 rounded-lg bg-[#145338] text-[#FAF5E8] text-xs font-bold cursor-pointer"
+                        >
+                          Criar e incluir
+                        </button>
+                        {quickCollectionError && (
+                          <p className="w-full text-[11px] font-bold text-[#B83220]">
+                            {quickCollectionError}
+                          </p>
+                        )}
+                      </form>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    data-testid="book-detail-collections-premium-lock"
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <p className="text-xs text-[#5C4C40]">
+                      Associe este livro a uma ou mais coleções temáticas na sua estante.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onRequestPremium?.('library_collections', book.title)}
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                    >
+                      <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Ver no Premium</span>
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              {/* Notas de Leitura — Citações e Impressões Pessoais (Exclusivo Premium) */}
+              <section
+                data-testid="book-detail-reading-notes"
+                aria-label="Notas de leitura"
+                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5">
+                    <Quote className="w-4 h-4 text-[#145338]" aria-hidden="true" />
+                    <h4 className="font-display text-sm sm:text-base font-extrabold text-[#231B15]">
+                      Notas de leitura
+                    </h4>
+                    {isReadingNotesUnlocked && bookNotes.length > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#F2EBD9] border border-[#231B15]/15 font-mono text-[11px] font-bold text-[#231B15] tabular-nums">
+                        {bookNotes.length}
+                      </span>
+                    )}
+                  </div>
+
+                  {isReadingNotesUnlocked ? (
+                    <button
+                      type="button"
+                      data-testid="book-note-add-toggle"
+                      onClick={() => {
+                        if (showNoteForm && !editingNoteId) {
+                          setShowNoteForm(false);
+                          setNoteFormError(null);
+                          return;
+                        }
+                        setEditingNoteId(null);
+                        setNoteKind('quote');
+                        setNoteText('');
+                        setNotePage('');
+                        setNoteFormError(null);
+                        setShowNoteForm(true);
+                      }}
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Nova nota</span>
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5CE52]/35 border border-[#D9910F]/45 text-[10px] font-extrabold text-[#6E4500]">
+                      <Crown className="w-3 h-3" aria-hidden="true" />
+                      <span>Exclusivo Premium</span>
+                    </span>
+                  )}
+                </div>
+
+                {isReadingNotesUnlocked ? (
+                  <div className="space-y-3">
+                    {(showNoteForm || editingNoteId !== null) && (
+                      <form
+                        data-testid="book-note-form"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const parsedPage =
+                            notePage.trim() === ''
+                              ? null
+                              : Number.parseInt(notePage.trim(), 10);
+                          const result = editingNoteId
+                            ? onUpdateReadingNote?.(book.id, editingNoteId, {
+                                kind: noteKind,
+                                text: noteText,
+                                page: Number.isFinite(parsedPage) ? parsedPage : null,
+                              })
+                            : onAddReadingNote?.(book.id, {
+                                kind: noteKind,
+                                text: noteText,
+                                page: Number.isFinite(parsedPage) ? parsedPage : null,
+                              });
+                          if (result && !result.ok) {
+                            setNoteFormError(result.error ?? 'Não foi possível salvar a nota.');
+                            return;
+                          }
+                          setShowNoteForm(false);
+                          setEditingNoteId(null);
+                          setNoteText('');
+                          setNotePage('');
+                          setNoteFormError(null);
+                        }}
+                        className="rounded-xl border-2 border-[#145338]/35 bg-[#FAF5E8] p-3 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="inline-flex rounded-xl border border-[#231B15]/25 bg-[#F2EBD9] p-0.5">
+                            <button
+                              type="button"
+                              aria-pressed={noteKind === 'quote'}
+                              onClick={() => setNoteKind('quote')}
+                              className={`min-h-[30px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                                noteKind === 'quote'
+                                  ? 'bg-[#145338] text-[#FAF5E8]'
+                                  : 'text-[#5C4C40] hover:text-[#231B15]'
+                              }`}
+                            >
+                              <Quote className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Citação</span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={noteKind === 'impression'}
+                              onClick={() => setNoteKind('impression')}
+                              className={`min-h-[30px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                                noteKind === 'impression'
+                                  ? 'bg-[#145338] text-[#FAF5E8]'
+                                  : 'text-[#5C4C40] hover:text-[#231B15]'
+                              }`}
+                            >
+                              <Feather className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Impressão</span>
+                            </button>
+                          </div>
+
+                          <div className="inline-flex items-center gap-1.5">
+                            <label
+                              htmlFor="book-note-page-input"
+                              className="text-[11px] font-bold text-[#5C4C40]"
+                            >
+                              Página (opcional):
+                            </label>
+                            <input
+                              id="book-note-page-input"
+                              data-testid="book-note-page-input"
+                              type="number"
+                              min={1}
+                              max={99999}
+                              value={notePage}
+                              onChange={(e) => setNotePage(e.target.value)}
+                              placeholder="Ex.: 42"
+                              className="w-20 min-h-[32px] px-2 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-mono font-bold tabular-nums text-[#231B15]"
+                            />
+                          </div>
+                        </div>
+
+                        <textarea
+                          data-testid="book-note-text-input"
+                          rows={3}
+                          maxLength={MAX_READING_NOTE_LENGTH}
+                          value={noteText}
+                          onChange={(e) => {
+                            setNoteText(e.target.value);
+                            if (noteFormError) setNoteFormError(null);
+                          }}
+                          placeholder={
+                            noteKind === 'quote'
+                              ? 'Digite um trecho ou citação marcante deste livro...'
+                              : 'Escreva suas impressões pessoais, reflexões ou comentários...'
+                          }
+                          className="w-full rounded-xl bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none p-2.5 text-xs sm:text-sm text-[#231B15] placeholder:text-[#7A6A5B] resize-y"
+                        />
+
+                        {noteFormError && (
+                          <p className="text-[11px] font-bold text-[#B83220]">{noteFormError}</p>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-mono text-[#6B5B4E] tabular-nums">
+                            {noteText.length}/{MAX_READING_NOTE_LENGTH}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowNoteForm(false);
+                                setEditingNoteId(null);
+                                setNoteText('');
+                                setNotePage('');
+                                setNoteFormError(null);
+                              }}
+                              className="min-h-[34px] px-3 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="submit"
+                              data-testid="book-note-submit-btn"
+                              className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{editingNoteId ? 'Salvar alterações' : 'Salvar nota'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    )}
+
+                    {bookNotes.length > 0 ? (
+                      <ul className="space-y-2.5" data-testid="book-reading-notes-list">
+                        {bookNotes.map((note) => {
+                          const isQuote = note.kind === 'quote';
+                          return (
+                            <li
+                              key={note.id}
+                              data-testid={`book-reading-note-${note.id}`}
+                              className={`rounded-xl border border-[#231B15]/16 bg-[#FAF5E8] p-3 space-y-2 border-l-4 ${
+                                isQuote ? 'border-l-[#145338]' : 'border-l-[#D9910F]'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                                      isQuote
+                                        ? 'bg-[#145338]/12 text-[#145338]'
+                                        : 'bg-[#F5CE52]/35 text-[#6E4500]'
+                                    }`}
+                                  >
+                                    {isQuote ? (
+                                      <Quote className="w-3 h-3" aria-hidden="true" />
+                                    ) : (
+                                      <Feather className="w-3 h-3" aria-hidden="true" />
+                                    )}
+                                    <span>{isQuote ? 'Citação' : 'Impressão'}</span>
+                                  </span>
+                                  {note.page != null && (
+                                    <span className="px-2 py-0.5 rounded-md bg-[#F2EBD9] border border-[#231B15]/12 font-mono text-[10px] font-bold text-[#5C4C40] tabular-nums">
+                                      pág. {note.page}
+                                    </span>
+                                  )}
+                                  <span className="text-[10px] font-medium text-[#7A6A5B]">
+                                    {formatBookDatePtBr(note.updatedAt || note.createdAt)}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    data-testid={`book-note-edit-${note.id}`}
+                                    aria-label="Editar nota"
+                                    onClick={() => {
+                                      setEditingNoteId(note.id);
+                                      setNoteKind(note.kind);
+                                      setNoteText(note.text);
+                                      setNotePage(note.page != null ? String(note.page) : '');
+                                      setNoteFormError(null);
+                                      setShowNoteForm(true);
+                                    }}
+                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#231B15]/15 bg-white hover:border-[#145338] text-[11px] font-bold text-[#231B15] inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3 h-3" aria-hidden="true" />
+                                    <span>Editar</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`book-note-delete-${note.id}`}
+                                    aria-label="Excluir nota"
+                                    onClick={() => {
+                                      onDeleteReadingNote?.(book.id, note.id);
+                                      if (editingNoteId === note.id) {
+                                        setEditingNoteId(null);
+                                        setShowNoteForm(false);
+                                      }
+                                    }}
+                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#B83220]/25 bg-white hover:border-[#B83220] text-[11px] font-bold text-[#B83220] inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                    <span>Excluir</span>
+                                  </button>
+                                </div>
+                              </div>
+
+                              <p
+                                className={`text-xs sm:text-sm text-[#231B15] whitespace-pre-line leading-relaxed ${
+                                  isQuote ? 'italic font-serif' : 'font-normal'
+                                }`}
+                              >
+                                {isQuote ? `“${note.text}”` : note.text}
+                              </p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      !showNoteForm && (
+                        <p className="text-xs text-[#5C4C40] leading-relaxed">
+                          Nenhuma nota registrada ainda. Guarde citações favoritas (com número da página) e suas impressões pessoais sobre este livro.
+                        </p>
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    data-testid="book-detail-notes-premium-lock"
+                    className="rounded-xl border border-[#D9910F]/40 bg-[#FAF5E8] p-3 space-y-2.5"
+                  >
+                    <p className="text-xs text-[#5C4C40] leading-relaxed">
+                      Guarde trechos e citações marcantes (com página opcional) e suas impressões pessoais em cada livro da estante — um diário literário exclusivo do Plano Premium, sem bônus de passos ou rankings.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onRequestPremium?.('reading_notes', book.title)}
+                      className="min-h-[36px] px-3.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors"
+                    >
+                      <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Desbloquear no Premium</span>
+                    </button>
+                  </div>
+                )}
+              </section>
 
               {/* Reações recebidas neste livro */}
               {(bookReactions.length > 0 || book.sharedWithClub) && (

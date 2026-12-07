@@ -15,8 +15,10 @@ import {
   buildSocialReactionDocId,
   buildSocialReactionPayload,
   computeFriendSharedBooksDiff,
+  computeMarkAllReactionsSeenMs,
   countUnreadSocialReactions,
   extractFriendCodeFromInput,
+  filterUnreadSocialReactions,
   friendProgressToJourneyMarker,
   generateDeterministicFriendCode,
   getCanonicalPairUids,
@@ -1384,5 +1386,179 @@ test('8. Social reactions persistence, rules/blueprint coverage, and recipient v
   assert.match(detailHtml, /Amei/);
   assert.match(detailHtml, /Quero!/);
 });
+
+test('9. Marking reactions as seen (all or individual) removes them from the notification list while preserving feed cards and bookshelf reactions', () => {
+  const baseMs = Date.parse('2026-12-07T12:00:00.000Z');
+  const r1: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_b',
+      reactorNickname: 'Bruno',
+      reactorPawnId: 'cat',
+      reactorColorHex: '#3B82F6',
+      targetType: 'feed_activity',
+      targetId: 'trail:uid_a',
+      targetTitle: 'Avançou para a Casa 45',
+      reactionType: 'like',
+      sourceContext: 'friends',
+    }),
+    createdAt: new Date(baseMs - 5 * 60_000).toISOString(),
+  };
+  const r2: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_c',
+      reactorNickname: 'Clara',
+      reactorPawnId: 'fox',
+      reactorColorHex: '#D97706',
+      targetType: 'friend_book',
+      targetId: 'book_1',
+      targetTitle: 'Duna',
+      reactionType: 'loved',
+      sourceContext: 'friends',
+    }),
+    createdAt: new Date(baseMs - 2 * 60_000).toISOString(),
+  };
+  // Simulates slight server clock skew (+30s ahead of local Date.now())
+  const r3Skewed: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_d',
+      reactorNickname: 'Diego',
+      reactorPawnId: 'frog',
+      reactorColorHex: '#15803D',
+      targetType: 'club_book',
+      targetId: 'book_1',
+      targetTitle: 'Duna',
+      reactionType: 'want_to_read',
+      sourceContext: 'club',
+      clubId: 'club_abc12345',
+    }),
+    createdAt: new Date(baseMs + 30_000).toISOString(),
+  };
+
+  const allOwnReactions = [r1, r2, r3Skewed];
+
+  // Initially all 3 are unread
+  assert.equal(filterUnreadSocialReactions(allOwnReactions, 0).length, 3);
+  assert.equal(countUnreadSocialReactions(allOwnReactions, 0), 3);
+
+  // Dismissing one individual reaction removes ONLY that reaction from notifications
+  const afterSingleDismiss = filterUnreadSocialReactions(allOwnReactions, 0, [r2.id]);
+  assert.deepEqual(
+    afterSingleDismiss.map((r) => r.id),
+    [r1.id, r3Skewed.id]
+  );
+  assert.equal(countUnreadSocialReactions(allOwnReactions, 0, [r2.id]), 2);
+
+  // Marking all as seen handles slight clock skew so 0 items remain in notification list
+  const seenThreshold = computeMarkAllReactionsSeenMs(allOwnReactions, baseMs);
+  assert.ok(seenThreshold >= Date.parse(r3Skewed.createdAt));
+  assert.deepEqual(filterUnreadSocialReactions(allOwnReactions, seenThreshold), []);
+  assert.equal(countUnreadSocialReactions(allOwnReactions, seenThreshold), 0);
+
+  // A brand new reaction arriving after seenThreshold appears again in notifications
+  const r4New: SocialReaction = {
+    ...buildSocialReactionPayload({
+      targetUid: 'uid_a',
+      reactorUid: 'uid_e',
+      reactorNickname: 'Eva',
+      reactorPawnId: 'owl',
+      targetType: 'feed_activity',
+      targetId: 'trail:uid_a',
+      targetTitle: 'Avançou para a Casa 46',
+      reactionType: 'like',
+      sourceContext: 'friends',
+    }),
+    createdAt: new Date(seenThreshold + 5_000).toISOString(),
+  };
+  const withNew = filterUnreadSocialReactions([...allOwnReactions, r4New], seenThreshold);
+  assert.deepEqual(
+    withNew.map((r) => r.id),
+    [r4New.id]
+  );
+
+  // Underlying bookshelf grouping still keeps ALL book reactions even after notifications are seen
+  const groupedBooks = groupReceivedBookReactionsByBookId({
+    socialReactions: allOwnReactions,
+    ownerUid: 'uid_a',
+  });
+  assert.equal(groupedBooks.book_1.length, 2);
+
+  const sharedFriendsViewProps = {
+    cloudUser: {
+      uid: 'uid_a',
+      displayName: 'Marina',
+      email: 'marina@example.com',
+      photoURL: null,
+      emailVerified: true,
+    },
+    playerNickname: 'Marina',
+    playerPawnId: 'owl' as const,
+    playerColorHex: '#8C6239',
+    sharedBooksCount: 1,
+    directoryEntry: null,
+    privacySettings: { discoverable: true, shareBoardPosition: true },
+    friendRequests: [],
+    friendships: [
+      {
+        id: 'uid_a__uid_b',
+        pairUids: ['uid_a', 'uid_b'] as [string, string],
+        uidA: 'uid_a',
+        uidB: 'uid_b',
+        nicknameA: 'Marina',
+        pawnIdA: 'owl' as const,
+        nicknameB: 'Bruno',
+        pawnIdB: 'cat' as const,
+        createdAt: '2026-02-01T00:00:00.000Z',
+      },
+    ],
+    friendsProgressByUid: {},
+    ownSocialReactions: allOwnReactions,
+    ownTrailSummary: {
+      currentTile: 45,
+      lapsCompleted: 0,
+      totalSteps: 44,
+      updatedAt: new Date(baseMs).toISOString(),
+    },
+    onMarkReactionsSeen: () => {},
+    onDismissReaction: () => {},
+    onOpenBookFromReaction: () => {},
+    onUpdatePrivacySettings: async () => {},
+    onSignInGoogle: () => {},
+    onViewFriendOnBoard: () => {},
+    onOpenLibrary: () => {},
+    onOpenClubs: () => {},
+  };
+
+  // SSR after dismissing r2 individually: only r1 and r3Skewed appear in notification list, with per-item dismiss button
+  const partialHtml = renderToStaticMarkup(
+    React.createElement(FriendsView, {
+      ...sharedFriendsViewProps,
+      unreadSocialReactions: afterSingleDismiss,
+      unreadSocialReactionsCount: afterSingleDismiss.length,
+    })
+  );
+  assert.match(partialHtml, /data-testid="friends-received-reactions"/);
+  assert.match(partialHtml, /2 novas/);
+  assert.match(partialHtml, new RegExp(`data-testid="received-reaction-row-${r1.id}"`));
+  assert.match(partialHtml, new RegExp(`data-testid="received-reaction-row-${r3Skewed.id}"`));
+  assert.match(partialHtml, new RegExp(`data-testid="dismiss-reaction-${r1.id}"`));
+  assert.equal(partialHtml.includes(`received-reaction-row-${r2.id}`), false);
+
+  // SSR after marking all as Vistas: notification list disappears completely, while feed card likes remain intact!
+  const allSeenHtml = renderToStaticMarkup(
+    React.createElement(FriendsView, {
+      ...sharedFriendsViewProps,
+      unreadSocialReactions: [],
+      unreadSocialReactionsCount: 0,
+    })
+  );
+  assert.equal(allSeenHtml.includes('data-testid="friends-received-reactions"'), false);
+  assert.equal(allSeenHtml.includes(`received-reaction-row-${r1.id}`), false);
+  // Feed card still preserves the friend's like on Marina's trail card!
+  assert.match(allSeenHtml, /data-testid="friends-feed-own-likes-trail:uid_a"/);
+});
+
 
 

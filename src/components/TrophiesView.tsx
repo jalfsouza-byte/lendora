@@ -99,6 +99,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
         trophy,
         unlockedAt: unlockedMap.get(trophy.id) ?? null,
         playerName,
+        pawnId: saveData?.profile.pawnId,
         accentHex: theme.accentHex,
         isReplay: true,
       })
@@ -116,6 +117,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
         todayKey: streakSummary.todayKey,
         todayMinutes: streakSummary.todayEffectiveMinutes,
         playerName,
+        pawnId: saveData?.profile.pawnId,
         isReplay: true,
       })
     );

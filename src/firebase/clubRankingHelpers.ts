@@ -210,6 +210,7 @@ export function formatMonthLabelPtBr(monthKey: string): string {
 export function buildSharedRankingSnapshotFromSave(params: {
   saveData: GameSaveData;
   archivedSessions?: ArchivedReadingSession[];
+  protectedDateKeys?: readonly string[];
   timeZone: string;
   nowMs?: number;
 }): SharedRankingSnapshot {
@@ -226,6 +227,9 @@ export function buildSharedRankingSnapshotFromSave(params: {
   const streak = computeReadingStreak({
     missionHistory: params.saveData.missionHistory,
     archivedSessions: params.archivedSessions,
+    protectedDateKeys: params.protectedDateKeys
+      ? [...params.protectedDateKeys]
+      : undefined,
     timeZone: safeTz,
     nowMs,
   });
@@ -273,9 +277,12 @@ export function buildSharedRankingSnapshotFromSave(params: {
 
   let streakValidUntilMs = 0;
   if (currentStreak > 0 && streak.completedDateKeys.length > 0) {
-    const lastCompletedKey =
-      streak.completedDateKeys[streak.completedDateKeys.length - 1];
-    const graceDayKey = addDaysToDateKey(lastCompletedKey, 1);
+    const isTodayCovered =
+      streak.todayGoalMet ||
+      Boolean(streak.protectedDateKeys?.includes(streak.todayKey));
+    const graceDayKey = isTodayCovered
+      ? addDaysToDateKey(streak.todayKey, 1)
+      : streak.todayKey;
     streakValidUntilMs = getEndOfDateKeyUtcMs(graceDayKey, safeTz);
   }
 

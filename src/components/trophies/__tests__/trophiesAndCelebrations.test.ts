@@ -18,11 +18,16 @@ import {
 } from '../trophyProgress';
 import {
   buildShareCardFileName,
+  buildShareCardPayloadFromBookCelebration,
   buildShareCardPayloadFromEvent,
+  getShareCardFeedbackMessage,
   renderCelebrationShareCard,
+  resolveMascotImageSrc,
+  resolveShareCardTheme,
   SHARE_CARD_HEIGHT,
   SHARE_CARD_LOGO_SRC,
   SHARE_CARD_WIDTH,
+  shareCardViaNavigator,
 } from '../shareCardCanvas';
 import {
   buildTrophyCelebrationEvent,
@@ -446,5 +451,248 @@ describe('Cartão compartilhável via HTML5 Canvas e UI do Relicário', () => {
       'utf8'
     );
     assert.match(shareCardSrc, /createShareCardPngBlob[\s\S]*?await loadLendoraLogoImage\(\)/);
+  });
+
+  it('applies distinct vibrant themes for streak, book, and journey achievements and integrates reader mascot with safe vector fallback', () => {
+    const streakTheme = resolveShareCardTheme({
+      iconKind: 'flame',
+      kicker: 'Marco de Ofensiva',
+      accentHex: '#D63B27',
+    });
+    const bookTheme = resolveShareCardTheme({
+      iconKind: 'book',
+      kicker: 'Livro Concluído',
+      accentHex: '#145338',
+    });
+    const journeyTheme = resolveShareCardTheme({
+      iconKind: 'compass',
+      kicker: 'Relíquia da Expedição',
+      accentHex: '#1C56D9',
+    });
+
+    assert.equal(streakTheme.kind, 'streak');
+    assert.equal(bookTheme.kind, 'book');
+    assert.equal(journeyTheme.kind, 'journey');
+    assert.notEqual(streakTheme.stageTop, bookTheme.stageTop);
+    assert.notEqual(bookTheme.stageTop, journeyTheme.stageTop);
+    assert.notEqual(streakTheme.stageTop, journeyTheme.stageTop);
+
+    assert.equal(resolveMascotImageSrc('fox'), '/images/raposa.png');
+    assert.equal(resolveMascotImageSrc('owl'), '/images/coruja.png');
+    assert.equal(
+      resolveMascotImageSrc('fox', 'data:image/png;base64,abc'),
+      'data:image/png;base64,abc'
+    );
+
+    const bookPayload = buildShareCardPayloadFromBookCelebration({
+      celebration: {
+        bookId: 'b1',
+        bookTitle: 'O Hobbit',
+        bookAuthor: 'J.R.R. Tolkien',
+        bookSteps: 6,
+        epicStepsAwarded: 0,
+        newlyEligibleBingoPrompts: ['Fantasia'],
+        unlockedPersonalRewards: [],
+        unlockedTrophies: [],
+      },
+      playerName: 'Clara',
+      pawnId: 'fox',
+      achievedDateLabel: '07/12/2026',
+    });
+    assert.equal(bookPayload.themeKind, 'book');
+    assert.equal(bookPayload.pawnId, 'fox');
+    assert.equal(bookPayload.pawnImageSrc, '/images/raposa.png');
+    assert.match(bookPayload.kicker, /Livro Concluído/i);
+    assert.match(bookPayload.metricBadge, /\+6 casas/);
+
+    const drawnImages: Array<{ img: unknown; w: number; h: number }> = [];
+    const texts: string[] = [];
+    const noop = () => {};
+    const mockCtx = {
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      lineCap: 'round',
+      lineJoin: 'round',
+      font: '',
+      textAlign: 'center',
+      fillRect: noop,
+      rect: noop,
+      beginPath: noop,
+      closePath: noop,
+      moveTo: noop,
+      lineTo: noop,
+      arc: noop,
+      arcTo: noop,
+      bezierCurveTo: noop,
+      quadraticCurveTo: noop,
+      fill: noop,
+      stroke: noop,
+      clip: noop,
+      save: noop,
+      restore: noop,
+      translate: noop,
+      setLineDash: noop,
+      createLinearGradient: () => ({ addColorStop: noop }),
+      createRadialGradient: () => ({ addColorStop: noop }),
+      drawImage: (img: unknown, _x: number, _y: number, w: number, h: number) => {
+        drawnImages.push({ img, w, h });
+      },
+      fillText: (txt: string) => {
+        texts.push(txt);
+      },
+      measureText: (txt: string) => ({ width: txt.length * 22 }),
+    };
+
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => mockCtx,
+    } as unknown as HTMLCanvasElement;
+
+    const fakeLogo = { naturalWidth: 1070, naturalHeight: 415 } as unknown as HTMLImageElement;
+    const fakeMascot = { naturalWidth: 512, naturalHeight: 512 } as unknown as HTMLImageElement;
+
+    // With logo + mascot -> both images rendered
+    renderCelebrationShareCard(fakeCanvas, bookPayload, {
+      logoImage: fakeLogo,
+      mascotImage: fakeMascot,
+    });
+    assert.equal(drawnImages.length, 2);
+    assert.equal(drawnImages[0].img, fakeLogo);
+    assert.equal(drawnImages[1].img, fakeMascot);
+    assert.ok(texts.includes('O Hobbit'));
+    assert.ok(texts.includes('Raposa Cartógrafa'));
+
+    // Without mascot image (network/test fallback) -> renders safely without throwing
+    drawnImages.length = 0;
+    texts.length = 0;
+    renderCelebrationShareCard(fakeCanvas, bookPayload, {
+      logoImage: null,
+      mascotImage: null,
+    });
+    assert.equal(drawnImages.length, 0);
+    assert.ok(texts.includes('C')); // Player monogram inside vector mascot crest fallback
+    assert.ok(texts.includes('O Hobbit'));
+
+    // BookCelebrationModal exposes share card controls without Epic Mission bonus regressions
+    const bookModalSrc = readFileSync(
+      resolve(process.cwd(), 'src/components/BookCelebrationModal.tsx'),
+      'utf8'
+    );
+    assert.match(bookModalSrc, /data-testid="book-celebration-share-section"/);
+    assert.match(bookModalSrc, /data-testid="book-celebration-share-canvas"/);
+    assert.match(bookModalSrc, /Baixar PNG/);
+    assert.match(bookModalSrc, /Compartilhar/);
+    assert.match(bookModalSrc, /getShareCardFeedbackMessage/);
+  });
+
+  it('handles native file share, text/URL fallback, cancellation, and PNG download fallback with clear user messaging', async () => {
+    const payload = {
+      kicker: 'Marco de Ofensiva',
+      title: '14 dias seguidos lendo!',
+      subtitle: 'Constância literária no Lendora.',
+      accentHex: '#D63B27',
+      iconKind: 'flame' as const,
+      metricBadge: 'Chama de 14 dias',
+      playerName: 'Clara',
+      achievedDateLabel: '07/12/2026',
+      shareUrl: 'lendora.app',
+      pawnId: 'owl' as const,
+    };
+
+    const dummyBlob = new Blob(['png-bytes'], { type: 'image/png' });
+
+    // 1. Native file share supported -> shares PNG directly without downloading
+    let sharedPayloads: ShareData[] = [];
+    let downloadedFiles: string[] = [];
+    const fileShareResult = await shareCardViaNavigator(payload, {
+      createBlob: async () => dummyBlob,
+      downloadBlob: (_b, fileName) => {
+        downloadedFiles.push(fileName);
+        return true;
+      },
+      navigatorLike: {
+        canShare: (data?: ShareData) => Boolean(data?.files && data.files.length === 1),
+        share: async (data?: ShareData) => {
+          if (data) sharedPayloads.push(data);
+        },
+      },
+    });
+    assert.equal(fileShareResult, 'shared');
+    assert.equal(sharedPayloads.length, 1);
+    assert.equal(sharedPayloads[0].files?.length, 1);
+    assert.equal(downloadedFiles.length, 0);
+    assert.match(getShareCardFeedbackMessage(fileShareResult) ?? '', /compartilhado/i);
+
+    // 2. canShare({ files }) unsupported, navigator.share available -> falls back to text + URL share
+    sharedPayloads = [];
+    downloadedFiles = [];
+    const textShareResult = await shareCardViaNavigator(payload, {
+      createBlob: async () => dummyBlob,
+      downloadBlob: (_b, fileName) => {
+        downloadedFiles.push(fileName);
+        return true;
+      },
+      navigatorLike: {
+        canShare: (data?: ShareData) => !data?.files,
+        share: async (data?: ShareData) => {
+          if (data) sharedPayloads.push(data);
+        },
+      },
+    });
+    assert.equal(textShareResult, 'shared_text');
+    assert.equal(sharedPayloads.length, 1);
+    assert.equal(sharedPayloads[0].url, 'https://lendora.app');
+    assert.equal(downloadedFiles.length, 0);
+    assert.match(getShareCardFeedbackMessage(textShareResult) ?? '', /Baixar PNG/i);
+
+    // 3. User cancels native share sheet (AbortError) -> returns cancelled without downloading
+    downloadedFiles = [];
+    const cancelledResult = await shareCardViaNavigator(payload, {
+      createBlob: async () => dummyBlob,
+      downloadBlob: (_b, fileName) => {
+        downloadedFiles.push(fileName);
+        return true;
+      },
+      navigatorLike: {
+        canShare: () => true,
+        share: async () => {
+          const err = new Error('User cancelled');
+          err.name = 'AbortError';
+          throw err;
+        },
+      },
+    });
+    assert.equal(cancelledResult, 'cancelled');
+    assert.equal(downloadedFiles.length, 0);
+    assert.equal(getShareCardFeedbackMessage(cancelledResult), null);
+
+    // 4. Browser without navigator.share -> downloads PNG automatically with clear manual-share message
+    downloadedFiles = [];
+    const fallbackResult = await shareCardViaNavigator(payload, {
+      createBlob: async () => dummyBlob,
+      downloadBlob: (_b, fileName) => {
+        downloadedFiles.push(fileName);
+        return true;
+      },
+      navigatorLike: null,
+    });
+    assert.equal(fallbackResult, 'fallback_download');
+    assert.equal(downloadedFiles.length, 1);
+    assert.match(downloadedFiles[0], /^lendora-.*\.png$/);
+    const fallbackMsg = getShareCardFeedbackMessage(fallbackResult) ?? '';
+    assert.match(fallbackMsg, /não suporta envio direto de imagem/i);
+    assert.match(fallbackMsg, /PNG foi baixado/i);
+    assert.match(fallbackMsg, /WhatsApp\/Stories/i);
+
+    // 5. Blob generation failure without native share -> returns failed cleanly
+    const failedResult = await shareCardViaNavigator(payload, {
+      createBlob: async () => null,
+      downloadBlob: () => false,
+      navigatorLike: null,
+    });
+    assert.equal(failedResult, 'failed');
+    assert.match(getShareCardFeedbackMessage(failedResult) ?? '', /Não foi possível gerar/i);
   });
 });

@@ -5,19 +5,24 @@ import {
   BookMarked,
   BookOpen,
   Bookmark,
+  Check,
   CheckCircle2,
   ChevronDown,
+  Crown,
+  FolderHeart,
   Headphones,
   Heart,
   LayoutGrid,
   List,
   Lock,
   PauseCircle,
+  Pencil,
   Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
   Tag,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
@@ -41,6 +46,18 @@ import type {
   RewardLedgerEntry,
 } from '@/src/types/game';
 import type { SocialReaction } from '@/src/types/friends';
+import {
+  MAX_COLLECTION_NAME_LENGTH,
+  SUGGESTED_SHELF_COLLECTIONS,
+  type BookReadingNote,
+  type ReadingNoteKind,
+  type ShelfCollection,
+} from '@/src/engine/libraryPremiumExtras';
+import {
+  canUseShelfCollections,
+  type PremiumFeatureKey,
+  type UserPlanTier,
+} from '@/src/types/plan';
 import { BookCategoryField } from './library/BookCategoryField';
 import { BookCoverArtwork } from './library/BookCoverArtwork';
 import { BookCoverSelector } from './library/BookCoverSelector';
@@ -95,6 +112,31 @@ interface LibraryViewProps {
   initialSharedOnly?: boolean;
   initialSearchQuery?: string;
   initialSortBy?: LibrarySortOption;
+  initialCollectionFilter?: string;
+  planTier?: UserPlanTier;
+  collections?: ShelfCollection[];
+  bookNotesByBookId?: Record<string, BookReadingNote[]>;
+  onCreateCollection?: (
+    name: string,
+    options?: { initialBookId?: string }
+  ) => { ok: boolean; error?: string } | void;
+  onRenameCollection?: (
+    collectionId: string,
+    name: string
+  ) => { ok: boolean; error?: string } | void;
+  onDeleteCollection?: (collectionId: string) => void;
+  onToggleBookCollection?: (collectionId: string, bookId: string) => void;
+  onAddReadingNote?: (
+    bookId: string,
+    input: { kind: ReadingNoteKind; text: string; page?: number | null }
+  ) => { ok: boolean; error?: string } | void;
+  onUpdateReadingNote?: (
+    bookId: string,
+    noteId: string,
+    patch: { kind: ReadingNoteKind; text: string; page?: number | null }
+  ) => { ok: boolean; error?: string } | void;
+  onDeleteReadingNote?: (bookId: string, noteId: string) => void;
+  onRequestPremium?: (feature: PremiumFeatureKey, contextLabel?: string) => void;
   onAddBook: (input: AddBookFormInput) => void;
   onUpdateBook: (bookId: string, patch: BookUpdatePatch) => void;
   onCompleteBook: (bookId: string) => void;
@@ -135,6 +177,18 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   initialSharedOnly = false,
   initialSearchQuery = '',
   initialSortBy = 'updated_desc',
+  initialCollectionFilter = 'all',
+  planTier = 'free',
+  collections = [],
+  bookNotesByBookId = {},
+  onCreateCollection,
+  onRenameCollection,
+  onDeleteCollection,
+  onToggleBookCollection,
+  onAddReadingNote,
+  onUpdateReadingNote,
+  onDeleteReadingNote,
+  onRequestPremium,
   onAddBook,
   onUpdateBook,
   onCompleteBook,
@@ -148,8 +202,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const [sharedOnly, setSharedOnly] = useState<boolean>(initialSharedOnly);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState<LibrarySortOption>(initialSortBy);
+  const [collectionFilter, setCollectionFilter] = useState<string>(initialCollectionFilter);
   const [openedBookId, setOpenedBookId] = useState<string | null>(initialOpenedBookId);
   const [showAddForm, setShowAddForm] = useState(false);
+
+  // Premium shelf collections inline form state
+  const isPremiumCollectionsUnlocked = canUseShelfCollections(planTier);
+  const [showCreateCollectionForm, setShowCreateCollectionForm] = useState(false);
+  const [newCollectionName, setNewCollectionName] = useState('');
+  const [collectionFormError, setCollectionFormError] = useState<string | null>(null);
+  const [renamingCollectionId, setRenamingCollectionId] = useState<string | null>(null);
+  const [renameCollectionInput, setRenameCollectionInput] = useState('');
+  const [renameCollectionError, setRenameCollectionError] = useState<string | null>(null);
+  const [confirmDeleteCollectionId, setConfirmDeleteCollectionId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!initialOpenedBookId) return;
@@ -214,18 +279,35 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     [books]
   );
 
-  const filteredBooks = useMemo(
-    () =>
-      filterAndSortBooks(books, {
-        statusFilter,
-        categoryFilter,
-        formatFilter,
-        sharedOnly,
-        searchQuery,
-        sortBy,
-      }),
-    [books, statusFilter, categoryFilter, formatFilter, sharedOnly, searchQuery, sortBy]
-  );
+  const bookIdsSet = useMemo(() => new Set(books.map((b) => b.id)), [books]);
+
+  const activeCollection = useMemo(() => {
+    if (!isPremiumCollectionsUnlocked || collectionFilter === 'all') return null;
+    return collections.find((col) => col.id === collectionFilter) ?? null;
+  }, [isPremiumCollectionsUnlocked, collectionFilter, collections]);
+
+  const filteredBooks = useMemo(() => {
+    const baseFiltered = filterAndSortBooks(books, {
+      statusFilter,
+      categoryFilter,
+      formatFilter,
+      sharedOnly,
+      searchQuery,
+      sortBy,
+    });
+    if (!activeCollection) return baseFiltered;
+    const allowedIds = new Set(activeCollection.bookIds);
+    return baseFiltered.filter((book) => allowedIds.has(book.id));
+  }, [
+    books,
+    statusFilter,
+    categoryFilter,
+    formatFilter,
+    sharedOnly,
+    searchQuery,
+    sortBy,
+    activeCollection,
+  ]);
 
   const openedBook = useMemo(
     () => (openedBookId ? books.find((b) => b.id === openedBookId) ?? null : null),
@@ -242,6 +324,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     (categoryFilter !== 'all' ? 1 : 0) +
     (formatFilter !== 'all' ? 1 : 0) +
     (sharedOnly ? 1 : 0) +
+    (activeCollection ? 1 : 0) +
     (searchQuery.trim().length > 0 ? 1 : 0);
 
   const hasCustomSort = sortBy !== 'updated_desc';
@@ -349,7 +432,53 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     setCategoryFilter('all');
     setFormatFilter('all');
     setSharedOnly(false);
+    setCollectionFilter('all');
     setSearchQuery('');
+  };
+
+  const handleSubmitCreateCollection = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isPremiumCollectionsUnlocked) {
+      onRequestPremium?.('library_collections');
+      return;
+    }
+    const result = onCreateCollection?.(newCollectionName);
+    if (result && !result.ok) {
+      setCollectionFormError(result.error ?? 'Não foi possível criar a coleção.');
+      return;
+    }
+    setNewCollectionName('');
+    setCollectionFormError(null);
+    setShowCreateCollectionForm(false);
+  };
+
+  const handleStartRenameCollection = (col: ShelfCollection) => {
+    setRenamingCollectionId(col.id);
+    setRenameCollectionInput(col.name);
+    setRenameCollectionError(null);
+    setConfirmDeleteCollectionId(null);
+  };
+
+  const handleSubmitRenameCollection = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renamingCollectionId) return;
+    const result = onRenameCollection?.(renamingCollectionId, renameCollectionInput);
+    if (result && !result.ok) {
+      setRenameCollectionError(result.error ?? 'Não foi possível renomear a coleção.');
+      return;
+    }
+    setRenamingCollectionId(null);
+    setRenameCollectionInput('');
+    setRenameCollectionError(null);
+  };
+
+  const handleConfirmDeleteCollection = (collectionId: string) => {
+    onDeleteCollection?.(collectionId);
+    if (collectionFilter === collectionId) {
+      setCollectionFilter('all');
+    }
+    setConfirmDeleteCollectionId(null);
+    setRenamingCollectionId(null);
   };
 
   const activeStatusLabel = useMemo(
@@ -364,9 +493,18 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     else if (formatFilter === 'audiobook') parts.push('Audiolivro');
     if (categoryFilter !== 'all') parts.push(categoryFilter);
     if (sharedOnly) parts.push('Compartilhados com amigos e clubes');
+    if (activeCollection) parts.push(`Coleção: ${activeCollection.name}`);
     if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
     return parts;
-  }, [statusFilter, activeStatusLabel, formatFilter, categoryFilter, sharedOnly, searchQuery]);
+  }, [
+    statusFilter,
+    activeStatusLabel,
+    formatFilter,
+    categoryFilter,
+    sharedOnly,
+    activeCollection,
+    searchQuery,
+  ]);
 
   return (
     <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip">
@@ -621,6 +759,287 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     {counts.shared}
                   </span>
                 </button>
+              </div>
+
+              {/* Coleções Temáticas Personalizadas dentro de Filtrar (Exclusivo Premium) */}
+              <div
+                data-testid="library-collections-bar"
+                aria-label="Coleções personalizadas da estante"
+                className="mt-2.5 pt-2.5 border-t border-[#231B15]/12"
+              >
+                {isPremiumCollectionsUnlocked ? (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5C4C40] mr-1">
+                        <FolderHeart className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                        <span>Coleções</span>
+                      </span>
+
+                      <button
+                        type="button"
+                        data-testid="library-collection-chip-all"
+                        aria-pressed={!activeCollection}
+                        onClick={() => {
+                          setCollectionFilter('all');
+                          setRenamingCollectionId(null);
+                          setConfirmDeleteCollectionId(null);
+                        }}
+                        className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          !activeCollection
+                            ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
+                            : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                        }`}
+                      >
+                        <span>Todas</span>
+                        <span className="font-mono text-[10px] opacity-80 tabular-nums">
+                          {books.length}
+                        </span>
+                      </button>
+
+                      {collections.map((col) => {
+                        const isActive = activeCollection?.id === col.id;
+                        const colBookCount = col.bookIds.filter((id) => bookIdsSet.has(id)).length;
+                        return (
+                          <button
+                            key={col.id}
+                            type="button"
+                            data-testid={`library-collection-chip-${col.id}`}
+                            aria-pressed={isActive}
+                            onClick={() => {
+                              setCollectionFilter(isActive ? 'all' : col.id);
+                              setRenamingCollectionId(null);
+                              setConfirmDeleteCollectionId(null);
+                            }}
+                            className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                              isActive
+                                ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                            }`}
+                          >
+                            <span className="truncate max-w-[180px]">{col.name}</span>
+                            <span
+                              className={`font-mono text-[10px] tabular-nums ${
+                                isActive ? 'text-[#F5CE52]' : 'text-[#6B5B4E]'
+                              }`}
+                            >
+                              {colBookCount}
+                            </span>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        data-testid="library-create-collection-btn"
+                        onClick={() => {
+                          setShowCreateCollectionForm((prev) => !prev);
+                          setCollectionFormError(null);
+                        }}
+                        className="min-h-[30px] px-2.5 py-1 rounded-xl border border-dashed border-[#145338]/55 bg-[#FAF5E8]/80 hover:bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Nova lista</span>
+                      </button>
+                    </div>
+
+                    {collections.length === 0 && !showCreateCollectionForm && (
+                      <p className="text-[11px] text-[#5C4C40] leading-snug">
+                        Crie listas temáticas (ex.: Clássicos de 2026, Para ler com calma) e associe cada livro a quantas coleções quiser sem duplicar na estante.
+                      </p>
+                    )}
+
+                    {showCreateCollectionForm && (
+                      <form
+                        data-testid="library-create-collection-form"
+                        onSubmit={handleSubmitCreateCollection}
+                        className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-2.5 space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            data-testid="library-create-collection-input"
+                            value={newCollectionName}
+                            onChange={(e) => {
+                              setNewCollectionName(e.target.value);
+                              if (collectionFormError) setCollectionFormError(null);
+                            }}
+                            maxLength={MAX_COLLECTION_NAME_LENGTH}
+                            placeholder="Ex.: Clássicos de 2026, Para ler com calma..."
+                            aria-label="Nome da nova coleção"
+                            className="flex-1 min-w-[180px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15]"
+                          />
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="submit"
+                              className="min-h-[34px] px-3 py-1 rounded-lg bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] text-xs font-bold cursor-pointer"
+                            >
+                              Criar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowCreateCollectionForm(false);
+                                setNewCollectionName('');
+                                setCollectionFormError(null);
+                              }}
+                              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+
+                        {collections.length === 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-bold text-[#6B5B4E]">Sugestões:</span>
+                            {SUGGESTED_SHELF_COLLECTIONS.map((suggestion) => (
+                              <button
+                                key={suggestion}
+                                type="button"
+                                onClick={() => {
+                                  setNewCollectionName(suggestion);
+                                  setCollectionFormError(null);
+                                }}
+                                className="px-2 py-0.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F5CE52]/35 border border-[#231B15]/15 text-[11px] font-semibold text-[#231B15] cursor-pointer"
+                              >
+                                {suggestion}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {collectionFormError && (
+                          <p className="text-[11px] font-bold text-[#B83220]">{collectionFormError}</p>
+                        )}
+                      </form>
+                    )}
+
+                    {activeCollection && (
+                      <div
+                        data-testid="library-active-collection-actions"
+                        className="pt-2 border-t border-[#231B15]/12 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        {renamingCollectionId === activeCollection.id ? (
+                          <form
+                            onSubmit={handleSubmitRenameCollection}
+                            className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0"
+                          >
+                            <input
+                              type="text"
+                              data-testid="library-rename-collection-input"
+                              value={renameCollectionInput}
+                              onChange={(e) => {
+                                setRenameCollectionInput(e.target.value);
+                                if (renameCollectionError) setRenameCollectionError(null);
+                              }}
+                              maxLength={MAX_COLLECTION_NAME_LENGTH}
+                              aria-label="Novo nome da coleção"
+                              className="flex-1 min-w-[160px] min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-[#145338] focus:outline-none text-xs font-bold text-[#231B15]"
+                            />
+                            <button
+                              type="submit"
+                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#145338] text-[#FAF5E8] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Salvar</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRenamingCollectionId(null);
+                                setRenameCollectionError(null);
+                              }}
+                              className="min-h-[32px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                            {renameCollectionError && (
+                              <span className="w-full text-[11px] font-bold text-[#B83220]">
+                                {renameCollectionError}
+                              </span>
+                            )}
+                          </form>
+                        ) : confirmDeleteCollectionId === activeCollection.id ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-xs font-semibold text-[#5C4C40]">
+                              Excluir lista <strong>"{activeCollection.name}"</strong>? Os livros continuam na sua estante.
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                data-testid="library-confirm-delete-collection-btn"
+                                onClick={() => handleConfirmDeleteCollection(activeCollection.id)}
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[#B83220] text-[#FAF5E8] text-xs font-bold cursor-pointer"
+                              >
+                                Excluir lista
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteCollectionId(null)}
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="text-xs text-[#5C4C40]">
+                              Filtrando pela lista{' '}
+                              <strong className="text-[#231B15]">{activeCollection.name}</strong>{' '}
+                              <span className="text-[11px] text-[#6B5B4E]">
+                                (abra um livro para incluir ou remover desta coleção)
+                              </span>
+                            </p>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                data-testid="library-rename-collection-btn"
+                                onClick={() => handleStartRenameCollection(activeCollection)}
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:border-[#145338] text-[#231B15] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" aria-hidden="true" />
+                                <span>Renomear</span>
+                              </button>
+                              <button
+                                type="button"
+                                data-testid="library-delete-collection-btn"
+                                onClick={() => setConfirmDeleteCollectionId(activeCollection.id)}
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#B83220]/30 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                <span>Excluir</span>
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FolderHeart className="w-4 h-4 text-[#8A5A00] shrink-0" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[#231B15] leading-tight">
+                          Listas e coleções personalizadas
+                        </p>
+                        <p className="text-[11px] text-[#5C4C40] leading-snug">
+                          Agrupe livros em coleções temáticas sem duplicar na estante.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="library-collections-premium-cta"
+                      onClick={() => onRequestPremium?.('library_collections')}
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer shrink-0 transition-colors"
+                    >
+                      <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Liberar no Premium</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1199,6 +1618,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           hasActiveClub={hasActiveClub}
           activeClubName={activeClubName}
           bookReactions={bookReactionsByBookId[openedBook.id] ?? []}
+          planTier={planTier}
+          collections={collections}
+          bookNotes={bookNotesByBookId[openedBook.id] ?? []}
+          onCreateCollection={onCreateCollection}
+          onToggleBookCollection={onToggleBookCollection}
+          onAddReadingNote={onAddReadingNote}
+          onUpdateReadingNote={onUpdateReadingNote}
+          onDeleteReadingNote={onDeleteReadingNote}
+          onRequestPremium={onRequestPremium}
           onClose={() => setOpenedBookId(null)}
           onUpdateBook={onUpdateBook}
           onCompleteBook={onCompleteBook}

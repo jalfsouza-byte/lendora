@@ -3,7 +3,7 @@ import { ExternalLink, ShieldCheck, Sparkles, X } from 'lucide-react';
 
 export type PrivacyBetaTab = 'beta' | 'privacy';
 
-export const LENDORA_SUPPORT_WHATSAPP_URL = 'https://wa.me/5531994403707';
+export const LENDORA_SUPPORT_WHATSAPP_URL = 'https://wa.me/5531992026435';
 
 interface PrivacyBetaModalProps {
   isOpen: boolean;

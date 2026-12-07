@@ -943,17 +943,64 @@ export function groupReceivedBookReactionsByBookId(params: {
   return byBookId;
 }
 
-export function countUnreadSocialReactions(
+/**
+ * Computes the timestamp threshold when marking all currently loaded reactions as seen.
+ * Takes the maximum of `nowMs` and every valid reaction `createdAt` so minor clock skew
+ * between Firestore server timestamps and the client clock never leaves items stuck unread.
+ */
+export function computeMarkAllReactionsSeenMs(
   reactions: SocialReaction[],
-  lastSeenMs: number
+  nowMs: number = Date.now()
 ): number {
-  if (!reactions.length) return 0;
-  let count = 0;
+  let threshold = Number.isFinite(nowMs) && nowMs > 0 ? nowMs : Date.now();
   for (const r of reactions) {
     const ms = Date.parse(r.createdAt);
-    if (Number.isFinite(ms) && ms > lastSeenMs) {
-      count += 1;
+    if (Number.isFinite(ms) && ms > threshold) {
+      threshold = ms;
     }
   }
-  return count;
+  return threshold;
+}
+
+/**
+ * Filters received social reactions to only those that have NOT been marked as seen
+ * (neither older/equal to `lastSeenMs` nor individually dismissed in `dismissedIds`).
+ * Keeps the underlying `ownSocialReactions` collection intact for feed cards & books.
+ */
+export function filterUnreadSocialReactions(
+  reactions: SocialReaction[],
+  lastSeenMs: number,
+  dismissedIds?: ReadonlySet<string> | readonly string[]
+): SocialReaction[] {
+  if (!reactions.length) return [];
+  const dismissedSet =
+    dismissedIds instanceof Set
+      ? dismissedIds
+      : Array.isArray(dismissedIds) && dismissedIds.length > 0
+        ? new Set(dismissedIds)
+        : null;
+  const safeLastSeenMs =
+    Number.isFinite(lastSeenMs) && lastSeenMs > 0 ? lastSeenMs : 0;
+
+  const unread: SocialReaction[] = [];
+  for (const r of reactions) {
+    if (dismissedSet && dismissedSet.has(r.id)) continue;
+    const ms = Date.parse(r.createdAt);
+    if (Number.isFinite(ms)) {
+      if (ms > safeLastSeenMs) {
+        unread.push(r);
+      }
+    } else if (safeLastSeenMs === 0) {
+      unread.push(r);
+    }
+  }
+  return unread;
+}
+
+export function countUnreadSocialReactions(
+  reactions: SocialReaction[],
+  lastSeenMs: number,
+  dismissedIds?: ReadonlySet<string> | readonly string[]
+): number {
+  return filterUnreadSocialReactions(reactions, lastSeenMs, dismissedIds).length;
 }
