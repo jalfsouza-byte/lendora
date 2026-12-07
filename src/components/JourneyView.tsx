@@ -1704,7 +1704,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
 
               {!isExpanded ? (
                 <div
-                  className="relative overflow-hidden px-4 py-3 rounded-b-[14px] flex items-center justify-between gap-3 text-xs text-[#5C4C40] dark:text-[#C9C0AE]"
+                  className="relative overflow-hidden px-4 py-3 rounded-b-[14px] bg-[#FAF5E8] dark:bg-[#181F1B] flex items-center justify-between gap-3 text-xs text-[#5C4C40] dark:text-[#C9C0AE]"
                   style={{
                     backgroundImage: `radial-gradient(ellipse 65% 110% at 88% 50%, ${
                       getTerritoryAtmosphereTheme(territory.id).warmGlow

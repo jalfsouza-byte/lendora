@@ -486,7 +486,7 @@ export const ClubChallengeBlock: React.FC<ClubChallengeBlockProps> = ({
       {showWeeklySection && (
       <div
         data-weekly-source-mode={challenge.sourceMode}
-        className="p-3.5 sm:p-4 space-y-3 bg-gradient-to-b from-[#F2EBD9] via-[#FAF5E8] to-[#FAF5E8]"
+        className="p-3.5 sm:p-4 space-y-3 bg-gradient-to-b from-[#F2EBD9] via-[#FAF5E8] to-[#FAF5E8] dark:from-[#1B221E] dark:via-[#181F1B] dark:to-[#151B17]"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
