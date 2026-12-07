@@ -1088,7 +1088,7 @@ export const TerritoryAtmosphereBackdrop: React.FC<
         ))}
 
         {/* Continuous bottom blend covers trailing chest area without a flat horizontal seam */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent via-[#FAF5E8]/80 to-[#FAF5E8] dark:via-[#181F1B]/80 dark:to-[#181F1B]" />
+        <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-b from-transparent via-[#FAF5E8]/85 to-[#FAF5E8] dark:via-[#181F1B]/95 dark:to-[#181F1B]" />
         {/* Soft center-corridor veil keeps trail tiles, numbers & mascots effortlessly legible */}
         <div
           className="absolute inset-0"

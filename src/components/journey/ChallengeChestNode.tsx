@@ -308,6 +308,7 @@ export const ChallengeChestConnector: React.FC<ChallengeChestConnectorProps> = (
           d={bridgePathD}
           fill="none"
           stroke="#F2EBD9"
+          className="dark:stroke-[#232D27]"
           strokeWidth="14"
           strokeLinecap="round"
           strokeLinejoin="round"
