@@ -1597,6 +1597,26 @@ export default function App() {
   // Etapa S3: Hydrate own readerDirectory & subscribe to own friendRequests and friendships
   useEffect(() => {
     const uid = cloudUser?.uid;
+    if (uid && typeof window !== "undefined") {
+      try {
+        const sSeen = window.localStorage.getItem(`lendora_social_reactions_seen_ms_v1:${uid}`);
+        const pSeen = sSeen ? Number(sSeen) : 0;
+        if (Number.isFinite(pSeen) && pSeen > 0) {
+          setSocialReactionsLastSeenMs((prev) => Math.max(prev, pSeen));
+        }
+      } catch {}
+      try {
+        const sDis = window.localStorage.getItem(`lendora_social_reactions_dismissed_v1:${uid}`);
+        const pDis = sDis ? JSON.parse(sDis) : [];
+        if (Array.isArray(pDis)) {
+          const ids = pDis.filter((x) => typeof x === "string" && x.length > 0).slice(-120);
+          setDismissedSocialReactionIds((prev) => Array.from(new Set([...prev, ...ids])).slice(-120));
+        }
+      } catch {}
+    } else if (!uid) {
+      setSocialReactionsLastSeenMs(0);
+      setDismissedSocialReactionIds([]);
+    }
     if (!uid || !cloudUser?.emailVerified || !friendsCloudReady) {
       setFriendDirectoryEntry(null);
       setFriendDirectoryLoadedForUid(null);
@@ -1604,8 +1624,6 @@ export default function App() {
       setFriendships([]);
       setFriendsProgressByUid({});
       setOwnSocialReactions([]);
-      setSocialReactionsLastSeenMs(0);
-      setDismissedSocialReactionIds([]);
       lastFriendProgressFingerprintRef.current = null;
       lastFriendBooksFingerprintRef.current = null;
       return;
