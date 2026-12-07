@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   COIN_COSMETIC_CATALOG,
   COIN_REWARDS_CONFIG,
@@ -52,11 +54,15 @@ import {
 import {
   buildFriendReferralCreatePayload,
   buildFriendReferralQualifyPatch,
+  buildReferralInviteUrl,
   buildReferralShareMessage,
+  extractReferralCodeFromUrl,
   parseFriendReferralDoc,
+  resolveSafePrefillReferralCode,
   summarizeFriendReferrals,
   validateReferralRegistrationInput,
 } from '@/src/firebase/referralHelpers';
+import { ProfileView } from '@/src/components/ProfileView';
 import {
   BOARD_CHALLENGE_CHESTS,
   BOARD_TILES,
@@ -2234,12 +2240,39 @@ test('Friend referral eligibility: strictly requires >= 10 min completed session
   assert.equal(summary.pendingCount, 1);
   assert.deepEqual(summary.qualifiedNicknames, ['Bruno Leitor']);
 
+  const inviteUrlA = buildReferralInviteUrl(
+    'ld-abcd-1234',
+    'https://lendora.app/?foo=bar#section'
+  );
+  const inviteUrlB = buildReferralInviteUrl(
+    'LD-ABCD-1234',
+    'https://lendora.app/'
+  );
+  assert.equal(inviteUrlA, 'https://lendora.app/?ref=LD-ABCD-1234');
+  assert.equal(inviteUrlA, inviteUrlB);
+  assert.equal(extractReferralCodeFromUrl(inviteUrlA), 'LD-ABCD-1234');
+  assert.equal(
+    extractReferralCodeFromUrl('https://lendora.app/?ref=bad'),
+    null
+  );
+
+  // Safe prefill allows valid external referral code and strictly blocks self-referral
+  assert.equal(
+    resolveSafePrefillReferralCode('LD-ABCD-1234', 'LD-WXYZ-9876'),
+    'LD-ABCD-1234'
+  );
+  assert.equal(
+    resolveSafePrefillReferralCode('LD-ABCD-1234', 'LD-ABCD-1234'),
+    ''
+  );
+
   const shareMsg = buildReferralShareMessage('LD-ABCD-1234', 'https://lendora.app');
   assert.match(shareMsg, /LD-ABCD-1234/);
-  assert.match(shareMsg, /\?ref=LD-ABCD-1234/);
+  assert.match(shareMsg, /https:\/\/lendora\.app\/\?ref=LD-ABCD-1234/);
+  assert.match(shareMsg, /Perfil/);
 });
 
-test('Friend referral architecture: strictly on-demand (zero listeners/polling), hardened firestore.rules, blueprint & CoinShopModal UI', () => {
+test('Friend referral architecture & ProfileView placement: bottom of ProfileView, removed from CoinShopModal, stable invite link even after 500 coins, strictly on-demand, and 19-key v6 intact', () => {
   const serviceSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/firebase/referralService.ts'),
     'utf8'
@@ -2262,7 +2295,6 @@ test('Friend referral architecture: strictly on-demand (zero listeners/polling),
   assert.match(rulesSrc, /request\.resource\.data\.status == 'linked'/);
   assert.match(rulesSrc, /request\.resource\.data\.qualifyingMinutes >= 10/);
   assert.match(rulesSrc, /request\.query\.limit != null\s+&& request\.query\.limit <= 10/);
-  // users/{userId} remains strictly owner-only
   assert.match(rulesSrc, /match \/users\/\{userId\}\s*\{\s*allow get: if isOwner\(userId\);/);
 
   const blueprint = JSON.parse(
@@ -2271,15 +2303,141 @@ test('Friend referral architecture: strictly on-demand (zero listeners/polling),
   assert.ok(blueprint.entities.FriendReferral);
   assert.ok(blueprint.firestore['/friendReferrals/{referredUid}']);
 
+  // Removed from CoinShopModal
   const modalSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/coins/CoinShopModal.tsx'),
     'utf8'
   );
-  assert.match(modalSrc, /data-testid="coin-referral-section"/);
-  assert.match(modalSrc, /data-testid="coin-referral-check-btn"/);
-  assert.match(modalSrc, /Verificar convites/);
-  assert.match(modalSrc, /150 \+ 150 \+ 200/);
+  assert.equal(modalSrc.includes('coin-referral-section'), false);
+  assert.equal(modalSrc.includes('coin-referral-check-btn'), false);
+  assert.equal(modalSrc.includes('coin-referral-redeem-box'), false);
+
+  // Strictly on-demand inside ProfileView (never called in useEffect or interval)
+  const profileSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProfileView.tsx'),
+    'utf8'
+  );
+  assert.match(profileSrc, /data-testid="profile-referral-section"/);
+  assert.match(profileSrc, /data-testid="profile-referral-check-btn"/);
+  assert.match(profileSrc, /onClick=\{\(\) => onCheckReferrals\?\.\(\)\}/);
+  assert.equal(/useEffect\([\s\S]{0,160}onCheckReferrals/.test(profileSrc), false);
+
+  // Component SSR render test: referral block appears at the bottom of ProfileView
+  const save = createDefaultSaveData('u_ref_profile');
+  assert.equal(save.version, 6);
+  assert.equal(Object.keys(save).length, 19);
+
+  // Even after all 3 milestones (500 coins) are claimed, code + invite link stay identical and visible
+  const fullWallet = reconcileFriendReferralMilestones(
+    createDefaultCoinWallet('u_ref_profile'),
+    3
+  ).nextWallet;
+  assert.equal(fullWallet.balance, 500);
+
+  const stableCode = 'LD-ALIC-2026';
+  const stableInviteUrl = buildReferralInviteUrl(stableCode, 'https://lendora.app');
+
+  const htmlWithExternalPrefill = renderToStaticMarkup(
+    React.createElement(ProfileView, {
+      saveData: save,
+      hasActiveMission: false,
+      hasPreDemoBackup: false,
+      cloudUser: {
+        uid: 'u_ref_profile',
+        displayName: 'Alice',
+        email: 'alice@example.com',
+        photoURL: null,
+        emailVerified: true,
+      },
+      cloudStatus: 'synced',
+      cloudError: null,
+      cloudRevision: 2,
+      cloudMigratedFromLocal: false,
+      lastSyncedAt: '2026-08-02T12:00:00.000Z',
+      authBusy: false,
+      showRedirectFallback: false,
+      onSignInGoogle: () => {},
+      onSignInGoogleRedirect: () => {},
+      onSignOutGoogle: () => {},
+      onRetryCloudSync: () => {},
+      onReloadFromCloud: () => {},
+      onOpenCloudImport: () => {},
+      onUpdateProfile: () => {},
+      onRestorePreDemo: () => {},
+      onImportSave: () => true,
+      onResetAdventure: () => {},
+      coinWallet: fullWallet,
+      ownReferralCode: stableCode,
+      ownReferralInviteUrl: stableInviteUrl,
+      initialReferralCode: 'LD-FRND-7788',
+      onCheckReferrals: () => {},
+      onRegisterReferralCode: async () => ({ ok: true, message: 'OK' }),
+      onCopyReferralCode: () => {},
+      onCopyReferralLink: () => {},
+      onShareReferralCode: () => {},
+    })
+  );
+
+  const saveButtonPos = htmlWithExternalPrefill.indexOf('data-testid="profile-save-identity"');
+  const referralSectionPos = htmlWithExternalPrefill.indexOf('data-testid="profile-referral-section"');
+  assert.ok(saveButtonPos > 0, 'ProfileView should render Salvar Perfil button');
+  assert.ok(referralSectionPos > saveButtonPos, 'Referral section must appear at the end of ProfileView, after Salvar Perfil');
+  assert.match(htmlWithExternalPrefill, /Indique amigos leitores/);
+  assert.match(htmlWithExternalPrefill, /150 \+ 150 \+ 200/);
+  assert.match(htmlWithExternalPrefill, /500\/500/);
+  assert.match(htmlWithExternalPrefill, /LD-ALIC-2026/);
+  assert.match(htmlWithExternalPrefill, /https:\/\/lendora\.app\/\?ref=LD-ALIC-2026/);
+  assert.match(htmlWithExternalPrefill, /data-testid="profile-referral-check-btn"/);
+  assert.match(htmlWithExternalPrefill, /Veio por indicação\? Vincule o código do seu amigo:/);
+  assert.equal(htmlWithExternalPrefill.includes('sem moedas antecipadas'), false);
+  // External referral code from invite link is safely pre-filled
+  assert.match(htmlWithExternalPrefill, /value="LD-FRND-7788"/);
+
+  // Self-referral prefill via own invite link is strictly blocked in ProfileView
+  const htmlWithSelfPrefill = renderToStaticMarkup(
+    React.createElement(ProfileView, {
+      saveData: save,
+      hasActiveMission: false,
+      hasPreDemoBackup: false,
+      cloudUser: {
+        uid: 'u_ref_profile',
+        displayName: 'Alice',
+        email: 'alice@example.com',
+        photoURL: null,
+        emailVerified: true,
+      },
+      cloudStatus: 'synced',
+      cloudError: null,
+      cloudRevision: 2,
+      cloudMigratedFromLocal: false,
+      lastSyncedAt: '2026-08-02T12:00:00.000Z',
+      authBusy: false,
+      showRedirectFallback: false,
+      onSignInGoogle: () => {},
+      onSignInGoogleRedirect: () => {},
+      onSignOutGoogle: () => {},
+      onRetryCloudSync: () => {},
+      onReloadFromCloud: () => {},
+      onOpenCloudImport: () => {},
+      onUpdateProfile: () => {},
+      onRestorePreDemo: () => {},
+      onImportSave: () => true,
+      onResetAdventure: () => {},
+      coinWallet: createDefaultCoinWallet('u_ref_profile'),
+      ownReferralCode: stableCode,
+      ownReferralInviteUrl: stableInviteUrl,
+      initialReferralCode: stableCode,
+      onCheckReferrals: () => {},
+      onRegisterReferralCode: async () => ({ ok: false, message: 'Self blocked' }),
+    })
+  );
+  assert.equal(
+    htmlWithSelfPrefill.includes(`value="${stableCode}"`),
+    false,
+    'Own referral code must never be pre-filled into the referred-friend input'
+  );
 });
+
 
 
 

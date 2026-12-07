@@ -1370,7 +1370,7 @@ export const CollectorAccessoryBadge: React.FC<{
     <span
       data-testid={`collector-accessory-${accessoryId}`}
       title={def.name}
-      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15]"
+      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]"
     >
       <MascotAccessoryGlyph accessoryId={def.id} className={iconSize} />
       {showLabel && <span className="truncate">{def.name}</span>}

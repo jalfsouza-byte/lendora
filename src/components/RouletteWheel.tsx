@@ -247,7 +247,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
 
           {/* Mahogany & Brass Roulette Bezel */}
           <div
-            className="relative w-30 h-30 xl:w-[138px] xl:h-[138px] rounded-full border-[3px] border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-1.5 shadow-[0_4px_0_#231915]"
+            className="relative w-30 h-30 xl:w-[138px] xl:h-[138px] rounded-full border-[3px] border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-1.5 shadow-[0_4px_0_#231915] dark:border-[#64766B] dark:shadow-[0_4px_0_#080B09]"
           >
             <svg
               viewBox="0 0 200 200"
@@ -334,10 +334,10 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               disabled={isSpinning}
               title="Girar Roleta de Missões"
               aria-label="Girar Roleta de Missões"
-              className="absolute inset-0 m-auto w-10 h-10 xl:w-11 xl:h-11 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_2px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer"
+              className="absolute inset-0 m-auto w-10 h-10 xl:w-11 xl:h-11 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_2px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer dark:bg-[#1E2621] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
             >
               <RotateCw
-                className={`w-4 h-4 xl:w-5 xl:h-5 text-[#231915] ${
+                className={`w-4 h-4 xl:w-5 xl:h-5 text-[#231915] dark:text-[#F5EFE1] ${
                   isSpinning ? 'animate-spin' : ''
                 }`}
               />
@@ -357,7 +357,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               }`}
             >
               <div
-                className="px-2.5 py-1 border-b-2 border-[#231915] flex items-center justify-between gap-1.5 text-[#fdf9ef]"
+                className="px-2.5 py-1 border-b-2 border-[#231915] flex items-center justify-between gap-1.5 text-[#fdf9ef] dark:border-[#64766B]"
                 style={{ backgroundColor: categoryMeta?.color ?? '#187a4e' }}
               >
                 <span className="flex items-center gap-1 text-[10px] font-bold truncate">
@@ -379,21 +379,21 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                   <span
                     className={
                       missionStatusLabel === 'Concluída'
-                        ? 'text-[#187a4e]'
+                        ? 'text-[#187a4e] dark:text-[#62D39A]'
                         : missionStatusLabel === 'Pausada'
-                        ? 'text-[#b45309]'
-                        : 'text-[#1f56d6]'
+                        ? 'text-[#b45309] dark:text-[#F7D463]'
+                        : 'text-[#1f56d6] dark:text-[#82B7FF]'
                     }
                   >
                     {missionStatusLabel}
                   </span>
                   {selectedBook && (
-                    <span className="text-[#554238] truncate max-w-[140px]">
+                    <span className="text-[#554238] truncate max-w-[140px] dark:text-[#C9C0AE]">
                       · {selectedBook.title}
                     </span>
                   )}
                 </div>
-                <p className="font-display font-bold text-[13px] leading-tight text-[#231915] truncate mt-0.5">
+                <p className="font-display font-bold text-[13px] leading-tight text-[#231915] truncate mt-0.5 dark:text-[#F5EFE1]">
                   {activeMission.title}
                 </p>
                 <div className="mt-1.5 flex items-center justify-center gap-2">
@@ -410,7 +410,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                         <button
                           type="button"
                           onClick={onOpenFullRoulette}
-                          className="text-[11px] font-bold text-[#1f56d6] underline hover:text-[#231915] px-1.5 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f56d6] cursor-pointer"
+                          className="text-[11px] font-bold text-[#1f56d6] underline hover:text-[#231915] px-1.5 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f56d6] cursor-pointer dark:text-[#82B7FF] dark:hover:text-[#F5EFE1]"
                         >
                           Livro
                         </button>
@@ -446,14 +446,14 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               >
                 {isSpinning ? 'Sorteando...' : 'Girar Roleta'}
               </button>
-              <p className="text-[10.5px] font-semibold text-[#554238] tabular-nums">
+              <p className="text-[10.5px] font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
                 {dailyCount} / {dailyLimit} missões recompensadas hoje
               </p>
               {onOpenFullRoulette && (
                 <button
                   type="button"
                   onClick={onOpenFullRoulette}
-                  className="text-[10.5px] font-bold text-[#1f56d6] underline hover:text-[#231915] cursor-pointer"
+                  className="text-[10.5px] font-bold text-[#1f56d6] underline hover:text-[#231915] cursor-pointer dark:text-[#82B7FF] dark:hover:text-[#F5EFE1]"
                 >
                   Detalhes da Roleta
                 </button>
@@ -470,15 +470,15 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
 
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#554238] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
           <span>
             Recompensadas hoje:{' '}
-            <strong className="text-[#231915]">
+            <strong className="text-[#231915] dark:text-[#F5EFE1]">
               {dailyCount} / {dailyLimit}
             </strong>
           </span>
           {dailyRemaining === 0 && (
-            <span className="text-[#b45309] font-bold">
+            <span className="text-[#b45309] font-bold dark:text-[#F7D463]">
               Modo leitura livre (+0 casas)
             </span>
           )}
@@ -508,7 +508,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                   strokeWidth="1.5"
                 />
               </svg>
-              <div className="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full border-4 border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-2.5 shadow-[0_6px_0_#231915]">
+              <div className="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full border-4 border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-2.5 shadow-[0_6px_0_#231915] dark:border-[#64766B] dark:shadow-[0_6px_0_#080B09]">
                 <svg
                   viewBox="0 0 240 240"
                   className="w-full h-full rounded-full"
@@ -595,10 +595,10 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                   onClick={handleSpin}
                   disabled={isSpinning}
                   aria-label="Girar roleta de missões"
-                  className="absolute inset-0 m-auto w-14 h-14 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer"
+                  className="absolute inset-0 m-auto w-14 h-14 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer dark:bg-[#1E2621] dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                 >
                   <RotateCw
-                    className={`w-6 h-6 text-[#231915] ${
+                    className={`w-6 h-6 text-[#231915] dark:text-[#F5EFE1] ${
                       isSpinning ? 'animate-spin' : ''
                     }`}
                   />
@@ -626,7 +626,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               }`}
             >
               <div
-                className="px-4 py-3 border-b-2 border-[#231915] flex flex-wrap items-center justify-between gap-2 text-[#fdf9ef]"
+                className="px-4 py-3 border-b-2 border-[#231915] flex flex-wrap items-center justify-between gap-2 text-[#fdf9ef] dark:border-[#64766B]"
                 style={{ backgroundColor: categoryMeta?.color ?? '#187a4e' }}
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -651,17 +651,17 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 space-y-3.5 bg-[#fdf9ef]">
+              <div className="p-4 space-y-3.5 bg-[#fdf9ef] dark:bg-[#1E2621]">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-[#231915] leading-tight">
+                  <h3 className="font-display text-xl font-bold text-[#231915] leading-tight dark:text-[#F5EFE1]">
                     {activeMission.title}
                   </h3>
-                  <span className="text-xs font-bold text-[#1f56d6] shrink-0">
+                  <span className="text-xs font-bold text-[#1f56d6] shrink-0 dark:text-[#82B7FF]">
                     {missionStatusLabel}
                   </span>
                 </div>
 
-                <p className="text-sm text-[#554238] leading-relaxed">
+                <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {activeMission.prompt}
                 </p>
 
@@ -711,7 +711,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                           <button
                             type="button"
                             onClick={onSaveForLater}
-                            className="board-button bg-[#ebdcb9] text-[#231915] px-3 py-2.5 min-h-[44px] rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="board-button bg-[#ebdcb9] text-[#231915] px-3 py-2.5 min-h-[44px] rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                           >
                             <Bookmark className="w-3.5 h-3.5 shrink-0" />
                             <span>Guardar p/ depois</span>
@@ -721,19 +721,19 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                           <button
                             type="button"
                             onClick={onDiscardMission}
-                            className="px-3 py-2.5 min-h-[44px] rounded-xl border-2 border-[#d63628]/70 bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3 py-2.5 min-h-[44px] rounded-xl border-2 border-[#d63628]/70 bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer dark:bg-[#1E2621] dark:text-[#FF8A7A]"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" />
                             <span>Descartar</span>
                           </button>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#554238] text-center">
+                      <p className="text-[11px] text-[#554238] text-center dark:text-[#C9C0AE]">
                         Descartar antes de iniciar não consome sua cota diária nem aplica penalidade.
                         {onPaidRerollRoulette && (
                           <>
                             {' '}Saldo:{' '}
-                            <strong className="tabular-nums text-[#231B15]">
+                            <strong className="tabular-nums text-[#231B15] dark:text-[#F5EFE1]">
                               {coinBalance} moedas
                             </strong>
                             {onOpenCoinShop && (
@@ -742,7 +742,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                                 <button
                                   type="button"
                                   onClick={onOpenCoinShop}
-                                  className="underline font-bold text-[#145338] cursor-pointer"
+                                  className="underline font-bold text-[#145338] cursor-pointer dark:text-[#62D39A]"
                                 >
                                   Loja
                                 </button>
@@ -782,17 +782,17 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="collectible-card rounded-2xl p-5 sm:p-8 parchment-surface">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-[#231915]/15">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-[#231915]/15 dark:border-[#8FA396]/25">
           <div>
-            <p className="text-xs font-bold text-[#d63628]">
+            <p className="text-xs font-bold text-[#d63628] dark:text-[#FF8A7A]">
               Sorteio de Sessão Cronometrada
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1 dark:text-[#F5EFE1]">
               Roleta de Missões Literárias
             </h1>
           </div>
-          <div className="text-sm font-semibold text-[#554238] tabular-nums">
-            Recompensadas hoje: <strong className="text-[#231915]">{dailyCount} / {dailyLimit}</strong>
+          <div className="text-sm font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
+            Recompensadas hoje: <strong className="text-[#231915] dark:text-[#F5EFE1]">{dailyCount} / {dailyLimit}</strong>
             {dailyRemaining === 0 && ' · Modo leitura livre (+0 casas)'}
           </div>
         </div>
@@ -814,7 +814,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               />
               <circle cx="18" cy="8" r="3.5" fill="#f8d35c" stroke="#231915" strokeWidth="1.5" />
             </svg>
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-3 shadow-[0_8px_0_#231915]">
+            <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-[#231915] bg-gradient-to-br from-[#573020] to-[#2e170f] p-3 shadow-[0_8px_0_#231915] dark:border-[#64766B] dark:shadow-[0_8px_0_#080B09]">
               <svg
                 viewBox="0 0 240 240"
                 className="w-full h-full rounded-full"
@@ -907,10 +907,10 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                 onClick={handleSpin}
                 disabled={isSpinning}
                 aria-label="Girar roleta"
-                className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer"
+                className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-[#fdf9ef] border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center hover:bg-[#f8d35c] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] transition-colors cursor-pointer dark:bg-[#1E2621] dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
               >
                 <RotateCw
-                  className={`w-7 h-7 text-[#231915] ${
+                  className={`w-7 h-7 text-[#231915] dark:text-[#F5EFE1] ${
                     isSpinning ? 'animate-spin' : ''
                   }`}
                 />
@@ -950,7 +950,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               >
                 {/* Collectible Card Header Band */}
                 <div
-                  className="px-6 py-3.5 border-b-2 border-[#231915] flex flex-wrap items-center justify-between gap-2 text-[#fdf9ef]"
+                  className="px-6 py-3.5 border-b-2 border-[#231915] flex flex-wrap items-center justify-between gap-2 text-[#fdf9ef] dark:border-[#64766B]"
                   style={{ backgroundColor: categoryMeta?.color ?? '#187a4e' }}
                 >
                   <div className="flex items-center gap-2 text-xs font-bold">
@@ -979,24 +979,24 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
 
                 <div className="p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-display text-2xl font-bold text-[#231915]">
+                    <h2 className="font-display text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                       {activeMission.title}
                     </h2>
                     <span
-                      className={`px-2.5 py-1 rounded-lg border-2 border-[#231915] text-xs font-bold ${
+                      className={`px-2.5 py-1 rounded-lg border-2 border-[#231915] text-xs font-bold dark:border-[#64766B] ${
                         missionStatusLabel === 'Concluída'
                           ? 'bg-[#187a4e] text-[#fdf9ef]'
                           : missionStatusLabel === 'Pausada'
                           ? 'bg-[#f8d35c] text-[#231915]'
                           : missionStatusLabel === 'Em andamento'
                           ? 'bg-[#1f56d6] text-[#fdf9ef]'
-                          : 'bg-[#ebdcb9] text-[#231915]'
+                          : 'bg-[#ebdcb9] text-[#231915] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
                       }`}
                     >
                       {missionStatusLabel}
                     </span>
                   </div>
-                  <p className="text-sm sm:text-base text-[#554238] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                     {activeMission.prompt}
                   </p>
 
@@ -1045,7 +1045,7 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
                             <button
                               type="button"
                               onClick={onDiscardMission}
-                              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl border-2 border-[#d63628]/70 bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl border-2 border-[#d63628]/70 bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer dark:bg-[#1E2621] dark:text-[#FF8A7A]"
                             >
                               <Trash2 className="w-4 h-4 shrink-0" />
                               <span>Descartar sem penalidade</span>
@@ -1078,27 +1078,27 @@ export const RouletteWheel: React.FC<RouletteWheelProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#231915]">
+                <h2 className="font-display text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                   Como a Roleta Funciona
                 </h2>
                 <div className="space-y-3">
                   {GAME_CONFIG.rouletteCategories.map((cat) => (
                     <div
                       key={cat.id}
-                      className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-start gap-3"
+                      className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-start gap-3 dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09]"
                     >
                       <div
-                        className="w-9 h-9 rounded-lg border-2 border-[#231915] text-[#fdf9ef] flex items-center justify-center shrink-0"
+                        className="w-9 h-9 rounded-lg border-2 border-[#231915] text-[#fdf9ef] flex items-center justify-center shrink-0 dark:border-[#64766B]"
                         style={{ backgroundColor: cat.color }}
                       >
                         <MissionCategoryEmblem category={cat.id} className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#231915] tabular-nums">
+                        <p className="text-sm font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                           {cat.shortLabel} · {cat.durationMinutes} min (+{cat.rewardSteps}{' '}
                           {cat.rewardSteps === 1 ? 'casa' : 'casas'})
                         </p>
-                        <p className="text-xs text-[#554238] mt-0.5">
+                        <p className="text-xs text-[#554238] mt-0.5 dark:text-[#C9C0AE]">
                           {cat.description}
                         </p>
                       </div>

@@ -11,6 +11,8 @@ import { PawnAvatar } from '@/src/components/IllustratedIcons';
 import { CloudSyncBadge } from '@/src/components/CloudSyncModals';
 import { LendoraLogo } from '@/src/components/LendoraLogo';
 import { CoinIcon } from '@/src/components/coins/CoinCollectorVisuals';
+import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
+import type { ThemeMode } from '@/src/utils/theme';
 
 interface TopNavProps {
   currentScreen: ScreenId;
@@ -25,6 +27,8 @@ interface TopNavProps {
   cloudErrorCode?: string | null;
   coinBalance?: number;
   onOpenCoinShop?: () => void;
+  themeMode?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -40,6 +44,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   cloudErrorCode = null,
   coinBalance = 0,
   onOpenCoinShop,
+  themeMode = 'light',
+  onToggleTheme,
 }) => {
   const isReadingLocked = Boolean(
     activeMission && activeMission.status === 'running'
@@ -50,7 +56,7 @@ export const TopNav: React.FC<TopNavProps> = ({
     : null;
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 w-full h-[62px] sm:h-[66px] bg-[#FAF5E8] border-b-2 border-[#231B15] shadow-[0_3px_0_rgba(35,27,21,0.12)]">
+    <header className="lg:hidden sticky top-0 z-40 w-full h-[62px] sm:h-[66px] bg-[#FAF5E8] border-b-2 border-[#231B15] shadow-[0_3px_0_rgba(35,27,21,0.12)] dark:bg-[#1B221E] dark:border-[#64766B]">
       {/* Mobile / Tablet Compact Top Bar (< 1024px) */}
       <div className="flex max-w-xl mx-auto px-3 sm:px-5 h-full items-center justify-between gap-2">
         <button
@@ -79,7 +85,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     ? 'Abrir Clube — você recebeu 1 toque de leitura'
                     : `Abrir Clube — você recebeu ${clubNudgeCount} toques de leitura`
                 }
-                className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-0.5 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+                className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-0.5 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#231B15] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:shadow-[0_2px_0_#080B09]"
               >
                 <HandHeart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="tabular-nums hidden sm:inline">
@@ -96,11 +102,20 @@ export const TopNav: React.FC<TopNavProps> = ({
               onClick={onOpenCoinShop}
               aria-label={`Abrir loja de moedas — saldo atual: ${coinBalance} moedas`}
               title={`Loja de moedas (${coinBalance})`}
-              className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] hover:bg-[#F5CE52]/45 text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-0.5 text-[11px] sm:text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+              className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] hover:bg-[#F5CE52]/45 text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-0.5 text-[11px] sm:text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#64766B] dark:bg-[#212A25] dark:text-[#F5EFE1] dark:shadow-[0_2px_0_#080B09]"
             >
               <CoinIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>{coinBalance}</span>
             </button>
+          )}
+
+          {!activeMission && !isReadingLocked && onToggleTheme && (
+            <ThemeToggleButton
+              theme={themeMode}
+              onToggle={onToggleTheme}
+              variant="icon"
+              testId="topnav-theme-toggle"
+            />
           )}
 
           {!activeMission && cloudStatus !== 'signed_out' && (
@@ -145,7 +160,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               isReadingLocked
                 ? 'opacity-50 cursor-not-allowed'
                 : currentScreen === 'profile'
-                ? 'ring-2 ring-[#145338] ring-offset-2 ring-offset-[#FAF5E8] cursor-pointer'
+                ? 'ring-2 ring-[#145338] ring-offset-2 ring-offset-[#FAF5E8] cursor-pointer dark:ring-offset-[#121714]'
                 : 'cursor-pointer active:scale-95'
             }`}
           >

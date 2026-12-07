@@ -1636,7 +1636,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 territoryRefs.current[territory.id] = el;
               }}
               aria-label={`${territory.name} (${territory.rangeLabel})`}
-              className="relative scroll-mt-32 lg:scroll-mt-6 rounded-2xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15] overflow-visible z-0"
+              className="relative scroll-mt-32 lg:scroll-mt-6 rounded-2xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15] overflow-visible z-0 dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09]"
               style={{
                 backgroundColor: territory.surfaceBg,
                 ...(hudTopClearancePx > 0
@@ -1649,7 +1649,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 type="button"
                 onClick={() => toggleTerritoryExpanded(territory.id)}
                 aria-expanded={isExpanded}
-                className="w-full text-left px-4 py-3.5 rounded-t-[14px] border-b-2 border-[#231B15] flex items-center justify-between gap-3 cursor-pointer transition-opacity hover:opacity-95"
+                className="w-full text-left px-4 py-3.5 rounded-t-[14px] border-b-2 border-[#231B15] flex items-center justify-between gap-3 cursor-pointer transition-opacity hover:opacity-95 dark:border-[#64766B]"
                 style={{
                   backgroundColor: territory.headerBg,
                   color: territory.headerText,
@@ -1657,7 +1657,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="w-11 h-11 rounded-full border-2 border-[#231B15] shadow-[0_2px_0_#231B15] flex items-end justify-center shrink-0 overflow-hidden pt-0.5"
+                    className="w-11 h-11 rounded-full border-2 border-[#231B15] shadow-[0_2px_0_#231B15] flex items-end justify-center shrink-0 overflow-hidden pt-0.5 dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
                     style={{ backgroundColor: territory.mascotBg }}
                   >
                     <img
@@ -1676,7 +1676,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                         {territory.name}
                       </h2>
                       {isPawnHere && (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#F5CE52] text-[#231B15] border border-[#231B15] shrink-0">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#F5CE52] text-[#231B15] border border-[#231B15] shrink-0 dark:border-[#231B15]">
                           Você está aqui
                         </span>
                       )}
@@ -1704,7 +1704,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
 
               {!isExpanded ? (
                 <div
-                  className="relative overflow-hidden px-4 py-3 rounded-b-[14px] flex items-center justify-between gap-3 text-xs text-[#5C4C40]"
+                  className="relative overflow-hidden px-4 py-3 rounded-b-[14px] flex items-center justify-between gap-3 text-xs text-[#5C4C40] dark:text-[#C9C0AE]"
                   style={{
                     backgroundImage: `radial-gradient(ellipse 65% 110% at 88% 50%, ${
                       getTerritoryAtmosphereTheme(territory.id).warmGlow
@@ -1712,7 +1712,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   }}
                 >
                   <div className="relative z-10 min-w-0 space-y-1">
-                    <p className="font-bold text-[#231B15]">
+                    <p className="font-bold text-[#231B15] dark:text-[#F5EFE1]">
                       4 trechos de 10 casas · {territoryProgressTiles}/40 percorridas
                     </p>
                     <p className="text-[11px] truncate">
@@ -1753,13 +1753,13 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleTerritoryExpanded(territory.id)}
-                    className="relative z-10 board-button min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold shrink-0 cursor-pointer hover:bg-[#F5CE52] transition-colors"
+                    className="relative z-10 board-button min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold shrink-0 cursor-pointer hover:bg-[#F5CE52] transition-colors dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                   >
                     Explorar
                   </button>
                 </div>
               ) : (
-                <div className="divide-y-2 divide-[#231915]/20">
+                <div className="divide-y-2 divide-[#231915]/20 dark:divide-[#8FA396]/25">
                   {territory.segments.map((segment) => {
                     const tiles = BOARD_TILES.slice(
                       segment.startTile - 1,
@@ -1852,10 +1852,10 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                         }}
                       >
                         {/* Illustrated 10-Tile Segment Subheader */}
-                        <div className="relative z-10 px-3.5 py-2 bg-[#FAF5E8]/92 backdrop-blur-[1px] border-b border-[#231B15]/14 flex items-center justify-between gap-2">
+                        <div className="relative z-10 px-3.5 py-2 bg-[#FAF5E8]/92 backdrop-blur-[1px] border-b border-[#231B15]/14 flex items-center justify-between gap-2 dark:bg-[#1B221E]/92 dark:border-[#8FA396]/25">
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className="w-6 h-6 rounded-lg border-2 border-[#231B15] flex items-center justify-center font-mono text-[11px] font-bold shrink-0"
+                              className="w-6 h-6 rounded-lg border-2 border-[#231B15] flex items-center justify-center font-mono text-[11px] font-bold shrink-0 dark:border-[#64766B]"
                               style={{
                                 backgroundColor: isSegmentPassed
                                   ? territory.headerBg
@@ -1866,15 +1866,15 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                               {segment.indexInTerritory}
                             </span>
                             <div className="min-w-0">
-                              <p className="font-display text-xs font-bold text-[#231B15] truncate leading-tight">
+                              <p className="font-display text-xs font-bold text-[#231B15] truncate leading-tight dark:text-[#F5EFE1]">
                                 {segment.name}
                               </p>
-                              <p className="text-[10px] font-semibold text-[#5C4C40] truncate">
+                              <p className="text-[10px] font-semibold text-[#5C4C40] truncate dark:text-[#C9C0AE]">
                                 Marco Casa {segment.endTile}: {segment.milestoneTitle}
                               </p>
                             </div>
                           </div>
-                          <span className="font-mono text-[11px] font-bold text-[#5C4C40] tabular-nums shrink-0">
+                          <span className="font-mono text-[11px] font-bold text-[#5C4C40] tabular-nums shrink-0 dark:text-[#C9C0AE]">
                             {String(segment.startTile).padStart(2, '0')}–{segment.endTile}
                           </span>
                         </div>
@@ -2215,7 +2215,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                     {isTraversed && !isCurrent && tile.kind === 'normal' && !isGateTile && (
                                       <span
                                         aria-hidden="true"
-                                        className="absolute -bottom-0.5 -left-0.5 z-20 w-3.5 h-3.5 rounded-full border border-[#231B15] flex items-center justify-center text-[#FAF5E8]"
+                                        className="absolute -bottom-0.5 -left-0.5 z-20 w-3.5 h-3.5 rounded-full border border-[#231B15] flex items-center justify-center text-[#FAF5E8] dark:border-[#64766B]"
                                         style={{ backgroundColor: territory.headerBg }}
                                       >
                                         <CheckCircle2 className="w-2.5 h-2.5" />
@@ -2227,7 +2227,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                       <span
                                         aria-hidden="true"
                                         data-testid="tile-locked-indicator"
-                                        className="absolute -bottom-0.5 -left-0.5 z-20 w-3.5 h-3.5 rounded-full bg-[#CFC4B2] border border-[#231B15]/45 flex items-center justify-center text-[#4F4338]"
+                                        className="absolute -bottom-0.5 -left-0.5 z-20 w-3.5 h-3.5 rounded-full bg-[#CFC4B2] border border-[#231B15]/45 flex items-center justify-center text-[#4F4338] dark:border-[#8FA396]/50"
                                       >
                                         <Lock className="w-2 h-2" strokeWidth={2.5} />
                                       </span>
@@ -2239,7 +2239,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                         className={`absolute -bottom-1.5 -right-1.5 z-20 px-1 py-0.5 rounded-full font-mono text-[9.5px] font-bold leading-none ${
                                           isUpcomingLocked
                                             ? 'bg-[#E8E0CF] border border-[#8C7E6E] text-[#5C4F43] shadow-[0_1px_0_rgba(35,27,21,0.22)]'
-                                            : 'bg-[#FAF5E8] border-[1.5px] border-[#231B15] text-[#145338] shadow-[0_1.5px_0_#231B15]'
+                                            : 'bg-[#FAF5E8] border-[1.5px] border-[#231B15] text-[#145338] shadow-[0_1.5px_0_#231B15] dark:bg-[#1B221E] dark:border-[#64766B] dark:text-[#62D39A]'
                                         }`}
                                       >
                                         +{tile.bonusSteps}
@@ -2357,7 +2357,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                               });
                                             }}
                                             aria-label={`Ver mais ${overflowCount} exploradores na Casa ${tile.index}`}
-                                            className="pointer-events-auto relative z-30 mb-3 px-1.5 py-0.5 rounded-full border-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] font-mono text-[10px] font-bold shadow-[0_2px_0_#231B15] cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+                                            className="pointer-events-auto relative z-30 mb-3 px-1.5 py-0.5 rounded-full border-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] font-mono text-[10px] font-bold shadow-[0_2px_0_#231B15] cursor-pointer hover:scale-105 active:scale-95 transition-transform dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
                                           >
                                             +{overflowCount}
                                           </button>
@@ -2390,7 +2390,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                               ? `Relíquia desbloqueada na Casa ${tile.index}: ${tile.title}`
                                               : `Relíquia bloqueada na Casa ${tile.index}: ${tile.title}`
                                           }
-                                          className="min-w-[44px] min-h-[44px] rounded-2xl border-2 border-[#231915] bg-[#fdf9ef] p-1 flex items-center justify-center shadow-[0_3px_0_#231915] cursor-pointer hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+                                          className="min-w-[44px] min-h-[44px] rounded-2xl border-2 border-[#231915] bg-[#fdf9ef] p-1 flex items-center justify-center shadow-[0_3px_0_#231915] cursor-pointer hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09]"
                                         >
                                           <RelicArtifactArtwork
                                             relicId={tile.relicUnlockId}
@@ -2422,7 +2422,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                               className={`block text-[10px] font-bold ${
                                                 isUpcomingLocked
                                                   ? 'text-[#6E5F51]'
-                                                  : 'text-[#d63628]'
+                                                  : 'text-[#d63628] dark:text-[#FF8A7A]'
                                               }`}
                                             >
                                               Próxima
@@ -2450,7 +2450,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                                 className={`block text-[10px] font-bold ${
                                                   isUpcomingLocked
                                                     ? 'text-[#6E5F51]'
-                                                    : 'text-[#554238]'
+                                                    : 'text-[#554238] dark:text-[#C9C0AE]'
                                                 }`}
                                               >
                                                 Marco {tile.index}
@@ -2465,11 +2465,11 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                                     ? 'text-[#6E5F51]'
                                                     : challengeInfo.visualState ===
                                                       'stamped'
-                                                    ? 'text-[#d63628]'
+                                                    ? 'text-[#d63628] dark:text-[#FF8A7A]'
                                                     : challengeInfo.visualState ===
                                                       'eligible'
-                                                    ? 'text-[#187a4e]'
-                                                    : 'text-[#b45309]'
+                                                    ? 'text-[#187a4e] dark:text-[#62D39A]'
+                                                    : 'text-[#b45309] dark:text-[#F7D463]'
                                                 }`}
                                               >
                                                 {challengeInfo.visualState ===
@@ -2488,7 +2488,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                             className={`block text-[11px] font-bold leading-tight ${
                                               isUpcomingLocked
                                                 ? 'text-[#5C4F43]'
-                                                : 'text-[#231915]'
+                                                : 'text-[#231915] dark:text-[#F5EFE1]'
                                             }`}
                                           >
                                             {tile.title}
@@ -2530,17 +2530,17 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
       {/* Compact Crônica da Jornada Strip (visible when right info panel is collapsed < xl) */}
       <section
         aria-label="Último registro da Crônica"
-        className="xl:hidden cardstock-panel-sm rounded-2xl p-3.5 bg-[#F2EBD9] flex items-center justify-between gap-3"
+        className="xl:hidden cardstock-panel-sm rounded-2xl p-3.5 bg-[#F2EBD9] flex items-center justify-between gap-3 dark:bg-[#212A25]"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#145338] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#145338] flex items-center justify-center shrink-0 dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#62D39A]">
             <ScrollText className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#5C4C40]">
+            <p className="text-[11px] font-bold text-[#5C4C40] dark:text-[#C9C0AE]">
               Crônica da Jornada
             </p>
-            <p className="text-xs font-bold text-[#231B15] truncate">
+            <p className="text-xs font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
               {latestChronicle
                 ? latestChronicle.title
                 : 'Gire a roleta para registrar seu primeiro marco'}
@@ -2550,7 +2550,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
         <button
           type="button"
           onClick={onOpenChronicle}
-          className="board-button min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
+          className="board-button min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAF5E8] text-[#231B15] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap dark:bg-[#1B221E] dark:text-[#F5EFE1]"
         >
           <Expand className="w-3.5 h-3.5" />
           <span>Ver tudo</span>
@@ -2567,7 +2567,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
             if (e.target === e.currentTarget) setSelectedTile(null);
           }}
         >
-          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-3.5 pb-safe max-h-[85vh] overflow-y-auto">
+          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-3.5 pb-safe max-h-[85vh] overflow-y-auto dark:border-[#64766B] dark:bg-[#1E2621]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {selectedTile.kind === 'challenge' && selectedChallengeInfo ? (
@@ -2583,12 +2583,12 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   />
                 ) : null}
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#554238]">
+                  <p className="text-xs font-bold text-[#554238] dark:text-[#C9C0AE]">
                     Casa {selectedTile.index}/{EXPEDITION_BOARD_LENGTH} ·{' '}
                     {getTerritoryForTile(selectedTile.index).name} ·{' '}
                     {getSegmentForTile(selectedTile.index).name}
                   </p>
-                  <h3 className="font-display text-xl font-bold text-[#231915] leading-tight">
+                  <h3 className="font-display text-xl font-bold text-[#231915] leading-tight dark:text-[#F5EFE1]">
                     {selectedTile.title}
                   </h3>
                 </div>
@@ -2597,13 +2597,13 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 type="button"
                 onClick={() => setSelectedTile(null)}
                 aria-label="Fechar detalhes da casa"
-                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0"
+                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0 dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-sm text-[#554238] leading-relaxed">
+            <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
               {selectedTile.description}
             </p>
 
@@ -2614,18 +2614,18 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               );
               const unlocked = unlockedTrophyIds.has(selectedTile.relicUnlockId);
               return (
-                <div className="p-3 rounded-xl border-2 border-[#231915]/25 bg-[#f9f1de] space-y-1 text-xs">
-                  <p className="font-bold text-[#231915]">
+                <div className="p-3 rounded-xl border-2 border-[#231915]/25 bg-[#f9f1de] space-y-1 text-xs dark:border-[#8FA396]/35 dark:bg-[#212A25]">
+                  <p className="font-bold text-[#231915] dark:text-[#F5EFE1]">
                     {relicDef?.title ?? 'Relíquia da Jornada'} ·{' '}
                     <span
                       className={
-                        unlocked ? 'text-[#187a4e]' : 'text-[#554238]'
+                        unlocked ? 'text-[#187a4e] dark:text-[#62D39A]' : 'text-[#554238] dark:text-[#C9C0AE]'
                       }
                     >
                       {unlocked ? 'Desbloqueada' : 'Oculta'}
                     </span>
                   </p>
-                  <p className="text-[#554238]">
+                  <p className="text-[#554238] dark:text-[#C9C0AE]">
                     {unlocked
                       ? relicDef?.description
                       : `Passe ou pouse na Casa ${selectedTile.index} para desbloquear esta relíquia permanente.`}
@@ -2636,13 +2636,13 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
 
             {/* Challenge Tile Interactive Detail */}
             {selectedTile.kind === 'challenge' && selectedChallengeInfo && (
-              <div className="p-3.5 rounded-xl border-2 border-[#231915]/30 bg-[#f9f1de] space-y-2.5">
+              <div className="p-3.5 rounded-xl border-2 border-[#231915]/30 bg-[#f9f1de] space-y-2.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]">
                 {selectedChallengeInfo.visualState === 'undiscovered' ? (
                   <>
-                    <p className="text-xs font-bold text-[#b45309]">
+                    <p className="text-xs font-bold text-[#b45309] dark:text-[#F7D463]">
                       Carta selada · Aguardando descoberta
                     </p>
-                    <p className="text-xs text-[#554238] leading-relaxed">
+                    <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                       Ao pousar nesta Casa de Desafio após concluir uma sessão de
                       leitura, uma carta bônus da sua cartela do Bingo 4×4 será
                       revelada aqui.
@@ -2653,7 +2653,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                         setSelectedTile(null);
                         onNavigate('bingo');
                       }}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                     >
                       <Grid2x2 className="w-3.5 h-3.5" />
                       <span>Ver Cartela do Bingo</span>
@@ -2661,15 +2661,15 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   </>
                 ) : selectedChallengeInfo.visualState === 'stamped' ? (
                   <>
-                    <p className="text-xs font-bold text-[#d63628]">
+                    <p className="text-xs font-bold text-[#d63628] dark:text-[#FF8A7A]">
                       Selo do Bingo carimbado nesta casa
                     </p>
-                    <p className="text-sm font-bold text-[#231915]">
+                    <p className="text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                       {selectedChallengeInfo.cell?.prompt ||
                         selectedChallengeInfo.stampsOnTile[0]?.title}
                     </p>
                     {selectedChallengeInfo.stampsOnTile[0] && (
-                      <p className="text-xs text-[#554238]">
+                      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                         Cartela #
                         {selectedChallengeInfo.stampsOnTile[0].bingoRoundNumber ??
                           bingo.roundNumber}{' '}
@@ -2682,14 +2682,14 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   </>
                 ) : selectedChallengeInfo.cell ? (
                   <>
-                    <p className="text-xs font-bold text-[#1f56d6]">
+                    <p className="text-xs font-bold text-[#1f56d6] dark:text-[#82B7FF]">
                       {getBingoCategoryLabel(selectedChallengeInfo.cell.category)}{' '}
                       · Cartela #{bingo.roundNumber}
                     </p>
-                    <p className="text-sm font-bold text-[#231915]">
+                    <p className="text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                       {selectedChallengeInfo.cell.prompt}
                     </p>
-                    <p className="text-xs text-[#554238]">
+                    <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                       {selectedChallengeInfo.cell.eligible
                         ? selectedChallengeInfo.cell.eligibleReason ||
                           'Requisito cumprido! Você já pode carimbar este desafio.'
@@ -2700,7 +2700,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       <div className="space-y-2 pt-1">
                         {books.length > 0 && (
                           <label className="block space-y-1">
-                            <span className="text-[11px] font-bold text-[#554238]">
+                            <span className="text-[11px] font-bold text-[#554238] dark:text-[#C9C0AE]">
                               Vincular livro (opcional)
                             </span>
                             <select
@@ -2708,7 +2708,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                               onChange={(e) =>
                                 setSelectedChallengeBookId(e.target.value)
                               }
-                              className="w-full min-h-[40px] px-2.5 rounded-lg border-2 border-[#231915]/40 bg-[#fdf9ef] text-xs font-semibold text-[#231915]"
+                              className="w-full min-h-[40px] px-2.5 rounded-lg border-2 border-[#231915]/40 bg-[#fdf9ef] text-xs font-semibold text-[#231915] dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#F5EFE1]"
                             >
                               <option value="">Sem livro específico</option>
                               {books.map((b) => (
@@ -2743,7 +2743,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
             )}
 
             {selectedTile.bonusSteps > 0 && (
-              <p className="text-xs font-bold text-[#187a4e]">
+              <p className="text-xs font-bold text-[#187a4e] dark:text-[#62D39A]">
                 Bônus ao pousar: +{selectedTile.bonusSteps}{' '}
                 {selectedTile.bonusSteps === 1 ? 'casa extra' : 'casas extras'}
               </p>
@@ -2785,7 +2785,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 if (e.target === e.currentTarget) setInspectedAchievements(null);
               }}
             >
-              <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-4 pb-safe max-h-[85vh] overflow-y-auto">
+              <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-4 pb-safe max-h-[85vh] overflow-y-auto dark:border-[#64766B] dark:bg-[#1E2621]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <AchievementArtwork
@@ -2795,12 +2795,12 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       size="lg"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#554238]">
+                      <p className="text-xs font-bold text-[#554238] dark:text-[#C9C0AE]">
                         {getAchievementKindLabel(
                           currentInspectedAchievement.kind
                         )}
                       </p>
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#231915] leading-tight">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#231915] leading-tight dark:text-[#F5EFE1]">
                         {isRedacted
                           ? 'Recompensa pessoal privada'
                           : currentInspectedAchievement.title}
@@ -2811,7 +2811,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                     type="button"
                     onClick={() => setInspectedAchievements(null)}
                     aria-label="Fechar detalhes da conquista"
-                    className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0"
+                    className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0 dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -2820,7 +2820,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 {/* Multi-Achievement Switcher when multiple items live on the same tile */}
                 {inspectedAchievements.length > 1 && (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-[#554238]">
+                    <p className="text-[11px] font-bold text-[#554238] dark:text-[#C9C0AE]">
                       Conquistas neste registro ({inspectedIndex + 1}/
                       {inspectedAchievements.length})
                     </p>
@@ -2832,8 +2832,8 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                           onClick={() => setInspectedIndex(idx)}
                           className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             idx === inspectedIndex
-                              ? 'border-[#231915] bg-[#f8d35c] text-[#231915]'
-                              : 'border-[#231915]/25 bg-[#f9f1de] text-[#554238]'
+                              ? 'border-[#231915] bg-[#f8d35c] text-[#231915] dark:border-[#231B15]'
+                              : 'border-[#231915]/25 bg-[#f9f1de] text-[#554238] dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#C9C0AE]'
                           }`}
                         >
                           {ach.isPrivate && ach.playerId !== profile.id
@@ -2849,16 +2849,16 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   </div>
                 )}
 
-                <p className="text-sm text-[#554238] leading-relaxed">
+                <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {isRedacted
                     ? 'Este participante celebrou uma recompensa pessoal nesta casa.'
                     : currentInspectedAchievement.description}
                 </p>
 
-                <dl className="p-3 rounded-xl border border-[#231915]/20 bg-[#f9f1de] space-y-1.5 text-xs">
+                <dl className="p-3 rounded-xl border border-[#231915]/20 bg-[#f9f1de] space-y-1.5 text-xs dark:border-[#8FA396]/25 dark:bg-[#212A25]">
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="font-semibold text-[#554238]">Localização</dt>
-                    <dd className="font-bold text-[#231915] tabular-nums text-right">
+                    <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Localização</dt>
+                    <dd className="font-bold text-[#231915] tabular-nums text-right dark:text-[#F5EFE1]">
                       {currentInspectedAchievement.tileIndex !== null
                         ? `Casa ${currentInspectedAchievement.tileIndex}/${
                             currentInspectedAchievement.routeVersion ===
@@ -2878,8 +2878,8 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   {currentInspectedAchievement.routeVersion ===
                     BOARD_ROUTE_VERSION_CLASSIC && (
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="font-semibold text-[#554238]">Percurso</dt>
-                      <dd className="font-bold text-[#1f56d6] text-right">
+                      <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Percurso</dt>
+                      <dd className="font-bold text-[#1f56d6] text-right dark:text-[#82B7FF]">
                         Clássico (40 casas)
                         {typeof currentInspectedAchievement.legacyTileIndex ===
                         'number'
@@ -2889,8 +2889,8 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="font-semibold text-[#554238]">Obtida em</dt>
-                    <dd className="font-bold text-[#231915] tabular-nums">
+                    <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Obtida em</dt>
+                    <dd className="font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                       {new Date(
                         currentInspectedAchievement.unlockedAt
                       ).toLocaleDateString('pt-BR')}
@@ -2898,24 +2898,24 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   </div>
                   {currentInspectedAchievement.conditionLabel && !isRedacted && (
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="font-semibold text-[#554238]">Critério</dt>
-                      <dd className="font-bold text-[#231915] text-right">
+                      <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Critério</dt>
+                      <dd className="font-bold text-[#231915] text-right dark:text-[#F5EFE1]">
                         {currentInspectedAchievement.conditionLabel}
                       </dd>
                     </div>
                   )}
                   {currentInspectedAchievement.bookTitle && !isRedacted && (
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="font-semibold text-[#554238]">Livro</dt>
-                      <dd className="font-bold text-[#231915] text-right truncate max-w-[200px]">
+                      <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Livro</dt>
+                      <dd className="font-bold text-[#231915] text-right truncate max-w-[200px] dark:text-[#F5EFE1]">
                         {currentInspectedAchievement.bookTitle}
                       </dd>
                     </div>
                   )}
                   {currentInspectedAchievement.bingoRoundNumber && (
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="font-semibold text-[#554238]">Bingo</dt>
-                      <dd className="font-bold text-[#231915] tabular-nums">
+                      <dt className="font-semibold text-[#554238] dark:text-[#C9C0AE]">Bingo</dt>
+                      <dd className="font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                         Cartela #{currentInspectedAchievement.bingoRoundNumber}
                         {currentInspectedAchievement.stepsAwarded
                           ? ` · +${currentInspectedAchievement.stepsAwarded} casas`
@@ -2932,7 +2932,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                     onClick={() => onToggleClaimReward(linkedReward.id)}
                     className={`w-full board-button min-h-[44px] px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
                       linkedReward.claimed
-                        ? 'bg-[#ebdcb9] text-[#231915]'
+                        ? 'bg-[#ebdcb9] text-[#231915] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
                         : 'bg-[#187a4e] text-[#fdf9ef]'
                     }`}
                   >
@@ -2973,7 +2973,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               prefersReducedMotion ? '' : 'animate-celebration-pop'
             }`}
           >
-            <div className="px-5 py-4 bg-[#f8d35c] text-[#231915] border-b-2 border-[#231915] flex items-center justify-between gap-3">
+            <div className="px-5 py-4 bg-[#f8d35c] text-[#231915] border-b-2 border-[#231915] flex items-center justify-between gap-3 dark:border-[#231B15]">
               <div className="flex items-center gap-3 min-w-0">
                 <ChallengeTileBadge
                   state={
@@ -2984,7 +2984,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   size="md"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#554238]">
+                  <p className="text-xs font-bold text-[#554238] dark:text-[#C9C0AE]">
                     Casa de Desafio · Casa {pendingChallengeOffer.tileIndex} ·
                     Cartela #{pendingChallengeOffer.bingoRoundNumber}
                   </p>
@@ -2997,21 +2997,21 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 type="button"
                 onClick={onDismissChallengeOffer}
                 aria-label="Fechar carta bônus"
-                className="min-w-[38px] min-h-[38px] rounded-lg border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center cursor-pointer shrink-0"
+                className="min-w-[38px] min-h-[38px] rounded-lg border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center cursor-pointer shrink-0 dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1.5">
-                <p className="text-[11px] font-bold text-[#1f56d6]">
+              <div className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1.5 dark:border-[#64766B] dark:bg-[#1E2621]">
+                <p className="text-[11px] font-bold text-[#1f56d6] dark:text-[#82B7FF]">
                   {getBingoCategoryLabel(activeChallengeOfferCell.category)}
                 </p>
-                <p className="font-display text-base font-bold text-[#231915]">
+                <p className="font-display text-base font-bold text-[#231915] dark:text-[#F5EFE1]">
                   {activeChallengeOfferCell.prompt}
                 </p>
-                <p className="text-xs text-[#554238] leading-relaxed">
+                <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {activeChallengeOfferCell.eligible
                     ? activeChallengeOfferCell.eligibleReason ||
                       'Você já cumpriu este requisito! Pode carimbar agora na jornada.'
@@ -3022,7 +3022,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               {activeChallengeOfferCell.eligible &&
                 books.length > 0 && (
                   <label className="block space-y-1">
-                    <span className="text-xs font-bold text-[#554238]">
+                    <span className="text-xs font-bold text-[#554238] dark:text-[#C9C0AE]">
                       Vincular livro (opcional)
                     </span>
                     <select
@@ -3030,7 +3030,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       onChange={(e) =>
                         setSelectedChallengeBookId(e.target.value)
                       }
-                      className="w-full min-h-[42px] px-3 rounded-xl border-2 border-[#231915]/40 bg-[#fdf9ef] text-xs font-semibold text-[#231915]"
+                      className="w-full min-h-[42px] px-3 rounded-xl border-2 border-[#231915]/40 bg-[#fdf9ef] text-xs font-semibold text-[#231915] dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#F5EFE1]"
                     >
                       <option value="">Sem livro específico</option>
                       {books.map((b) => (
@@ -3072,7 +3072,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   <button
                     type="button"
                     onClick={onIgnoreChallengeOffer}
-                    className="min-h-[44px] px-3 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] font-bold text-xs cursor-pointer"
+                    className="min-h-[44px] px-3 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] font-bold text-xs cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                   >
                     Ignorar e continuar
                   </button>
@@ -3120,13 +3120,13 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               }`}
             >
               <div
-                className="px-5 py-4 border-b-2 border-[#231915] flex items-center gap-3"
+                className="px-5 py-4 border-b-2 border-[#231915] flex items-center gap-3 dark:border-[#64766B]"
                 style={{
                   backgroundColor: eventColors.bg,
                   color: eventColors.text,
                 }}
               >
-                <div className="w-11 h-11 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center shadow-[0_3px_0_#231915] shrink-0">
+                <div className="w-11 h-11 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center shadow-[0_3px_0_#231915] shrink-0 dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1] dark:shadow-[0_3px_0_#080B09]">
                   {isExpeditionComplete ? (
                     <Trophy className="w-5 h-5 text-[#b82b20]" />
                   ) : isTerritoryComplete ? (
@@ -3135,7 +3135,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       style={{ color: eventTerritory.headerBg }}
                     />
                   ) : activePendingEvent.kind === 'normal' ? (
-                    <Sparkles className="w-5 h-5 text-[#d63628]" />
+                    <Sparkles className="w-5 h-5 text-[#d63628] dark:text-[#FF8A7A]" />
                   ) : (
                     <TileSpecialIcon
                       kind={activePendingEvent.kind}
@@ -3159,25 +3159,25 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               </div>
 
               <div className="p-5 space-y-4">
-                <p className="text-sm text-[#554238] leading-relaxed">
+                <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {activePendingEvent.description}
                 </p>
 
                 {nextTerritory && (
-                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1 text-xs">
-                    <p className="font-bold text-[#231915]">
+                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1 text-xs dark:border-[#64766B] dark:bg-[#1E2621]">
+                    <p className="font-bold text-[#231915] dark:text-[#F5EFE1]">
                       Próximo território: {nextTerritory.name} ({nextTerritory.rangeLabel})
                     </p>
-                    <p className="text-[#554238]">{nextTerritory.subtitle}</p>
+                    <p className="text-[#554238] dark:text-[#C9C0AE]">{nextTerritory.subtitle}</p>
                   </div>
                 )}
 
                 {isExpeditionComplete && (
-                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#f8d35c]/30 space-y-1 text-xs font-bold text-[#231915]">
+                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#f8d35c]/30 space-y-1 text-xs font-bold text-[#231915] dark:border-[#64766B] dark:text-[#F5EFE1]">
                     <p>
                       Todas as {EXPEDITION_BOARD_LENGTH} casas dos 4 territórios foram percorridas!
                     </p>
-                    <p className="font-semibold text-[#554238]">
+                    <p className="font-semibold text-[#554238] dark:text-[#C9C0AE]">
                       Seu próximo passo iniciará uma nova volta mantendo todos os seus livros, troféus e relíquias.
                     </p>
                   </div>
@@ -3185,15 +3185,15 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
 
                 {(activePendingEvent.bonusSteps > 0 ||
                   activePendingEvent.relicTitle) && (
-                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1 text-xs font-bold text-[#231915]">
+                  <div className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1 text-xs font-bold text-[#231915] dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1]">
                     {activePendingEvent.bonusSteps > 0 && (
-                      <p className="text-[#187a4e]">
+                      <p className="text-[#187a4e] dark:text-[#62D39A]">
                         Avanço extra: +{activePendingEvent.bonusSteps}{' '}
                         {activePendingEvent.bonusSteps === 1 ? 'casa' : 'casas'}
                       </p>
                     )}
                     {activePendingEvent.relicTitle && (
-                      <p className="text-[#1f56d6]">
+                      <p className="text-[#1f56d6] dark:text-[#82B7FF]">
                         Relíquia desbloqueada: {activePendingEvent.relicTitle}
                       </p>
                     )}
@@ -3240,7 +3240,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
               if (e.target === e.currentTarget) setSelectedExplorer(null);
             }}
           >
-            <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-4 pb-safe">
+            <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-4 pb-safe dark:border-[#64766B] dark:bg-[#1E2621]">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <PawnAvatar
@@ -3257,20 +3257,20 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="font-display text-xl font-bold text-[#231915] leading-tight truncate">
+                      <h3 className="font-display text-xl font-bold text-[#231915] leading-tight truncate dark:text-[#F5EFE1]">
                         {selectedExplorer.name}
                       </h3>
                       {selectedExplorer.role === 'founder' && (
-                        <span className="px-1.5 py-0.5 rounded-md border border-[#231915] bg-[#f8d35c] text-[#231915] text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded-md border border-[#231915] bg-[#f8d35c] text-[#231915] text-[10px] font-bold dark:border-[#231B15]">
                           Fundador
                         </span>
                       )}
                     </div>
-                    <p className="text-xs font-semibold text-[#554238] truncate">
+                    <p className="text-xs font-semibold text-[#554238] truncate dark:text-[#C9C0AE]">
                       Peão: {explorerPawn.name} · {explorerPawn.archetype}
                     </p>
                     {activeClub && (
-                      <p className="text-[11px] font-bold text-[#1f56d6] truncate mt-0.5">
+                      <p className="text-[11px] font-bold text-[#1f56d6] truncate mt-0.5 dark:text-[#82B7FF]">
                         {activeClub.name}
                       </p>
                     )}
@@ -3280,38 +3280,38 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   type="button"
                   onClick={() => setSelectedExplorer(null)}
                   aria-label="Fechar ficha do explorador"
-                  className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0"
+                  className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0 dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de]">
-                  <p className="text-[10px] font-bold text-[#554238]">Casa</p>
-                  <p className="font-mono text-base font-bold text-[#231915] tabular-nums">
+                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                  <p className="text-[10px] font-bold text-[#554238] dark:text-[#C9C0AE]">Casa</p>
+                  <p className="font-mono text-base font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                     {explorerTile}/{isClassicRoute ? 40 : EXPEDITION_BOARD_LENGTH}
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de]">
-                  <p className="text-[10px] font-bold text-[#554238]">Volta</p>
-                  <p className="font-mono text-base font-bold text-[#1f56d6] tabular-nums">
+                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                  <p className="text-[10px] font-bold text-[#554238] dark:text-[#C9C0AE]">Volta</p>
+                  <p className="font-mono text-base font-bold text-[#1f56d6] tabular-nums dark:text-[#82B7FF]">
                     Volta {explorerLap}
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de]">
-                  <p className="text-[10px] font-bold text-[#554238]">Passos</p>
-                  <p className="font-mono text-base font-bold text-[#187a4e] tabular-nums">
+                <div className="p-2.5 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                  <p className="text-[10px] font-bold text-[#554238] dark:text-[#C9C0AE]">Passos</p>
+                  <p className="font-mono text-base font-bold text-[#187a4e] tabular-nums dark:text-[#62D39A]">
                     {selectedExplorer.totalSteps ?? 0}
                   </p>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de] space-y-1 text-xs">
-                <p className="font-bold text-[#231915]">
+              <div className="p-3 rounded-xl border-2 border-[#231915]/20 bg-[#f9f1de] space-y-1 text-xs dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                <p className="font-bold text-[#231915] dark:text-[#F5EFE1]">
                   {explorerTerritory.name} · {explorerSegment.name}
                 </p>
-                <p className="text-[#554238]">
+                <p className="text-[#554238] dark:text-[#C9C0AE]">
                   {selectedExplorer.hasPublishedProgress === false
                     ? 'Aguardando a primeira sincronização de jornada deste participante.'
                     : `Última atualização ${formatRelativeClubSyncTime(
@@ -3319,13 +3319,13 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       )}.`}
                 </p>
                 {isClassicRoute && (
-                  <p className="text-[11px] font-semibold text-[#b45309]">
+                  <p className="text-[11px] font-semibold text-[#b45309] dark:text-[#F7D463]">
                     Este participante ainda está no percurso clássico de 40 casas.
                   </p>
                 )}
               </div>
 
-              <p className="text-[11px] text-[#554238] leading-snug">
+              <p className="text-[11px] text-[#554238] leading-snug dark:text-[#C9C0AE]">
                 Posição sincronizada a partir do progresso confirmado do jogador na conta dele.
               </p>
 
@@ -3375,14 +3375,14 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
             if (e.target === e.currentTarget) setInspectedTileExplorers(null);
           }}
         >
-          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-3.5 pb-safe max-h-[80vh] overflow-y-auto">
+          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] p-5 space-y-3.5 pb-safe max-h-[80vh] overflow-y-auto dark:border-[#64766B] dark:bg-[#1E2621]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#1f56d6] flex items-center gap-1">
+                <p className="text-xs font-bold text-[#1f56d6] flex items-center gap-1 dark:text-[#82B7FF]">
                   <Users className="w-3.5 h-3.5" />
                   <span>Encontro na Trilha</span>
                 </p>
-                <h3 className="font-display text-xl font-bold text-[#231915] leading-tight">
+                <h3 className="font-display text-xl font-bold text-[#231915] leading-tight dark:text-[#F5EFE1]">
                   Casa {inspectedTileExplorers.tileIndex} ·{' '}
                   {inspectedTileExplorers.markers.length} exploradores
                 </h3>
@@ -3391,7 +3391,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                 type="button"
                 onClick={() => setInspectedTileExplorers(null)}
                 aria-label="Fechar lista de exploradores"
-                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0"
+                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer shrink-0 dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3414,8 +3414,8 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                       }}
                       className={`w-full p-2.5 rounded-xl border-2 flex items-center justify-between gap-2.5 text-left ${
                         marker.isCurrentUser
-                          ? 'border-[#231915] bg-[#f8d35c]/30'
-                          : 'border-[#231915]/25 bg-[#f9f1de] hover:bg-[#f5e6c4] cursor-pointer'
+                          ? 'border-[#231915] bg-[#f8d35c]/30 dark:border-[#64766B]'
+                          : 'border-[#231915]/25 bg-[#f9f1de] hover:bg-[#f5e6c4] cursor-pointer dark:border-[#8FA396]/35 dark:bg-[#212A25]'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
@@ -3432,17 +3432,17 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                           }
                         />
                         <span className="min-w-0">
-                          <span className="block text-sm font-bold text-[#231915] truncate">
+                          <span className="block text-sm font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                             {marker.name}
                             {marker.isCurrentUser ? ' (Você)' : ''}
                           </span>
-                          <span className="block text-xs font-semibold text-[#554238]">
+                          <span className="block text-xs font-semibold text-[#554238] dark:text-[#C9C0AE]">
                             Volta {lap} · {marker.totalSteps ?? 0} passos
                           </span>
                         </span>
                       </span>
                       {!marker.isCurrentUser && (
-                        <span className="text-xs font-bold text-[#1f56d6] shrink-0">
+                        <span className="text-xs font-bold text-[#1f56d6] shrink-0 dark:text-[#82B7FF]">
                           Ver ficha
                         </span>
                       )}
@@ -3509,7 +3509,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                     handleOpenRouletteOrMission();
                   }
                 }}
-                className={`min-h-[50px] sm:min-h-[54px] max-w-[320px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center gap-2 text-[13px] sm:text-sm font-extrabold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338] ${
+                className={`min-h-[50px] sm:min-h-[54px] max-w-[320px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center gap-2 text-[13px] sm:text-sm font-extrabold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338] dark:border-[#64766B] ${
                   activeMission.status === 'paused'
                     ? 'bg-[#F5CE52] text-[#231B15]'
                     : 'bg-[#145338] text-[#FAF5E8]'
@@ -3532,10 +3532,10 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   data-testid="board-overlay-roulette-button"
                   tabIndex={isReadingActionsVisible ? 0 : -1}
                   onClick={handleOpenRouletteOrMission}
-                  className="min-h-[50px] sm:min-h-[54px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#fbd96f] text-[#231B15] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338]"
+                  className="min-h-[50px] sm:min-h-[54px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#fbd96f] text-[#231B15] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338] dark:border-[#231B15]"
                 >
                   <RotateCw
-                    className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#D63B27] shrink-0"
+                    className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#D63B27] shrink-0 dark:text-[#FF8A7A]"
                     strokeWidth={2.4}
                     aria-hidden="true"
                   />
@@ -3549,7 +3549,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                   data-testid="board-overlay-free-reading-button"
                   tabIndex={isReadingActionsVisible ? 0 : -1}
                   onClick={onOpenFreeReading}
-                  className="min-h-[50px] sm:min-h-[54px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] bg-[#145338] hover:bg-[#196645] text-[#FAF5E8] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52]"
+                  className="min-h-[50px] sm:min-h-[54px] px-4 sm:px-5 py-2.5 rounded-2xl border-2 border-[#231B15] bg-[#145338] hover:bg-[#196645] text-[#FAF5E8] shadow-[0_3px_0_#231B15,0_8px_18px_rgba(35,27,21,0.16)] active:translate-y-0.5 active:shadow-[0_1px_0_#231B15] inline-flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52] dark:border-[#64766B]"
                 >
                   <Timer
                     className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#F5CE52] shrink-0"

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Warm energized amber-terracotta medallion -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#FFF3CF" stroke="#D63B27" stroke-width="8"/>
+  <!-- Ear tufts -->
+  <path d="M27 54 L22 25 L49 38 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M101 54 L106 25 L79 38 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Head base -->
+  <ellipse cx="64" cy="72" rx="41" ry="37" fill="#824E2E" stroke="#231B15" stroke-width="6"/>
+  <!-- Facial disc -->
+  <path d="M32 70 C32 52 48 47 64 55 C80 47 96 52 96 70 C96 87 82 99 64 99 C46 99 32 87 32 70 Z" fill="#F7E3B4"/>
+  <!-- Energetic blush -->
+  <ellipse cx="38" cy="82" rx="6.5" ry="4" fill="#D63B27" opacity="0.45"/>
+  <ellipse cx="90" cy="82" rx="6.5" ry="4" fill="#D63B27" opacity="0.45"/>
+  <!-- Bright confident eyes -->
+  <circle cx="48" cy="69" r="15" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <circle cx="80" cy="69" r="15" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <circle cx="50" cy="69" r="7.5" fill="#231B15"/>
+  <circle cx="78" cy="69" r="7.5" fill="#231B15"/>
+  <circle cx="52.5" cy="66" r="3" fill="#F5CE52"/>
+  <circle cx="80.5" cy="66" r="3" fill="#F5CE52"/>
+  <!-- Determined happy brows -->
+  <path d="M35 50 Q48 43 59 52" fill="none" stroke="#231B15" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M93 50 Q80 43 69 52" fill="none" stroke="#231B15" stroke-width="4.4" stroke-linecap="round"/>
+  <!-- Golden beak -->
+  <path d="M64 75 L74 84 L64 93 L54 84 Z" fill="#F5CE52" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Bold streak flame badge perched at top-right -->
+  <path d="M101 11 C109 20 118 26 117 38 C116 48 109 55 100 55 C91 55 84 48 84 39 C84 32 88 26 92 22 C92 27 94 29 96 30 C95 23 97 16 101 11 Z" fill="#D63B27" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M100 28 C104 33 108 37 107 43 C106 47 104 50 100 50 C96 50 93 47 93 43 C93 38 96 33 100 28 Z" fill="#F5CE52"/>
+</svg>

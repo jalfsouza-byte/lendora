@@ -49,19 +49,19 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
   if (!selectedBook) {
     const canShowLibraryShortcut = !hasSelectableBooks && Boolean(onAddBookShortcut);
     return (
-      <div className="p-3 sm:p-3.5 rounded-2xl border-2 border-[#231915]/25 bg-[#f9f1de] flex items-center justify-between gap-2.5 sm:gap-3">
+      <div className="p-3 sm:p-3.5 rounded-2xl border-2 border-[#231915]/25 bg-[#f9f1de] flex items-center justify-between gap-2.5 sm:gap-3 dark:border-[#8FA396]/35 dark:bg-[#212A25]">
         <div className="flex items-center gap-3 min-w-0">
           <div
             aria-hidden="true"
-            className="w-11 h-14 rounded-lg border-2 border-dashed border-[#231915]/40 bg-[#fdf9ef] flex items-center justify-center text-[#554238] shrink-0"
+            className="w-11 h-14 rounded-lg border-2 border-dashed border-[#231915]/40 bg-[#fdf9ef] flex items-center justify-center text-[#554238] shrink-0 dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#C9C0AE]"
           >
             <BookOpen className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs sm:text-[13px] font-bold text-[#231915] leading-snug">
+            <p className="text-xs sm:text-[13px] font-bold text-[#231915] leading-snug dark:text-[#F5EFE1]">
               Sem livro vinculado
             </p>
-            <p className="text-[11px] text-[#554238] leading-snug mt-0.5">
+            <p className="text-[11px] text-[#554238] leading-snug mt-0.5 dark:text-[#C9C0AE]">
               {hasSelectableBooks
                 ? 'Leitura avulsa · vincule um livro se desejar.'
                 : 'Leitura avulsa · cadastre livros na Estante quando quiser.'}
@@ -73,7 +73,7 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
           <button
             type="button"
             onClick={onOpenPicker}
-            className="min-h-[40px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+            className="min-h-[40px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
           >
             <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Escolher</span>
@@ -82,7 +82,7 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
           <button
             type="button"
             onClick={onAddBookShortcut}
-            className="min-h-[40px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+            className="min-h-[40px] px-3 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Estante</span>
@@ -96,7 +96,7 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
   const statusLabel = getBookStatusShortLabel(selectedBook.status);
 
   return (
-    <div className="p-3 sm:p-3.5 rounded-2xl border-2 border-[#231915]/30 bg-[#f9f1de] flex items-center gap-3 sm:gap-3.5">
+    <div className="p-3 sm:p-3.5 rounded-2xl border-2 border-[#231915]/30 bg-[#f9f1de] flex items-center gap-3 sm:gap-3.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]">
       <BookCoverArtwork
         book={selectedBook}
         size="sm"
@@ -108,28 +108,28 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
 
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-[#187a4e] truncate">
+          <p className="text-[11px] font-bold text-[#187a4e] truncate dark:text-[#62D39A]">
             {statusLabel}
             {selectedBook.format === 'audiobook' ? ' · Audiolivro' : ''}
           </p>
-          <p className="font-display text-sm sm:text-base font-bold text-[#231915] truncate leading-snug">
+          <p className="font-display text-sm sm:text-base font-bold text-[#231915] truncate leading-snug dark:text-[#F5EFE1]">
             {selectedBook.title}
           </p>
-          <p className="text-xs text-[#554238] truncate">
+          <p className="text-xs text-[#554238] truncate dark:text-[#C9C0AE]">
             {selectedBook.author}
           </p>
         </div>
 
         {selectedBook.format === 'audiobook' ? (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1f56d6]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1f56d6] dark:text-[#82B7FF]">
               <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Audiolivro</span>
             </span>
             <button
               type="button"
               onClick={onOpenPicker}
-              className="min-h-[36px] px-2.5 py-1 rounded-lg border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+              className="min-h-[36px] px-2.5 py-1 rounded-lg border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
             >
               <ArrowLeftRight className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>Trocar livro</span>
@@ -144,13 +144,13 @@ export const SessionBookCard: React.FC<SessionBookCardProps> = ({
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <span className="text-[11px] font-semibold text-[#554238] tabular-nums">
+              <span className="text-[11px] font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
                 Pág. {selectedBook.currentPage}/{selectedBook.totalPages} ({pct}%)
               </span>
               <button
                 type="button"
                 onClick={onOpenPicker}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border-2 border-[#231915] bg-[#fdf9ef] hover:bg-[#f8d35c] text-[#231915] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
               >
                 <ArrowLeftRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>Trocar livro</span>
@@ -222,8 +222,8 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
         }}
         className={`w-full p-2.5 rounded-xl border-2 flex items-center gap-3 text-left cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] ${
           isSelected
-            ? 'border-[#187a4e] bg-[#eef8f1]'
-            : 'border-[#231915]/20 bg-[#fdf9ef] hover:border-[#231915]/60 hover:bg-[#f9f1de]'
+            ? 'border-[#187a4e] bg-[#eef8f1] dark:border-[#62D39A]'
+            : 'border-[#231915]/20 bg-[#fdf9ef] hover:border-[#231915]/60 hover:bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#1E2621] dark:hover:bg-[#2B3630]'
         }`}
       >
         <BookCoverArtwork
@@ -235,11 +235,11 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
           className="w-[40px] shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-bold text-[#231915] truncate leading-snug">
+          <p className="font-display text-sm font-bold text-[#231915] truncate leading-snug dark:text-[#F5EFE1]">
             {book.title}
           </p>
-          <p className="text-xs text-[#554238] truncate">{book.author}</p>
-          <p className="text-[11px] font-semibold text-[#554238] tabular-nums mt-0.5">
+          <p className="text-xs text-[#554238] truncate dark:text-[#C9C0AE]">{book.author}</p>
+          <p className="text-[11px] font-semibold text-[#554238] tabular-nums mt-0.5 dark:text-[#C9C0AE]">
             {getBookStatusShortLabel(book.status)}
             {book.format === 'audiobook'
               ? ' · Audiolivro'
@@ -268,16 +268,16 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[2.5px] border-x-[2.5px] sm:border-[2.5px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.28)] sm:shadow-[0_6px_0_#231915] max-h-[82vh] flex flex-col overflow-hidden pb-safe"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[2.5px] border-x-[2.5px] sm:border-[2.5px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.28)] sm:shadow-[0_6px_0_#231915] max-h-[82vh] flex flex-col overflow-hidden pb-safe dark:border-[#64766B] dark:bg-[#1E2621]"
       >
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
           <div className="w-10 h-1.5 rounded-full bg-[#231915]/25" />
         </div>
 
-        <div className="px-5 py-3 border-b border-[#231915]/15 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3 border-b border-[#231915]/15 flex items-center justify-between gap-3 shrink-0 dark:border-[#8FA396]/25">
           <h2
             id="book-session-picker-title"
-            className="font-display text-lg font-bold text-[#231915]"
+            className="font-display text-lg font-bold text-[#231915] dark:text-[#F5EFE1]"
           >
             Livro desta sessão
           </h2>
@@ -285,7 +285,7 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar seletor de livro"
-            className="w-9 h-9 rounded-xl border border-[#231915]/25 bg-[#f9f1de] hover:bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-xl border border-[#231915]/25 bg-[#f9f1de] hover:bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:hover:bg-[#324038] dark:text-[#F5EFE1]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -301,19 +301,19 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
             }}
             className={`w-full p-3 rounded-xl border-2 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] ${
               !selectedBookId
-                ? 'border-[#187a4e] bg-[#eef8f1]'
-                : 'border-[#231915]/20 bg-[#f9f1de] hover:border-[#231915]/50'
+                ? 'border-[#187a4e] bg-[#eef8f1] dark:border-[#62D39A]'
+                : 'border-[#231915]/20 bg-[#f9f1de] hover:border-[#231915]/50 dark:border-[#8FA396]/25 dark:bg-[#212A25]'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg border border-dashed border-[#231915]/40 bg-[#fdf9ef] flex items-center justify-center text-[#554238] shrink-0">
+              <div className="w-10 h-10 rounded-lg border border-dashed border-[#231915]/40 bg-[#fdf9ef] flex items-center justify-center text-[#554238] shrink-0 dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#C9C0AE]">
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#231915]">
+                <p className="text-xs font-bold text-[#231915] dark:text-[#F5EFE1]">
                   Sem livro vinculado (leitura avulsa)
                 </p>
-                <p className="text-[11px] text-[#554238]">
+                <p className="text-[11px] text-[#554238] dark:text-[#C9C0AE]">
                   Conta normalmente para ofensiva e Jornada
                 </p>
               </div>
@@ -327,14 +327,14 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
 
           {readingBooks.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#187a4e]">Lendo agora</p>
+              <p className="text-xs font-bold text-[#187a4e] dark:text-[#62D39A]">Lendo agora</p>
               <div className="space-y-2">{readingBooks.map(renderBookRow)}</div>
             </div>
           )}
 
           {otherSelectableBooks.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#554238]">
+              <p className="text-xs font-bold text-[#554238] dark:text-[#C9C0AE]">
                 Na estante (Quero ler / Pausados)
               </p>
               <div className="space-y-2">
@@ -344,21 +344,21 @@ export const BookSessionPickerModal: React.FC<BookSessionPickerModalProps> = ({
           )}
 
           {readingBooks.length === 0 && otherSelectableBooks.length === 0 && (
-            <p className="text-xs text-[#554238] text-center py-2">
+            <p className="text-xs text-[#554238] text-center py-2 dark:text-[#C9C0AE]">
               Você ainda não tem livros em andamento na Estante Virtual.
             </p>
           )}
         </div>
 
         {onNavigateToLibrary && (
-          <div className="p-4 border-t border-[#231915]/15 bg-[#f9f1de] shrink-0">
+          <div className="p-4 border-t border-[#231915]/15 bg-[#f9f1de] shrink-0 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onNavigateToLibrary();
               }}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231915]/30 bg-[#fdf9ef] hover:border-[#231915] text-xs font-bold text-[#1f56d6] flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231915]/30 bg-[#fdf9ef] hover:border-[#231915] text-xs font-bold text-[#1f56d6] flex items-center justify-center gap-1.5 cursor-pointer dark:border-[#8FA396]/35 dark:bg-[#1E2621] dark:text-[#82B7FF]"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cadastrar ou gerenciar livros na Estante</span>

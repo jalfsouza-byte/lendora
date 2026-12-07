@@ -127,7 +127,7 @@ const FeedEventIllustration: React.FC<{ event: FriendFeedEvent }> = ({
     return (
       <div
         data-testid={`friends-feed-art-${event.kind}`}
-        className="w-11 h-14 rounded-lg border-2 border-[#231B15]/25 bg-[#F2EBD9] shadow-[0_2px_0_rgba(35,27,21,0.12)] overflow-hidden shrink-0"
+        className="w-11 h-14 rounded-lg border-2 border-[#231B15]/25 bg-[#F2EBD9] shadow-[0_2px_0_rgba(35,27,21,0.12)] overflow-hidden shrink-0 dark:border-[#8FA396]/35 dark:bg-[#212A25]"
       >
         <img
           src={event.bookCoverUrl}
@@ -144,7 +144,7 @@ const FeedEventIllustration: React.FC<{ event: FriendFeedEvent }> = ({
     <div
       data-testid={`friends-feed-art-${event.kind}`}
       aria-hidden="true"
-      className="w-12 h-12 rounded-xl border border-[#231B15]/18 bg-[#F2EBD9] flex items-center justify-center shrink-0"
+      className="w-12 h-12 rounded-xl border border-[#231B15]/18 bg-[#F2EBD9] flex items-center justify-center shrink-0 dark:border-[#8FA396]/25 dark:bg-[#212A25]"
     >
       {event.kind === 'trail' ? (
         <svg
@@ -315,8 +315,8 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
       data-testid={`friends-feed-item-${event.kind}`}
       className={`rounded-2xl border-2 shadow-[0_2px_0_rgba(35,27,21,0.09)] px-3.5 sm:px-4 py-3 sm:py-3.5 space-y-2.5 ${
         isOwnEvent && event.hasNewReactions
-          ? 'border-[#1A4D38]/55 bg-[#FFFDF6]'
-          : 'border-[#231B15]/20 bg-[#FAF5E8]'
+          ? 'border-[#1A4D38]/55 bg-[#FFFDF6] dark:border-[#62D39A]/55 dark:bg-[#1E2621]'
+          : 'border-[#231B15]/20 bg-[#FAF5E8] dark:border-[#8FA396]/25 dark:bg-[#1B221E]'
       }`}
     >
       {/* Cabeçalho: Avatar/mascote + Nome + Tempo relativo */}
@@ -325,11 +325,11 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
           <PawnAvatar pawnId={event.actorPawnId} size="sm" isCurrentUser={isOwnEvent} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate leading-tight">
+              <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate leading-tight dark:text-[#F5EFE1]">
                 {isOwnEvent ? `${event.actorNickname} (você)` : event.actorNickname}
               </h3>
               {isOwnEvent && event.hasNewReactions && (
-                <span className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15]/30 text-[10px] font-extrabold text-[#231B15] shrink-0">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15]/30 text-[10px] font-extrabold text-[#231B15] shrink-0 dark:border-[#8FA396]/35">
                   Nova reação
                 </span>
               )}
@@ -337,7 +337,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
             {relativeTime && (
               <p
                 data-testid={`friends-feed-time-${event.kind}`}
-                className="text-[11px] font-medium text-[#7A6A5B] leading-tight mt-0.5 tabular-nums"
+                className="text-[11px] font-medium text-[#7A6A5B] leading-tight mt-0.5 tabular-nums dark:text-[#C9C0AE]"
               >
                 {relativeTime}
               </p>
@@ -349,11 +349,11 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
       {/* Corpo: Frase curta da atividade à esquerda + ilustração temática discreta à direita */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="text-[13.5px] sm:text-sm font-semibold text-[#231B15] leading-snug">
+          <p className="text-[13.5px] sm:text-sm font-semibold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
             {event.headline}
           </p>
           {event.detail && (
-            <p className="text-xs text-[#5C4C40] leading-snug truncate tabular-nums">
+            <p className="text-xs text-[#5C4C40] leading-snug truncate tabular-nums dark:text-[#C9C0AE]">
               {event.detail}
             </p>
           )}
@@ -363,12 +363,12 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
       </div>
 
       {/* Rodapé: Reação compacta (♡ + contador) + mini-avatares de quem reagiu + atalho contextual */}
-      <div className="pt-2 border-t border-[#231B15]/10 flex items-center justify-between gap-2">
+      <div className="pt-2 border-t border-[#231B15]/10 flex items-center justify-between gap-2 dark:border-[#8FA396]/25">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {isOwnEvent ? (
             <span
               data-testid={`friends-feed-own-likes-${event.id}`}
-              className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[#B83220]/35 bg-[#B83220]/10 text-[#B83220] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[#B83220]/35 bg-[#B83220]/10 text-[#B83220] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 dark:text-[#FF8A7A]"
               aria-label={`${reactors.length} ${reactors.length === 1 ? 'curtida recebida' : 'curtidas recebidas'}`}
             >
               <Heart className="w-3.5 h-3.5 shrink-0 fill-current" aria-hidden="true" />
@@ -389,8 +389,8 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
               onClick={() => onToggleLike(event)}
               className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                 likedByMe
-                  ? 'bg-[#B83220]/10 border-[#B83220]/40 text-[#B83220]'
-                  : 'bg-[#F2EBD9]/75 border-[#231B15]/18 text-[#5C4C40] hover:border-[#231B15]/40 hover:text-[#231B15]'
+                  ? 'bg-[#B83220]/10 border-[#B83220]/40 text-[#B83220] dark:text-[#FF8A7A]'
+                  : 'bg-[#F2EBD9]/75 border-[#231B15]/18 text-[#5C4C40] hover:border-[#231B15]/40 hover:text-[#231B15] dark:bg-[#212A25]/75 dark:border-[#8FA396]/25 dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
               }`}
             >
               <Heart
@@ -417,7 +417,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
                   <span
                     key={reactor.uid}
                     title={reactor.nickname}
-                    className="w-6 h-6 rounded-full bg-[#F2EBD9] border border-[#231B15]/25 ring-2 ring-[#FAF5E8] inline-flex items-center justify-center overflow-hidden"
+                    className="w-6 h-6 rounded-full bg-[#F2EBD9] border border-[#231B15]/25 ring-2 ring-[#FAF5E8] inline-flex items-center justify-center overflow-hidden dark:bg-[#212A25] dark:border-[#8FA396]/35"
                   >
                     <PawnAvatar
                       pawnId={reactor.pawnId}
@@ -428,12 +428,12 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
                   </span>
                 ))}
               </div>
-              <span className="text-[11.5px] font-medium text-[#5C4C40] truncate">
+              <span className="text-[11.5px] font-medium text-[#5C4C40] truncate dark:text-[#C9C0AE]">
                 {reactorsLabel}
               </span>
             </div>
           ) : (
-            <span className="text-[11.5px] text-[#7A6A5B] truncate">
+            <span className="text-[11.5px] text-[#7A6A5B] truncate dark:text-[#C9C0AE]">
               {isOwnEvent ? 'Sem curtidas ainda' : 'Curtir'}
             </span>
           )}
@@ -443,7 +443,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
           <button
             type="button"
             onClick={() => onViewFriendOnBoard(event.tileIndex!)}
-            className="shrink-0 min-h-[34px] px-2 text-xs font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] rounded-lg"
+            className="shrink-0 min-h-[34px] px-2 text-xs font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] rounded-lg dark:text-[#62D39A]"
           >
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Ver na trilha</span>
@@ -452,7 +452,7 @@ export const FriendFeedCard: React.FC<FriendFeedCardProps> = ({
           <button
             type="button"
             onClick={() => onOpenFriendShelf(event.actorUid)}
-            className="shrink-0 min-h-[34px] px-2 text-xs font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] rounded-lg"
+            className="shrink-0 min-h-[34px] px-2 text-xs font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] rounded-lg dark:text-[#62D39A]"
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Ver estante</span>

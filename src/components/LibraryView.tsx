@@ -507,23 +507,23 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   ]);
 
   return (
-    <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip">
+    <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip dark:bg-[#121714] dark:text-[#F5EFE1]">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-24 sm:pb-20 lg:pb-14 space-y-3 sm:space-y-4">
       {/* Cabeçalho Compacto da Estante */}
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
-            <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#231B15] tracking-tight leading-tight">
+            <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#231B15] tracking-tight leading-tight dark:text-[#F5EFE1]">
               Biblioteca de Lendora
             </h2>
             {books.length > 0 && (
-              <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#5C4C40] font-medium">
+              <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#5C4C40] font-medium dark:text-[#C9C0AE]">
                 <span>
-                  <strong className="font-mono text-[#B83220] tabular-nums">{counts.reading}</strong> lendo
+                  <strong className="font-mono text-[#B83220] tabular-nums dark:text-[#FF8A7A]">{counts.reading}</strong> lendo
                 </span>
                 <span className="text-[#9A8B7A]" aria-hidden="true">·</span>
                 <span>
-                  <strong className="font-mono text-[#1A4D38] tabular-nums">{counts.completed}</strong>{' '}
+                  <strong className="font-mono text-[#1A4D38] tabular-nums dark:text-[#62D39A]">{counts.completed}</strong>{' '}
                   {counts.completed === 1 ? 'concluído' : 'concluídos'}
                 </span>
                 {counts.shared > 0 && (
@@ -531,7 +531,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     <span className="text-[#9A8B7A]" aria-hidden="true">·</span>
                     <span
                       title="Livros compartilhados com amigos e clubes"
-                      className="inline-flex items-center gap-1 text-[#1A4D38]"
+                      className="inline-flex items-center gap-1 text-[#1A4D38] dark:text-[#62D39A]"
                     >
                       <Users className="w-3 h-3" aria-hidden="true" />
                       <strong className="font-mono tabular-nums">{counts.shared}</strong>{' '}
@@ -547,7 +547,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             type="button"
             onClick={handleOpenAddModal}
             disabled={isReadingLocked}
-            className="board-button inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+            className="board-button inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
             <span>Cadastrar Livro</span>
@@ -556,7 +556,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
         {isReadingLocked && (
           <div className="flex items-start gap-2 rounded-xl border border-[#D9910F]/45 bg-[#F5CE52]/20 px-3 py-2 text-xs text-[#5E3B00]">
-            <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#8A5A00]" aria-hidden="true" />
+            <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#8A5A00] dark:text-[#F7D463]" aria-hidden="true" />
             <span>
               <strong>Modo Leitura em andamento:</strong> você pode consultar sua estante e abrir fichas livremente. Pause ou conclua a sessão ativa para cadastrar ou editar livros.
             </span>
@@ -569,7 +569,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         <section
           data-testid="library-controls-bar"
           aria-label="Organização da biblioteca"
-          className="rounded-2xl bg-[#F2EBD9] border-2 border-[#231B15]/20 shadow-[0_2px_0_rgba(35,27,21,0.10)] overflow-hidden"
+          className="rounded-2xl bg-[#F2EBD9] border-2 border-[#231B15]/20 shadow-[0_2px_0_rgba(35,27,21,0.10)] overflow-hidden dark:bg-[#212A25] dark:border-[#8FA396]/25"
         >
           {/* Linha 1: Busca ampla + Ação compacta de limpar filtros (quando ativo) + Botão Filtrar */}
           <div
@@ -578,7 +578,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           >
             <div className="relative flex-1 min-w-0">
               <Search
-                className="w-4 h-4 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#C9C0AE]"
                 aria-hidden="true"
               />
               <input
@@ -588,14 +588,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar na sua estante..."
                 aria-label="Buscar na sua estante por título ou autor"
-                className="w-full min-h-[38px] sm:min-h-[40px] pl-9 pr-8 py-1.5 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/18 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-sm font-medium text-[#231B15] placeholder:text-[#7A6A5B]"
+                className="w-full min-h-[38px] sm:min-h-[40px] pl-9 pr-8 py-1.5 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/18 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-sm font-medium text-[#231B15] placeholder:text-[#7A6A5B] dark:bg-[#1B221E] dark:border-[#8FA396]/25 dark:text-[#F5EFE1] dark:placeholder:text-[#9F9584]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Limpar busca"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9] cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9] cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1] dark:hover:bg-[#2B3630]"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -613,7 +613,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     ? `Limpar filtros: ${activeFilterSummaryParts.join(' · ')}`
                     : 'Limpar filtros'
                 }
-                className="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 rounded-xl border border-[#B83220]/35 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38]"
+                className="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 rounded-xl border border-[#B83220]/35 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] dark:bg-[#1B221E] dark:text-[#FF8A7A]"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Limpar filtros</span>
@@ -629,15 +629,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               onClick={() => setFiltersExpanded((prev) => !prev)}
               className={`min-h-[38px] sm:min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                 hasActiveFilterOrSort
-                  ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
+                  ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
                   : filtersExpanded
-                    ? 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15]'
-                    : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/18 hover:border-[#231B15]'
+                    ? 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
+                    : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/18 hover:border-[#231B15] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
               }`}
             >
               <SlidersHorizontal
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  hasActiveFilterOrSort ? 'text-[#F5CE52]' : 'text-[#1A4D38]'
+                  hasActiveFilterOrSort ? 'text-[#F5CE52]' : 'text-[#1A4D38] dark:text-[#62D39A]'
                 }`}
                 aria-hidden="true"
               />
@@ -663,7 +663,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <div
               id="library-filters-panel"
               data-testid="library-filters-panel"
-              className="border-t border-[#231B15]/14 bg-[#FAF5E8]/80 px-2.5 sm:px-3.5 py-2.5"
+              className="border-t border-[#231B15]/14 bg-[#FAF5E8]/80 px-2.5 sm:px-3.5 py-2.5 dark:border-[#8FA396]/25 dark:bg-[#1B221E]/80"
             >
               <div
                 data-testid="library-filter-controls"
@@ -674,14 +674,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     Filtrar biblioteca por categoria
                   </label>
                   <Tag
-                    className="w-3.5 h-3.5 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-[#6B5B4E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#C9C0AE]"
                     aria-hidden="true"
                   />
                   <select
                     id="library-category-select"
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="w-full min-h-[38px] appearance-none pl-9 pr-7 py-1.5 rounded-xl bg-[#FAF5E8] border border-[#231B15]/22 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-[13px] font-semibold text-[#231B15] truncate cursor-pointer"
+                    className="w-full min-h-[38px] appearance-none pl-9 pr-7 py-1.5 rounded-xl bg-[#FAF5E8] border border-[#231B15]/22 focus:border-[#1A4D38] focus:outline-none text-xs sm:text-[13px] font-semibold text-[#231B15] truncate cursor-pointer dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                   >
                     <option value="all">Todas as categorias</option>
                     {categoryFilterOptions.map((opt) => (
@@ -691,7 +691,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     ))}
                   </select>
                   <ChevronDown
-                    className="w-3.5 h-3.5 text-[#5C4C40] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-[#5C4C40] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#C9C0AE]"
                     aria-hidden="true"
                   />
                 </div>
@@ -701,7 +701,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   data-testid="library-format-filter"
                   role="group"
                   aria-label="Filtrar por formato"
-                  className="inline-flex items-center rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-0.5 shrink-0"
+                  className="inline-flex items-center rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-0.5 shrink-0 dark:border-[#8FA396]/25 dark:bg-[#212A25]/75"
                 >
                   {(
                     [
@@ -720,7 +720,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                         formatFilter === opt.key
                           ? 'bg-[#1A4D38] text-[#FAF5E8]'
-                          : 'text-[#5C4C40] hover:text-[#231B15]'
+                          : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                       }`}
                     >
                       {opt.key === 'book' && (
@@ -742,18 +742,18 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   onClick={() => setSharedOnly((prev) => !prev)}
                   className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                     sharedOnly
-                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15]'
-                      : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#1A4D38]'
+                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] dark:border-[#64766B]'
+                      : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#1A4D38] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                   }`}
                 >
                   <Users
-                    className={`w-3.5 h-3.5 shrink-0 ${sharedOnly ? 'text-[#F5CE52]' : 'text-[#1A4D38]'}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${sharedOnly ? 'text-[#F5CE52]' : 'text-[#1A4D38] dark:text-[#62D39A]'}`}
                     aria-hidden="true"
                   />
                   <span>Compartilhados com amigos e clubes</span>
                   <span
                     className={`font-mono text-[10.5px] tabular-nums ${
-                      sharedOnly ? 'text-[#F5CE52]' : 'text-[#7A6A5B]'
+                      sharedOnly ? 'text-[#F5CE52]' : 'text-[#7A6A5B] dark:text-[#C9C0AE]'
                     }`}
                   >
                     {counts.shared}
@@ -765,13 +765,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               <div
                 data-testid="library-collections-bar"
                 aria-label="Coleções personalizadas da estante"
-                className="mt-2.5 pt-2.5 border-t border-[#231B15]/12"
+                className="mt-2.5 pt-2.5 border-t border-[#231B15]/12 dark:border-[#8FA396]/25"
               >
                 {isPremiumCollectionsUnlocked ? (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5C4C40] mr-1">
-                        <FolderHeart className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5C4C40] mr-1 dark:text-[#C9C0AE]">
+                        <FolderHeart className="w-3.5 h-3.5 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                         <span>Coleções</span>
                       </span>
 
@@ -786,8 +786,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         }}
                         className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                           !activeCollection
-                            ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
-                            : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                            ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_1px_0_#080B09]'
+                            : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                         }`}
                       >
                         <span>Todas</span>
@@ -812,14 +812,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                             }}
                             className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                               isActive
-                                ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
-                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                                ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_1px_0_#080B09]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                             }`}
                           >
                             <span className="truncate max-w-[180px]">{col.name}</span>
                             <span
                               className={`font-mono text-[10px] tabular-nums ${
-                                isActive ? 'text-[#F5CE52]' : 'text-[#6B5B4E]'
+                                isActive ? 'text-[#F5CE52]' : 'text-[#6B5B4E] dark:text-[#C9C0AE]'
                               }`}
                             >
                               {colBookCount}
@@ -835,7 +835,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                           setShowCreateCollectionForm((prev) => !prev);
                           setCollectionFormError(null);
                         }}
-                        className="min-h-[30px] px-2.5 py-1 rounded-xl border border-dashed border-[#145338]/55 bg-[#FAF5E8]/80 hover:bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[30px] px-2.5 py-1 rounded-xl border border-dashed border-[#145338]/55 bg-[#FAF5E8]/80 hover:bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors dark:border-[#62D39A]/55 dark:bg-[#1B221E]/80 dark:hover:bg-[#2B3630] dark:text-[#62D39A]"
                       >
                         <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Nova lista</span>
@@ -843,7 +843,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     </div>
 
                     {collections.length === 0 && !showCreateCollectionForm && (
-                      <p className="text-[11px] text-[#5C4C40] leading-snug">
+                      <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                         Crie listas temáticas (ex.: Clássicos de 2026, Para ler com calma) e associe cada livro a quantas coleções quiser sem duplicar na estante.
                       </p>
                     )}
@@ -852,7 +852,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       <form
                         data-testid="library-create-collection-form"
                         onSubmit={handleSubmitCreateCollection}
-                        className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-2.5 space-y-2"
+                        className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-2.5 space-y-2 dark:border-[#8FA396]/25 dark:bg-[#212A25]/75"
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <input
@@ -866,7 +866,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                             maxLength={MAX_COLLECTION_NAME_LENGTH}
                             placeholder="Ex.: Clássicos de 2026, Para ler com calma..."
                             aria-label="Nome da nova coleção"
-                            className="flex-1 min-w-[180px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15]"
+                            className="flex-1 min-w-[180px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15] dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                           />
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
@@ -882,7 +882,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                 setNewCollectionName('');
                                 setCollectionFormError(null);
                               }}
-                              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer"
+                              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                             >
                               Cancelar
                             </button>
@@ -891,7 +891,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
                         {collections.length === 0 && (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-bold text-[#6B5B4E]">Sugestões:</span>
+                            <span className="text-[10px] font-bold text-[#6B5B4E] dark:text-[#C9C0AE]">Sugestões:</span>
                             {SUGGESTED_SHELF_COLLECTIONS.map((suggestion) => (
                               <button
                                 key={suggestion}
@@ -900,7 +900,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                   setNewCollectionName(suggestion);
                                   setCollectionFormError(null);
                                 }}
-                                className="px-2 py-0.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F5CE52]/35 border border-[#231B15]/15 text-[11px] font-semibold text-[#231B15] cursor-pointer"
+                                className="px-2 py-0.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F5CE52]/35 border border-[#231B15]/15 text-[11px] font-semibold text-[#231B15] cursor-pointer dark:bg-[#1B221E] dark:border-[#8FA396]/25 dark:text-[#F5EFE1]"
                               >
                                 {suggestion}
                               </button>
@@ -909,7 +909,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         )}
 
                         {collectionFormError && (
-                          <p className="text-[11px] font-bold text-[#B83220]">{collectionFormError}</p>
+                          <p className="text-[11px] font-bold text-[#B83220] dark:text-[#FF8A7A]">{collectionFormError}</p>
                         )}
                       </form>
                     )}
@@ -917,7 +917,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     {activeCollection && (
                       <div
                         data-testid="library-active-collection-actions"
-                        className="pt-2 border-t border-[#231B15]/12 flex flex-wrap items-center justify-between gap-2"
+                        className="pt-2 border-t border-[#231B15]/12 flex flex-wrap items-center justify-between gap-2 dark:border-[#8FA396]/25"
                       >
                         {renamingCollectionId === activeCollection.id ? (
                           <form
@@ -934,7 +934,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                               }}
                               maxLength={MAX_COLLECTION_NAME_LENGTH}
                               aria-label="Novo nome da coleção"
-                              className="flex-1 min-w-[160px] min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-[#145338] focus:outline-none text-xs font-bold text-[#231B15]"
+                              className="flex-1 min-w-[160px] min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-[#145338] focus:outline-none text-xs font-bold text-[#231B15] dark:bg-[#232C27] dark:border-[#62D39A] dark:text-[#F5EFE1]"
                             />
                             <button
                               type="submit"
@@ -949,19 +949,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                 setRenamingCollectionId(null);
                                 setRenameCollectionError(null);
                               }}
-                              className="min-h-[32px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer"
+                              className="min-h-[32px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                             >
                               Cancelar
                             </button>
                             {renameCollectionError && (
-                              <span className="w-full text-[11px] font-bold text-[#B83220]">
+                              <span className="w-full text-[11px] font-bold text-[#B83220] dark:text-[#FF8A7A]">
                                 {renameCollectionError}
                               </span>
                             )}
                           </form>
                         ) : confirmDeleteCollectionId === activeCollection.id ? (
                           <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-                            <span className="text-xs font-semibold text-[#5C4C40]">
+                            <span className="text-xs font-semibold text-[#5C4C40] dark:text-[#C9C0AE]">
                               Excluir lista <strong>"{activeCollection.name}"</strong>? Os livros continuam na sua estante.
                             </span>
                             <div className="flex items-center gap-1.5 shrink-0">
@@ -976,7 +976,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteCollectionId(null)}
-                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer"
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] text-[#231B15] text-xs font-bold cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                               >
                                 Cancelar
                               </button>
@@ -984,10 +984,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                           </div>
                         ) : (
                           <>
-                            <p className="text-xs text-[#5C4C40]">
+                            <p className="text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                               Filtrando pela lista{' '}
-                              <strong className="text-[#231B15]">{activeCollection.name}</strong>{' '}
-                              <span className="text-[11px] text-[#6B5B4E]">
+                              <strong className="text-[#231B15] dark:text-[#F5EFE1]">{activeCollection.name}</strong>{' '}
+                              <span className="text-[11px] text-[#6B5B4E] dark:text-[#C9C0AE]">
                                 (abra um livro para incluir ou remover desta coleção)
                               </span>
                             </p>
@@ -996,7 +996,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                 type="button"
                                 data-testid="library-rename-collection-btn"
                                 onClick={() => handleStartRenameCollection(activeCollection)}
-                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:border-[#145338] text-[#231B15] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/20 bg-[#FAF5E8] hover:border-[#145338] text-[#231B15] text-xs font-bold inline-flex items-center gap-1 cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                               >
                                 <Pencil className="w-3 h-3" aria-hidden="true" />
                                 <span>Renomear</span>
@@ -1005,7 +1005,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                 type="button"
                                 data-testid="library-delete-collection-btn"
                                 onClick={() => setConfirmDeleteCollectionId(activeCollection.id)}
-                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#B83220]/30 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#B83220]/30 bg-[#FAF5E8] hover:border-[#B83220] text-[#B83220] text-xs font-bold inline-flex items-center gap-1 cursor-pointer dark:bg-[#1B221E] dark:text-[#FF8A7A]"
                               >
                                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                                 <span>Excluir</span>
@@ -1019,12 +1019,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 ) : (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <FolderHeart className="w-4 h-4 text-[#8A5A00] shrink-0" aria-hidden="true" />
+                      <FolderHeart className="w-4 h-4 text-[#8A5A00] shrink-0 dark:text-[#F7D463]" aria-hidden="true" />
                       <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[#231B15] leading-tight">
+                        <p className="text-xs font-extrabold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                           Listas e coleções personalizadas
                         </p>
-                        <p className="text-[11px] text-[#5C4C40] leading-snug">
+                        <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                           Agrupe livros em coleções temáticas sem duplicar na estante.
                         </p>
                       </div>
@@ -1033,7 +1033,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       type="button"
                       data-testid="library-collections-premium-cta"
                       onClick={() => onRequestPremium?.('library_collections')}
-                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer shrink-0 transition-colors"
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer shrink-0 transition-colors dark:border-[#231B15]"
                     >
                       <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>Liberar no Premium</span>
@@ -1047,7 +1047,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           {/* Linha 2: Abas de Status em linha única + Contagem de livros + Exibir (Estante/Lista) + Ordenar */}
           <div
             data-testid="library-secondary-row"
-            className="border-t border-[#231B15]/14 bg-[#FAF5E8]/90 px-1.5 sm:px-3 py-1 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5"
+            className="border-t border-[#231B15]/14 bg-[#FAF5E8]/90 px-1.5 sm:px-3 py-1 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5 dark:border-[#8FA396]/25 dark:bg-[#1B221E]/90"
           >
             <div
               data-testid="library-status-tablist"
@@ -1075,20 +1075,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     onClick={() => setStatusFilter(tab.key)}
                     className={`flex-auto lg:flex-initial min-w-0 min-h-[42px] px-1 sm:px-2.5 py-1.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-bold whitespace-nowrap border-b-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38] ${
                       isActive
-                        ? 'border-[#1A4D38] text-[#1A4D38] bg-[#F5CE52]/18'
-                        : 'border-transparent text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9]/70'
+                        ? 'border-[#1A4D38] text-[#1A4D38] bg-[#F5CE52]/18 dark:border-[#62D39A] dark:text-[#62D39A]'
+                        : 'border-transparent text-[#5C4C40] hover:text-[#231B15] hover:bg-[#F2EBD9]/70 dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1] dark:hover:bg-[#2B3630]'
                     }`}
                   >
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 ${
-                        isActive ? 'text-[#1A4D38]' : 'text-[#7A6A5B]'
+                        isActive ? 'text-[#1A4D38] dark:text-[#62D39A]' : 'text-[#7A6A5B] dark:text-[#C9C0AE]'
                       }`}
                       aria-hidden={true}
                     />
                     <span className="leading-none">{tab.label}</span>
                     <span
                       className={`hidden xl:inline font-mono text-[10.5px] tabular-nums ${
-                        isActive ? 'text-[#1A4D38]/85' : 'text-[#7A6A5B]'
+                        isActive ? 'text-[#1A4D38]/85' : 'text-[#7A6A5B] dark:text-[#C9C0AE]'
                       }`}
                     >
                       {tabCount}
@@ -1100,19 +1100,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
             <div
               data-testid="library-summary-bar"
-              className="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-2 pt-1 pb-0.5 lg:py-1.5 border-t lg:border-t-0 border-[#231B15]/10 shrink-0"
+              className="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-2 pt-1 pb-0.5 lg:py-1.5 border-t lg:border-t-0 border-[#231B15]/10 shrink-0 dark:border-[#8FA396]/25"
             >
               <div
                 data-testid="library-filtered-summary"
-                className="text-xs font-semibold text-[#5C4C40] whitespace-nowrap shrink-0"
+                className="text-xs font-semibold text-[#5C4C40] whitespace-nowrap shrink-0 dark:text-[#C9C0AE]"
               >
-                <strong className="font-mono text-[#231B15] tabular-nums">
+                <strong className="font-mono text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                   {filteredBooks.length}
                 </strong>
                 {hasActiveFilters ? (
                   <>
                     {' '}de{' '}
-                    <strong className="font-mono text-[#231B15] tabular-nums">
+                    <strong className="font-mono text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                       {books.length}
                     </strong>{' '}
                     {books.length === 1 ? 'livro' : 'livros'}
@@ -1131,7 +1131,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   data-testid="library-view-mode-toggle"
                   role="group"
                   aria-label="Exibir estante como grade ou lista"
-                  className="inline-flex items-center rounded-xl border border-[#231B15]/22 bg-[#F2EBD9]/75 p-0.5 shrink-0"
+                  className="inline-flex items-center rounded-xl border border-[#231B15]/22 bg-[#F2EBD9]/75 p-0.5 shrink-0 dark:border-[#8FA396]/35 dark:bg-[#212A25]/75"
                 >
                   <button
                     type="button"
@@ -1140,7 +1140,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     className={`min-h-[30px] w-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                       viewMode === 'shelf'
                         ? 'bg-[#1A4D38] text-[#FAF5E8]'
-                        : 'text-[#5C4C40] hover:text-[#231B15]'
+                        : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                     }`}
                   >
                     <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1153,7 +1153,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     className={`min-h-[30px] w-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                       viewMode === 'list'
                         ? 'bg-[#1A4D38] text-[#FAF5E8]'
-                        : 'text-[#5C4C40] hover:text-[#231B15]'
+                        : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                     }`}
                   >
                     <List className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1165,8 +1165,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   data-testid="library-sort-control"
                   className={`relative inline-flex items-center justify-center w-[34px] h-[34px] shrink-0 rounded-xl border transition-colors focus-within:border-[#1A4D38] focus-within:ring-2 focus-within:ring-[#1A4D38]/30 ${
                     sortBy !== 'updated_desc'
-                      ? 'bg-[#1A4D38] border-[#231B15]'
-                      : 'bg-[#FAF5E8] border-[#231B15]/22 hover:border-[#1A4D38]'
+                      ? 'bg-[#1A4D38] border-[#231B15] dark:border-[#64766B]'
+                      : 'bg-[#FAF5E8] border-[#231B15]/22 hover:border-[#1A4D38] dark:bg-[#1B221E] dark:border-[#8FA396]/35'
                   }`}
                 >
                   <label htmlFor="library-sort-select" className="sr-only">
@@ -1174,7 +1174,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   </label>
                   <ArrowUpDown
                     className={`w-4 h-4 pointer-events-none ${
-                      sortBy !== 'updated_desc' ? 'text-[#F5CE52]' : 'text-[#1A4D38]'
+                      sortBy !== 'updated_desc' ? 'text-[#F5CE52]' : 'text-[#1A4D38] dark:text-[#62D39A]'
                     }`}
                     aria-hidden="true"
                   />
@@ -1203,20 +1203,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       {books.length === 0 ? (
         <section
           data-testid="library-empty-state"
-          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-10 sm:py-12 text-center space-y-4"
+          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-10 sm:py-12 text-center space-y-4 dark:border-[#8FA396]/25 dark:bg-[#212A25]"
         >
-          <div className="mx-auto w-20 h-28 rounded-xl border-2 border-dashed border-[#145338]/45 bg-[#FAF5E8] flex flex-col items-center justify-center text-[#145338]">
+          <div className="mx-auto w-20 h-28 rounded-xl border-2 border-dashed border-[#145338]/45 bg-[#FAF5E8] flex flex-col items-center justify-center text-[#145338] dark:border-[#62D39A]/45 dark:bg-[#1B221E] dark:text-[#62D39A]">
             <BookOpen className="w-7 h-7" aria-hidden="true" />
             <span className="mt-1 text-[10px] font-bold uppercase tracking-wider">1º volume</span>
           </div>
 
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#231B15] text-balance">
+            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#231B15] text-balance dark:text-[#F5EFE1]">
               Sua estante de Lendora está pronta
             </h3>
-            <p className="text-sm text-[#5C4C40] leading-relaxed">
+            <p className="text-sm text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
               Cadastre os livros que está lendo ou deseja ler para montar sua coleção, acompanhar páginas e conquistar{' '}
-              <strong className="text-[#145338]">+{GAME_CONFIG.bookRewards.completionSteps} casas</strong> ao concluir cada leitura.
+              <strong className="text-[#145338] dark:text-[#62D39A]">+{GAME_CONFIG.bookRewards.completionSteps} casas</strong> ao concluir cada leitura.
             </p>
           </div>
 
@@ -1225,7 +1225,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               type="button"
               onClick={handleOpenAddModal}
               disabled={isReadingLocked}
-              className="board-button inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              className="board-button inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] font-extrabold text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cadastrar primeiro livro</span>
@@ -1235,16 +1235,16 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       ) : filteredBooks.length === 0 ? (
         <section
           data-testid="library-no-results-state"
-          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-8 sm:py-10 text-center space-y-4"
+          className="rounded-2xl border-2 border-[#231B15]/18 bg-[#F2EBD9] shadow-[0_3px_0_rgba(35,27,21,0.10)] px-5 sm:px-8 py-8 sm:py-10 text-center space-y-4 dark:border-[#8FA396]/25 dark:bg-[#212A25]"
         >
-          <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/20 flex items-center justify-center text-[#145338]">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/20 flex items-center justify-center text-[#145338] dark:bg-[#1B221E] dark:border-[#8FA396]/25 dark:text-[#62D39A]">
             <Search className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#231B15] text-balance">
+            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#231B15] text-balance dark:text-[#F5EFE1]">
               Nenhum livro encontrado nesta seleção
             </h3>
-            <p className="text-sm text-[#5C4C40] leading-relaxed">
+            <p className="text-sm text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
               {searchQuery.trim()
                 ? `Não encontramos resultados para "${searchQuery.trim()}". Limpe os filtros ou cadastre este volume na sua estante.`
                 : 'Tente outra aba ou categoria, volte para todos os livros ou cadastre um novo volume.'}
@@ -1254,7 +1254,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <button
               type="button"
               onClick={handleClearFilters}
-              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-sm font-extrabold cursor-pointer whitespace-nowrap"
+              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-sm font-extrabold cursor-pointer whitespace-nowrap dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
             >
               <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Limpar filtros</span>
@@ -1263,7 +1263,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               type="button"
               onClick={handleOpenAddModal}
               disabled={isReadingLocked}
-              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#FAF5E8] hover:bg-[#EFE6D2] text-[#231B15] text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              className="board-button w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#FAF5E8] hover:bg-[#EFE6D2] text-[#231B15] text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap dark:bg-[#1B221E] dark:text-[#F5EFE1]"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cadastrar livro</span>
@@ -1301,11 +1301,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         >
           <div
             data-testid="add-book-modal-panel"
-            className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_12px_36px_rgba(35,27,21,0.45)]"
+            className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_12px_36px_rgba(35,27,21,0.45)] dark:border-[#64766B] dark:bg-[#1B221E]"
           >
             <div
               data-testid="add-book-modal-header"
-              className="shrink-0 relative z-20 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15]"
+              className="shrink-0 relative z-20 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] dark:border-[#64766B]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <BookMarked className="w-5 h-5 text-[#F5CE52] shrink-0" aria-hidden="true" />
@@ -1320,7 +1320,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 type="button"
                 onClick={() => setShowAddForm(false)}
                 aria-label="Fechar formulário de cadastro"
-                className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F2EBD9] text-[#231B15] border-2 border-[#231B15] flex items-center justify-center cursor-pointer shrink-0"
+                className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg bg-[#FAF5E8] hover:bg-[#F2EBD9] text-[#231B15] border-2 border-[#231B15] flex items-center justify-center cursor-pointer shrink-0 dark:bg-[#1B221E] dark:hover:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#64766B]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1344,7 +1344,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       onImageStatusChange={setAddPreviewStatus}
                     />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#5C4C40] text-center">
+                  <span className="text-[11px] font-semibold text-[#5C4C40] text-center dark:text-[#C9C0AE]">
                     Prévia na estante
                   </span>
                 </div>
@@ -1353,7 +1353,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   <div>
                     <label
                       htmlFor="add-book-title"
-                      className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                      className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                     >
                       Título *
                     </label>
@@ -1365,7 +1365,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
                       placeholder="Ex.: O Nome do Vento"
-                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                     />
                   </div>
 
@@ -1373,7 +1373,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     <div>
                       <label
                         htmlFor="add-book-author"
-                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                       >
                         Autor
                       </label>
@@ -1384,14 +1384,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         value={newAuthor}
                         onChange={(e) => setNewAuthor(e.target.value)}
                         placeholder="Ex.: Patrick Rothfuss"
-                        className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="add-book-genre"
-                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                        className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                       >
                         Categoria / Gênero
                       </label>
@@ -1399,8 +1399,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         id="add-book-genre"
                         value={newGenre}
                         onChange={setNewGenre}
-                        selectClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer"
-                        inputClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15]"
+                        selectClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
+                        inputClassName="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                         customPlaceholder="Ex.: Poesia, Teatro, Ensaio..."
                       />
                     </div>
@@ -1411,7 +1411,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               {/* Formato, Páginas e Status */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]">
                     Formato
                   </span>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1420,8 +1420,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       onClick={() => setNewFormat('book')}
                       className={`min-h-[42px] inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold border-2 cursor-pointer transition-colors ${
                         newFormat === 'book'
-                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15]'
-                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9]'
+                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15] dark:border-[#64766B]'
+                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9] dark:bg-[#1B221E] dark:text-[#C9C0AE] dark:border-[#8FA396]/35 dark:hover:bg-[#2B3630]'
                       }`}
                     >
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1432,8 +1432,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       onClick={() => setNewFormat('audiobook')}
                       className={`min-h-[42px] inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold border-2 cursor-pointer transition-colors ${
                         newFormat === 'audiobook'
-                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15]'
-                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9]'
+                          ? 'bg-[#145338] text-[#F5CE52] border-[#231B15] dark:border-[#64766B]'
+                          : 'bg-[#FAF5E8] text-[#5C4C40] border-[#231B15]/25 hover:bg-[#F2EBD9] dark:bg-[#1B221E] dark:text-[#C9C0AE] dark:border-[#8FA396]/35 dark:hover:bg-[#2B3630]'
                       }`}
                     >
                       <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1445,7 +1445,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 <div>
                   <label
                     htmlFor="add-book-pages"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                   >
                     Total de páginas *
                   </label>
@@ -1457,14 +1457,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     required
                     value={newTotalPages}
                     onChange={(e) => setNewTotalPages(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-mono tabular-nums text-[#231B15]"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-mono tabular-nums text-[#231B15] dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="add-book-status"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                   >
                     Status inicial
                   </label>
@@ -1472,7 +1472,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     id="add-book-status"
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as BookStatus)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm font-semibold text-[#231B15] cursor-pointer dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                   >
                     <option value="reading">Lendo agora</option>
                     <option value="want_to_read">Quero ler</option>
@@ -1485,10 +1485,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               {newStatus === 'completed' && (
                 <div
                   data-testid="add-book-historical-notice"
-                  className="rounded-xl border border-[#145338]/30 bg-[#F2EBD9] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#231B15]"
+                  className="rounded-xl border border-[#145338]/30 bg-[#F2EBD9] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#231B15] dark:border-[#62D39A]/30 dark:bg-[#212A25] dark:text-[#F5EFE1]"
                 >
                   <CheckCircle2
-                    className="w-4 h-4 text-[#145338] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#145338] shrink-0 mt-0.5 dark:text-[#62D39A]"
                     aria-hidden="true"
                   />
                   <p className="leading-snug">
@@ -1512,7 +1512,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               {/* Avaliação pessoal opcional + Recompensa pessoal */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40]">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] dark:text-[#C9C0AE]">
                     Avaliação pessoal (opcional)
                   </span>
                   <BookStarRating
@@ -1521,7 +1521,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     compact
                     label="Avaliação pessoal inicial do livro"
                   />
-                  <p className="text-[11px] text-[#5C4C40]">
+                  <p className="text-[11px] text-[#5C4C40] dark:text-[#C9C0AE]">
                     Registro pessoal na estante — não concede casas extras.
                   </p>
                 </div>
@@ -1529,7 +1529,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 <div>
                   <label
                     htmlFor="add-book-reward"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1"
+                    className="block text-xs font-bold uppercase tracking-wide text-[#5C4C40] mb-1 dark:text-[#C9C0AE]"
                   >
                     Recompensa pessoal ao concluir
                   </label>
@@ -1545,22 +1545,22 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         ? 'Não se aplica a livros já lidos (acervo)'
                         : 'Ex.: Café especial ou novo marcador'
                     }
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] disabled:opacity-60 disabled:bg-[#F2EBD9] disabled:cursor-not-allowed"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF5E8] border-2 border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-sm text-[#231B15] disabled:opacity-60 disabled:bg-[#F2EBD9] disabled:cursor-not-allowed dark:bg-[#1B221E] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                   />
                 </div>
               </div>
 
               {/* Opt-In Friends & Clubs Sharing Control (privado por padrão) */}
-              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 flex items-start justify-between gap-3">
+              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 flex items-start justify-between gap-3 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
                 <div className="space-y-0.5 min-w-0">
                   <label
                     htmlFor="add-book-share-club"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] cursor-pointer dark:text-[#F5EFE1]"
                   >
-                    <Users className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                    <Users className="w-3.5 h-3.5 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                     <span>Compartilhar este livro com amigos e clubes</span>
                   </label>
-                  <p className="text-[11px] text-[#5C4C40] leading-snug">
+                  <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                     {hasActiveClub
                       ? `Privado por padrão. Se ativar, seus amigos conectados e integrantes de "${activeClubName || 'seu clube'}" verão capa, título, autor, gênero, status, progresso e avaliação — nunca sua recompensa pessoal ou sessões.`
                       : 'Privado por padrão. Se ativar, este livro ficará visível para seus amigos conectados e também nos clubes de que você participar — nunca sua recompensa pessoal ou sessões.'}
@@ -1576,17 +1576,17 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               </div>
 
               {addFormError && (
-                <div className="rounded-xl border-2 border-[#D63B27] bg-[#D63B27]/10 px-3.5 py-2.5 text-xs font-bold text-[#9c1d12] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-[#D63B27]" aria-hidden="true" />
+                <div className="rounded-xl border-2 border-[#D63B27] bg-[#D63B27]/10 px-3.5 py-2.5 text-xs font-bold text-[#9c1d12] flex items-center gap-2 dark:border-[#FF8A7A]">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-[#D63B27] dark:text-[#FF8A7A]" aria-hidden="true" />
                   <span>{addFormError}</span>
                 </div>
               )}
 
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-[#231B15]/15">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-[#231B15]/15 dark:border-[#8FA396]/25">
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] font-bold text-sm border-2 border-[#231B15]/30 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] font-bold text-sm border-2 border-[#231B15]/30 cursor-pointer transition-colors dark:bg-[#212A25] dark:text-[#F5EFE1] dark:border-[#8FA396]/35"
                 >
                   Cancelar
                 </button>

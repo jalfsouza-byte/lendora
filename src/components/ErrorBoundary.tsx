@@ -31,16 +31,16 @@ export class ErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen lendora-canvas flex items-center justify-center p-4">
           <div className="collectible-card parchment-surface rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-4">
-            <div className="flex items-center gap-3 text-[#d63628]">
+            <div className="flex items-center gap-3 text-[#d63628] dark:text-[#FF8A7A]">
               <AlertTriangle className="w-7 h-7 shrink-0" />
-              <h1 className="font-display text-2xl font-bold text-[#231915]">
+              <h1 className="font-display text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                 Algo interrompeu a partida
               </h1>
             </div>
-            <p className="text-sm text-[#554238]">
+            <p className="text-sm text-[#554238] dark:text-[#C9C0AE]">
               Seu progresso local permanece protegido no navegador. Recarregue a página para continuar sua expedição.
             </p>
-            <p className="text-xs font-mono bg-[#ebdcb9] border border-[#231915]/25 rounded-lg p-3 text-[#231915] break-words">
+            <p className="text-xs font-mono bg-[#ebdcb9] border border-[#231915]/25 rounded-lg p-3 text-[#231915] break-words dark:bg-[#2B3630] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]">
               {this.state.message}
             </p>
             <button

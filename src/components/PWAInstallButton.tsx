@@ -24,14 +24,14 @@ export const PWAInstallButton: React.FC = () => {
           <img
             src="/pwa-192x192.png"
             alt="Ícone do aplicativo Lendora"
-            className="w-12 h-12 rounded-xl border-2 border-[#231915] object-cover shrink-0 shadow-[0_2px_0_#231915]"
+            className="w-12 h-12 rounded-xl border-2 border-[#231915] object-cover shrink-0 shadow-[0_2px_0_#231915] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
           />
           <div className="min-w-0">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#231915] flex items-center gap-1.5">
-              <Smartphone className="w-4 h-4 text-[#145338] shrink-0" />
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#231915] flex items-center gap-1.5 dark:text-[#F5EFE1]">
+              <Smartphone className="w-4 h-4 text-[#145338] shrink-0 dark:text-[#62D39A]" />
               <span>Instalar Lendora</span>
             </h2>
-            <p className="text-xs text-[#554238] mt-0.5">
+            <p className="text-xs text-[#554238] mt-0.5 dark:text-[#C9C0AE]">
               Adicione à tela inicial para abrir em tela cheia como um aplicativo.
             </p>
           </div>
@@ -69,28 +69,28 @@ export const PWAInstallButton: React.FC = () => {
         >
           <div className="collectible-card rounded-2xl max-w-sm w-full p-5 sm:p-6 parchment-surface space-y-4">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-display text-lg font-bold text-[#231915]">
+              <h3 className="font-display text-lg font-bold text-[#231915] dark:text-[#F5EFE1]">
                 Instalar no iPhone / iPad
               </h3>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 aria-label="Fechar instruções"
-                className="p-1.5 rounded-lg text-[#554238] hover:bg-[#ebdcb9] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#554238] hover:bg-[#ebdcb9] cursor-pointer dark:text-[#C9C0AE] dark:hover:bg-[#324038]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <ol className="space-y-2 text-sm text-[#554238] list-decimal list-inside">
+            <ol className="space-y-2 text-sm text-[#554238] list-decimal list-inside dark:text-[#C9C0AE]">
               <li>
-                Toque no botão <strong className="text-[#231915]">Compartilhar</strong> na barra do Safari.
+                Toque no botão <strong className="text-[#231915] dark:text-[#F5EFE1]">Compartilhar</strong> na barra do Safari.
               </li>
               <li>
                 Role para baixo e toque em{' '}
-                <strong className="text-[#231915]">Adicionar à Tela de Início</strong>.
+                <strong className="text-[#231915] dark:text-[#F5EFE1]">Adicionar à Tela de Início</strong>.
               </li>
               <li>
-                Confirme tocando em <strong className="text-[#231915]">Adicionar</strong>.
+                Confirme tocando em <strong className="text-[#231915] dark:text-[#F5EFE1]">Adicionar</strong>.
               </li>
             </ol>
             <button

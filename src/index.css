@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
@@ -32,14 +33,76 @@
   --color-mascot-cat-bg: #8fa3c9;
 }
 
+:root {
+  color-scheme: light;
+  --lendora-canvas: #faf5e8;
+  --lendora-surface: #f2ebd9;
+  --lendora-surface-elevated: #fdf9ef;
+  --lendora-surface-subtle: #ebdcb9;
+  --lendora-input-bg: #ffffff;
+  --lendora-text-primary: #231b15;
+  --lendora-text-secondary: #5c4c40;
+  --lendora-text-muted: #6b5b4e;
+  --lendora-border: #231b15;
+  --lendora-border-soft: rgba(35, 27, 21, 0.22);
+  --lendora-shadow: #231b15;
+  --lendora-grain: rgba(35, 27, 21, 0.032);
+  --lendora-accent-forest: #145338;
+  --lendora-accent-forest-surface: #145338;
+  --lendora-accent-gold: #f5ce52;
+  --lendora-accent-gold-ink: #231b15;
+  --lendora-accent-danger: #b83220;
+  --lendora-accent-cobalt: #1f56d6;
+  --lendora-tint-success: #eaf5ee;
+  --lendora-tint-warning: #fff8e3;
+  --lendora-tint-danger: #fee2e2;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-parchment: #121714;
+  --color-parchment-light: #121714;
+  --color-surface: #1b221e;
+  --color-parchment-dark: #1b221e;
+  --color-ink: #f5efe1;
+  --color-ink-muted: #c9c0ae;
+  --color-mahogany: #f5efe1;
+
+  --lendora-canvas: #121714;
+  --lendora-surface: #1b221e;
+  --lendora-surface-elevated: #232c27;
+  --lendora-surface-subtle: #2b3630;
+  --lendora-input-bg: #232c27;
+  --lendora-text-primary: #f5efe1;
+  --lendora-text-secondary: #c9c0ae;
+  --lendora-text-muted: #b3a997;
+  --lendora-border: #64766b;
+  --lendora-border-soft: rgba(163, 184, 171, 0.28);
+  --lendora-shadow: #080b09;
+  --lendora-grain: rgba(245, 239, 225, 0.035);
+  --lendora-accent-forest: #62d39a;
+  --lendora-accent-forest-surface: #165e40;
+  --lendora-accent-gold: #f5ce52;
+  --lendora-accent-gold-ink: #1b140f;
+  --lendora-accent-danger: #ff8a7a;
+  --lendora-accent-cobalt: #82b7ff;
+  --lendora-tint-success: #163326;
+  --lendora-tint-warning: #312814;
+  --lendora-tint-danger: #381b1b;
+}
+
 @layer base {
   html,
   body {
-    background-color: var(--color-parchment);
-    color: var(--color-ink);
+    background-color: var(--lendora-canvas);
+    color: var(--lendora-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
   }
 
   h1,
@@ -55,47 +118,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile cardstock panel: Sand Beige surface, crisp 2px Dark Coffee border, hard 3px bottom shadow */
+/* Tactile cardstock panel: semantic surface, crisp 2px border, hard 3px bottom shadow */
 .cardstock-panel {
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-ink);
+  background-color: var(--lendora-surface);
+  border: 2px solid var(--lendora-border);
+  box-shadow: 0 3px 0 var(--lendora-shadow);
 }
 
 .cardstock-panel-sm {
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-ink);
+  background-color: var(--lendora-surface);
+  border: 2px solid var(--lendora-border);
+  box-shadow: 0 3px 0 var(--lendora-shadow);
 }
 
 /* Collectible tabletop card shell matching official Lendora tactile card style */
 .collectible-card {
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-ink);
+  background-color: var(--lendora-surface);
+  border: 2px solid var(--lendora-border);
+  box-shadow: 0 3px 0 var(--lendora-shadow);
 }
 
 /* Enameled physical tile token finish */
 .enamel-tile {
-  box-shadow: 0 3px 0 var(--color-ink), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 3px 0 var(--lendora-shadow), inset 0 1.5px 0 rgba(255, 255, 255, 0.24);
 }
 
 .board-button {
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-ink);
+  border: 2px solid var(--lendora-border);
+  box-shadow: 0 3px 0 var(--lendora-shadow);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 140ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .board-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--color-ink);
+  box-shadow: 0 4px 0 var(--lendora-shadow);
 }
 
 .board-button:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--color-ink);
+  box-shadow: 0 1px 0 var(--lendora-shadow);
 }
 
 .board-button:disabled {
@@ -103,23 +167,23 @@
   cursor: not-allowed;
 }
 
-/* Main Creme Pergaminho (#FAF5E8) canvas with subtle classic book-paper dot grain */
+/* Main canvas with subtle classic book-paper dot grain */
 .lendora-canvas {
-  background-color: var(--color-parchment);
-  background-image: radial-gradient(rgba(35, 27, 21, 0.032) 1px, transparent 0);
+  background-color: var(--lendora-canvas);
+  background-image: radial-gradient(var(--lendora-grain) 1px, transparent 0);
   background-size: 20px 20px;
 }
 
-/* Secondary Sand Beige (#F2EBD9) surface with subtle paper texture */
+/* Secondary surface with subtle paper texture */
 .parchment-surface {
-  background-color: var(--color-surface);
-  background-image: radial-gradient(rgba(35, 27, 21, 0.032) 1px, transparent 0);
+  background-color: var(--lendora-surface);
+  background-image: radial-gradient(var(--lendora-grain) 1px, transparent 0);
   background-size: 20px 20px;
 }
 
-/* Institutional Forest Green (#145338) banner / board felt texture */
+/* Institutional Forest Green banner / board felt texture */
 .felt-surface {
-  background-color: var(--color-forest);
+  background-color: var(--lendora-accent-forest-surface);
   background-image: radial-gradient(
       ellipse at 50% 0%,
       rgba(245, 206, 82, 0.08) 0%,
@@ -131,9 +195,9 @@
 
 /* Printed classic board frame rim */
 .board-wood-frame {
-  background-color: var(--color-forest);
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 4px 0 var(--color-ink);
+  background-color: var(--lendora-accent-forest-surface);
+  border: 2px solid var(--lendora-border);
+  box-shadow: 0 4px 0 var(--lendora-shadow);
 }
 
 @keyframes cardReveal {
@@ -249,6 +313,38 @@
 
 .animate-atmosphere-glint {
   animation: atmosphereGlint 6.5s ease-in-out infinite;
+}
+
+@keyframes mascotMoodFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: translateY(-2px) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes mascotMoodSleepy {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.96);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(1.5px, -2.5px) scale(1.04);
+    opacity: 1;
+  }
+}
+
+.animate-mascot-mood-float {
+  animation: mascotMoodFloat 2.4s ease-in-out infinite;
+}
+
+.animate-mascot-mood-sleepy {
+  animation: mascotMoodSleepy 3.2s ease-in-out infinite;
 }
 
 .pb-safe {

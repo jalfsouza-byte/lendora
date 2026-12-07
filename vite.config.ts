@@ -18,6 +18,11 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'favicon-owl-neutral.svg',
+          'favicon-owl-reading.svg',
+          'favicon-owl-streak.svg',
+          'favicon-owl-celebrating.svg',
+          'favicon-owl-sleepy.svg',
         ],
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,

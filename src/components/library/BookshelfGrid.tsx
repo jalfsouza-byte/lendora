@@ -52,8 +52,8 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
             }`}
             className={`group flex flex-col min-w-0 text-left rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 border-[1.5px] sm:border-2 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF5E8] ${
               isSelected
-                ? 'bg-[#F5CE52]/25 border-[#145338] shadow-[0_2px_0_#145338]'
-                : 'bg-[#F2EBD9] border-[#231B15]/16 shadow-[0_2px_0_rgba(35,27,21,0.12)] hover:border-[#231B15] hover:shadow-[0_3px_0_#231B15] hover:-translate-y-0.5'
+                ? 'bg-[#F5CE52]/25 border-[#145338] shadow-[0_2px_0_#145338] dark:border-[#62D39A]'
+                : 'bg-[#F2EBD9] border-[#231B15]/16 shadow-[0_2px_0_rgba(35,27,21,0.12)] hover:border-[#231B15] hover:shadow-[0_3px_0_#231B15] hover:-translate-y-0.5 dark:bg-[#212A25] dark:border-[#8FA396]/25'
             }`}
           >
             {/* Clean Unobstructed Book Cover Artwork */}
@@ -71,10 +71,10 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
             {/* Compact Editorial Metadata Block Below Cover */}
             <div className="mt-1.5 sm:mt-2 flex-1 flex flex-col justify-between gap-1.5 w-full min-w-0 px-0.5">
               <div className="space-y-0.5 min-w-0">
-                <p className="font-display font-bold text-[11px] sm:text-[13px] text-[#231B15] leading-tight line-clamp-2 group-hover:text-[#145338] transition-colors">
+                <p className="font-display font-bold text-[11px] sm:text-[13px] text-[#231B15] leading-tight line-clamp-2 group-hover:text-[#145338] transition-colors dark:text-[#F5EFE1]">
                   {book.title}
                 </p>
-                <p className="text-[10px] sm:text-[11px] text-[#5C4C40] truncate">
+                <p className="text-[10px] sm:text-[11px] text-[#5C4C40] truncate dark:text-[#C9C0AE]">
                   {book.author}
                 </p>
               </div>
@@ -82,7 +82,7 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
               {/* Compact Discreet Footer Under Cover: Progress / Status + Essential Indicators */}
               <div
                 data-testid="shelf-book-footer"
-                className="pt-1.5 border-t border-[#231B15]/10 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] min-w-0"
+                className="pt-1.5 border-t border-[#231B15]/10 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] min-w-0 dark:border-[#8FA396]/25"
               >
                 {showInlineProgress ? (
                   <div className="flex items-center gap-1 min-w-0 flex-1">
@@ -95,7 +95,7 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[#145338] tabular-nums whitespace-nowrap">
+                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[#145338] tabular-nums whitespace-nowrap dark:text-[#62D39A]">
                       {pct}%
                     </span>
                   </div>
@@ -103,10 +103,10 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                   <span
                     className={`truncate font-bold ${
                       book.status === 'completed'
-                        ? 'text-[#145338]'
+                        ? 'text-[#145338] dark:text-[#62D39A]'
                         : book.status === 'reading'
-                          ? 'text-[#B83220]'
-                          : 'text-[#5C4C40]'
+                          ? 'text-[#B83220] dark:text-[#FF8A7A]'
+                          : 'text-[#5C4C40] dark:text-[#C9C0AE]'
                     }`}
                   >
                     {BOOK_STATUS_LABELS[book.status]}
@@ -119,10 +119,10 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                       data-testid={`book-reactions-badge-${book.id}`}
                       title={`Reações de ${reactionNames}`}
                       aria-label={`${reactionCount} ${reactionCount === 1 ? 'reação' : 'reações'} de amigos e clubes`}
-                      className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 font-mono text-[9.5px] sm:text-[10.5px] font-extrabold text-[#B83220] tabular-nums"
+                      className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-[#FEE2E2] border border-[#B83220]/30 font-mono text-[9.5px] sm:text-[10.5px] font-extrabold text-[#B83220] tabular-nums dark:bg-[#381B1B] dark:text-[#FF8A7A]"
                     >
                       <Heart
-                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#B83220] text-[#B83220]"
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#B83220] text-[#B83220] dark:text-[#FF8A7A]"
                         aria-hidden="true"
                       />
                       <span>{reactionCount}</span>
@@ -132,7 +132,7 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                     <span
                       title="Audiolivro"
                       aria-label="Audiolivro"
-                      className="inline-flex items-center text-[#5C4C40]"
+                      className="inline-flex items-center text-[#5C4C40] dark:text-[#C9C0AE]"
                     >
                       <Headphones className="w-3 h-3" aria-hidden="true" />
                     </span>
@@ -141,18 +141,18 @@ export const BookshelfGrid: React.FC<BookshelfGridProps> = ({
                     <span
                       title="Compartilhado com amigos e clubes"
                       aria-label="Compartilhado com amigos e clubes"
-                      className="inline-flex items-center text-[#145338]"
+                      className="inline-flex items-center text-[#145338] dark:text-[#62D39A]"
                     >
                       <Users className="w-3 h-3" aria-hidden="true" />
                     </span>
                   )}
                   {book.rating && book.rating >= 1 ? (
                     <span
-                      className="inline-flex items-center gap-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-[#8A5A00] tabular-nums"
+                      className="inline-flex items-center gap-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-[#8A5A00] tabular-nums dark:text-[#F7D463]"
                       aria-label={`${book.rating} de 5 estrelas`}
                     >
                       <Star
-                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#F5CE52] text-[#8A5A00]"
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#F5CE52] text-[#8A5A00] dark:text-[#F7D463]"
                         aria-hidden="true"
                       />
                       <span>{book.rating}</span>

@@ -196,53 +196,53 @@ const SaveSummaryCard: React.FC<{
   subtitle?: string;
 }> = ({ title, accentClass, bgClass, summary, subtitle }) => (
   <div
-    className={`p-3.5 rounded-xl border-2 border-[#231915] ${bgClass} space-y-2`}
+    className={`p-3.5 rounded-xl border-2 border-[#231915] dark:border-[#64766B] ${bgClass} space-y-2`}
   >
     <div>
       <p className={`text-[11px] font-bold uppercase tracking-wide ${accentClass}`}>
         {title}
       </p>
-      <p className="font-display font-bold text-sm text-[#231915] truncate mt-0.5">
+      <p className="font-display font-bold text-sm text-[#231915] truncate mt-0.5 dark:text-[#F5EFE1]">
         {summary.playerName}
       </p>
       {subtitle && (
-        <p className="text-[11px] text-[#554238] truncate">{subtitle}</p>
+        <p className="text-[11px] text-[#554238] truncate dark:text-[#C9C0AE]">{subtitle}</p>
       )}
     </div>
 
-    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#231915] tabular-nums">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#231915] tabular-nums dark:text-[#F5EFE1]">
       <div>
-        <span className="text-[#554238]">Livros:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Livros:</span>{' '}
         <strong>{summary.booksCount}</strong>
         {summary.completedBooksCount > 0 && (
-          <span className="text-[#554238]"> ({summary.completedBooksCount} concl.)</span>
+          <span className="text-[#554238] dark:text-[#C9C0AE]"> ({summary.completedBooksCount} concl.)</span>
         )}
       </div>
       <div>
-        <span className="text-[#554238]">Passos:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Passos:</span>{' '}
         <strong>{summary.totalSteps}</strong>{' '}
-        <span className="text-[#554238]">(Casa {summary.currentTile})</span>
+        <span className="text-[#554238] dark:text-[#C9C0AE]">(Casa {summary.currentTile})</span>
       </div>
       <div>
-        <span className="text-[#554238]">Missões:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Missões:</span>{' '}
         <strong>{summary.completedMissionsCount}</strong>
       </div>
       <div>
-        <span className="text-[#554238]">Carimbos:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Carimbos:</span>{' '}
         <strong>{summary.stampsCount}</strong>
       </div>
       <div>
-        <span className="text-[#554238]">Troféus:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Troféus:</span>{' '}
         <strong>{summary.trophiesCount}</strong>
         {summary.relicsCount > 0 && (
-          <span className="text-[#554238]"> · {summary.relicsCount} rel.</span>
+          <span className="text-[#554238] dark:text-[#C9C0AE]"> · {summary.relicsCount} rel.</span>
         )}
       </div>
       <div>
-        <span className="text-[#554238]">Recompensas:</span>{' '}
+        <span className="text-[#554238] dark:text-[#C9C0AE]">Recompensas:</span>{' '}
         <strong>{summary.personalRewardsCount}</strong>
         {summary.unlockedPersonalRewardsCount > 0 && (
-          <span className="text-[#554238]">
+          <span className="text-[#554238] dark:text-[#C9C0AE]">
             {' '}
             ({summary.unlockedPersonalRewardsCount} lib.)
           </span>
@@ -269,7 +269,7 @@ export const CloudDiagnosticPanel: React.FC<{
   };
 
   return (
-    <div className="mt-2 pt-2 border-t border-[#991b1b]/20 text-[11px] font-medium text-[#7f1d1d]">
+    <div className="mt-2 pt-2 border-t border-[#991b1b]/20 text-[11px] font-medium text-[#7f1d1d] dark:text-[#FF8A7A]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -287,12 +287,12 @@ export const CloudDiagnosticPanel: React.FC<{
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#991b1b]/35 bg-white/75 hover:bg-white font-bold cursor-pointer"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#991b1b]/35 bg-white/75 hover:bg-white font-bold cursor-pointer dark:bg-[#232C27]/75 dark:hover:bg-[#2B3630]"
         >
           {copied ? (
             <>
-              <Check className="w-3 h-3 text-[#166534]" />
-              <span className="text-[#166534]">Copiado</span>
+              <Check className="w-3 h-3 text-[#166534] dark:text-[#62D39A]" />
+              <span className="text-[#166534] dark:text-[#62D39A]">Copiado</span>
             </>
           ) : (
             <>
@@ -304,7 +304,7 @@ export const CloudDiagnosticPanel: React.FC<{
       </div>
 
       {expanded && (
-        <div className="mt-2 space-y-1.5 font-mono text-[10px] leading-relaxed bg-white/80 p-2.5 rounded-lg border border-[#991b1b]/25 overflow-x-auto">
+        <div className="mt-2 space-y-1.5 font-mono text-[10px] leading-relaxed bg-white/80 p-2.5 rounded-lg border border-[#991b1b]/25 overflow-x-auto dark:bg-[#232C27]/80">
           <div>
             <strong>Código:</strong> {diagnostic.firebaseCode} ·{' '}
             <strong>Operação:</strong> {diagnostic.operationType} ({diagnostic.branch}) ·{' '}
@@ -344,13 +344,13 @@ export const CloudDiagnosticPanel: React.FC<{
             </div>
           )}
           {diagnostic.failedRuleChecks.length > 0 && (
-            <div className="text-[#b91c1c] font-bold">
+            <div className="text-[#b91c1c] font-bold dark:text-[#FF8A7A]">
               <strong>Regras recusadas (auditoria local):</strong>{' '}
               {diagnostic.failedRuleChecks.join(' | ')}
             </div>
           )}
           {diagnostic.probableCauseHint && (
-            <div className="text-[#92400e] font-bold">
+            <div className="text-[#92400e] font-bold dark:text-[#F7D463]">
               <strong>Diagnóstico provável:</strong>{' '}
               {diagnostic.probableCauseHint}
             </div>
@@ -394,9 +394,9 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
       aria-modal="true"
       aria-labelledby="cloud-conflict-title"
     >
-      <div className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_6px_0_#231B15] pb-safe">
-        <div className="px-5 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] flex items-center justify-center shrink-0">
+      <div className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_6px_0_#231B15] pb-safe dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_6px_0_#080B09]">
+        <div className="px-5 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center gap-3 dark:border-[#64766B]">
+          <div className="w-10 h-10 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] flex items-center justify-center shrink-0 dark:border-[#231B15]">
             {isImportOffer ? (
               <Cloud className="w-5 h-5" />
             ) : (
@@ -421,7 +421,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
         </div>
 
         <div className="p-5 space-y-4">
-          <p className="text-xs sm:text-sm text-[#554238] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
             {isImportOffer
               ? 'Sua conta Google está com uma aventura inicial vazia na nuvem, mas existe progresso salvo neste navegador. Um backup local de segurança foi criado automaticamente antes de qualquer alteração.'
               : isRemoteResetConflict
@@ -453,7 +453,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b]"
+              className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b] dark:border-[#FF8A7A] dark:bg-[#381B1B] dark:text-[#FF8A7A]"
             >
               <div>{errorMsg}</div>
               {diagnostic && <CloudDiagnosticPanel diagnostic={diagnostic} />}
@@ -512,7 +512,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={onUseCloudOnly}
-                  className="w-full min-h-[44px] board-button bg-[#ebdcb9] text-[#231915] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+                  className="w-full min-h-[44px] board-button bg-[#ebdcb9] text-[#231915] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                 >
                   {isImportOffer
                     ? 'Manter aventura limpa na conta Google (backup local preservado)'
@@ -521,7 +521,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
               </>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#231915]/15">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#231915]/15 dark:border-[#8FA396]/25">
               <button
                 type="button"
                 disabled={busy}
@@ -531,7 +531,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
                     'lendora-backup-local'
                   )
                 }
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1f56d6] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1f56d6] hover:underline cursor-pointer dark:text-[#82B7FF]"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Baixar backup local (JSON)</span>
@@ -542,7 +542,7 @@ export const CloudConflictModal: React.FC<CloudConflictModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={onCancelSignOut}
-                  className="text-xs font-bold text-[#554238] hover:text-[#231915] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#554238] hover:text-[#231915] hover:underline cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
                 >
                   Cancelar e voltar ao modo local
                 </button>
@@ -697,10 +697,10 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
         }
       }}
     >
-      <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_6px_0_#231B15] pb-safe">
-        <div className="sticky top-0 z-10 px-5 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center justify-between gap-3">
+      <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_6px_0_#231B15] pb-safe dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_6px_0_#080B09]">
+        <div className="sticky top-0 z-10 px-5 py-4 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center justify-between gap-3 dark:border-[#64766B]">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] flex items-center justify-center shrink-0 dark:border-[#231B15]">
               <Upload className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -721,7 +721,7 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
             disabled={busy}
             onClick={onCancel}
             aria-label="Fechar janela de importação"
-            className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#fdf9ef]/30 bg-white/10 hover:bg-white/20 text-[#fdf9ef] flex items-center justify-center cursor-pointer"
+            className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#fdf9ef]/30 bg-white/10 hover:bg-white/20 text-[#fdf9ef] flex items-center justify-center cursor-pointer dark:bg-[#232C27]/10"
           >
             <X className="w-4 h-4" />
           </button>
@@ -731,16 +731,16 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
           {/* Step 1: Select Source */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#554238]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#554238] dark:text-[#C9C0AE]">
                 1. Escolha a origem do progresso
               </p>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
-                <FileJson className="w-3.5 h-3.5 text-[#1f56d6]" />
+                <FileJson className="w-3.5 h-3.5 text-[#1f56d6] dark:text-[#82B7FF]" />
                 <span>Escolher backup JSON (.json)</span>
               </button>
               <input
@@ -755,18 +755,18 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
             {fileError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b]"
+                className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b] dark:border-[#FF8A7A] dark:bg-[#381B1B] dark:text-[#FF8A7A]"
               >
                 {fileError}
               </div>
             )}
 
             {allCandidates.length === 0 ? (
-              <div className="p-4 rounded-xl border-2 border-dashed border-[#231915]/35 bg-[#f9f1de] space-y-2">
-                <p className="text-xs sm:text-sm font-bold text-[#231915]">
+              <div className="p-4 rounded-xl border-2 border-dashed border-[#231915]/35 bg-[#f9f1de] space-y-2 dark:border-[#8FA396]/35 dark:bg-[#212A25]">
+                <p className="text-xs sm:text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                   Nenhum progresso local encontrado nesta origem do navegador.
                 </p>
-                <p className="text-xs text-[#554238] leading-relaxed">
+                <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   O armazenamento local (localStorage) é separado entre o Preview incorporado, a aba independente e outros navegadores. Se sua aventura original estiver em outra aba ou navegador, abra-a lá, vá em{' '}
                   <strong>Perfil e Configurações → Exportar JSON</strong> e selecione o arquivo aqui usando o botão acima.
                 </p>
@@ -784,24 +784,24 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
                       className={`w-full text-left p-3.5 rounded-xl border-2 transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-[#1f56d6] bg-[#e4f2fb]/70 shadow-[0_2px_0_#1f56d6]'
-                          : 'border-[#231915]/30 bg-[#f9f1de] hover:border-[#231915]'
+                          : 'border-[#231915]/30 bg-[#f9f1de] hover:border-[#231915] dark:border-[#8FA396]/35 dark:bg-[#212A25]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5 min-w-0">
                           {cand.sourceKind === 'json_file' ? (
-                            <FileJson className="w-4 h-4 text-[#1f56d6] shrink-0 mt-0.5" />
+                            <FileJson className="w-4 h-4 text-[#1f56d6] shrink-0 mt-0.5 dark:text-[#82B7FF]" />
                           ) : (
-                            <HardDrive className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" />
+                            <HardDrive className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5 dark:text-[#F7D463]" />
                           )}
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-bold text-[#231915] truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                               {cand.label}
                             </p>
-                            <p className="text-[11px] text-[#554238] mt-0.5">
+                            <p className="text-[11px] text-[#554238] mt-0.5 dark:text-[#C9C0AE]">
                               {cand.description}
                             </p>
-                            <p className="text-[11px] font-semibold text-[#231915] mt-1 tabular-nums">
+                            <p className="text-[11px] font-semibold text-[#231915] mt-1 tabular-nums dark:text-[#F5EFE1]">
                               {cand.summary.booksCount} livros ·{' '}
                               {cand.summary.totalSteps} passos ·{' '}
                               {cand.summary.completedMissionsCount} missões ·{' '}
@@ -814,8 +814,8 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${
                             isSelected
-                              ? 'bg-[#1f56d6] text-[#fdf9ef] border-[#231915]'
-                              : 'bg-[#fdf9ef] text-[#554238] border-[#231915]/30'
+                              ? 'bg-[#1f56d6] text-[#fdf9ef] border-[#231915] dark:border-[#64766B]'
+                              : 'bg-[#fdf9ef] text-[#554238] border-[#231915]/30 dark:bg-[#1E2621] dark:text-[#C9C0AE] dark:border-[#8FA396]/35'
                           }`}
                         >
                           {isSelected ? 'Selecionado' : 'Usar'}
@@ -830,7 +830,7 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
 
           {/* Step 2: Side-by-side comparison */}
           <div className="space-y-2.5">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#554238]">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#554238] dark:text-[#C9C0AE]">
               2. Conferência antes de salvar na nuvem
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -847,7 +847,7 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
                   subtitle={`Schema v${selectedCandidate.sourceVersion} → v5 · UID vinculado à sua conta`}
                 />
               ) : (
-                <div className="p-3.5 rounded-xl border-2 border-dashed border-[#231915]/25 bg-[#f9f1de]/60 flex items-center justify-center text-xs text-[#554238] text-center">
+                <div className="p-3.5 rounded-xl border-2 border-dashed border-[#231915]/25 bg-[#f9f1de]/60 flex items-center justify-center text-xs text-[#554238] text-center dark:border-[#8FA396]/35 dark:bg-[#212A25]/60 dark:text-[#C9C0AE]">
                   Selecione um progresso local ou arquivo JSON acima para visualizar a comparação.
                 </div>
               )}
@@ -871,16 +871,16 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
             <div
               className={`p-3.5 rounded-xl border-2 text-xs leading-relaxed flex items-start gap-2.5 ${
                 relationship === 'cloud_effectively_empty'
-                  ? 'border-[#187a4e] bg-[#dcfce7] text-[#14532d]'
+                  ? 'border-[#187a4e] bg-[#dcfce7] text-[#14532d] dark:border-[#62D39A]'
                   : relationship === 'conflict'
                   ? 'border-[#b45309] bg-[#fef3c7] text-[#78350f]'
-                  : 'border-[#231915]/30 bg-[#f9f1de] text-[#554238]'
+                  : 'border-[#231915]/30 bg-[#f9f1de] text-[#554238] dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#C9C0AE]'
               }`}
             >
               {relationship === 'cloud_effectively_empty' ? (
-                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#187a4e]" />
+                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#187a4e] dark:text-[#62D39A]" />
               ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309]" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309] dark:text-[#F7D463]" />
               )}
               <div>
                 {relationship === 'cloud_effectively_empty' && (
@@ -910,7 +910,7 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b]"
+              className="p-3 rounded-xl border-2 border-[#d63628] bg-[#fee2e2] text-xs font-bold text-[#991b1b] dark:border-[#FF8A7A] dark:bg-[#381B1B] dark:text-[#FF8A7A]"
             >
               <div>{errorMsg}</div>
               {diagnostic && <CloudDiagnosticPanel diagnostic={diagnostic} />}
@@ -924,7 +924,7 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={onCancel}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 Cancelar
               </button>
@@ -958,19 +958,19 @@ export const CloudImportModal: React.FC<CloudImportModalProps> = ({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#231915]/15">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#231915]/15 dark:border-[#8FA396]/25">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() =>
                   downloadSaveBackup(remoteSave, 'lendora-backup-nuvem-atual')
                 }
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1f56d6] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1f56d6] hover:underline cursor-pointer dark:text-[#82B7FF]"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Baixar backup da nuvem atual (JSON)</span>
               </button>
-              <span className="text-[11px] text-[#554238]">
+              <span className="text-[11px] text-[#554238] dark:text-[#C9C0AE]">
                 Cancelar não altera seus dados locais nem a nuvem.
               </span>
             </div>

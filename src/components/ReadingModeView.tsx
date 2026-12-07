@@ -15,7 +15,10 @@ import {
   isSessionBelowMinimumDuration,
 } from '@/src/engine/gameEngine';
 import type { ActiveMission, GameSaveData } from '@/src/types/game';
-import { MissionCategoryEmblem } from '@/src/components/IllustratedIcons';
+import {
+  MissionCategoryEmblem,
+  PawnAvatar,
+} from '@/src/components/IllustratedIcons';
 import { formatClockMs } from '@/src/components/TimerView';
 import { formatNextMilestoneHint } from '@/src/components/reading/readingHubHelpers';
 
@@ -113,7 +116,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#f6eedb] text-[#231915] flex flex-col justify-between overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#f6eedb] text-[#231915] flex flex-col justify-between overflow-y-auto dark:bg-[#121714] dark:text-[#F5EFE1]"
       role="region"
       aria-label="Modo Leitura Focada"
     >
@@ -122,7 +125,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
         <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 min-w-0">
             <span
-              className="w-7 h-7 rounded-lg border-2 border-[#231915] flex items-center justify-center shrink-0 text-[#fdf9ef]"
+              className="w-7 h-7 rounded-lg border-2 border-[#231915] flex items-center justify-center shrink-0 text-[#fdf9ef] dark:border-[#64766B]"
               style={{
                 backgroundColor: isFreeReading
                   ? '#187a4e'
@@ -140,12 +143,12 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#231915] truncate">
+              <p className="text-xs font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                 {isFreeReading
                   ? 'Leitura Livre'
                   : categoryMeta?.shortLabel ?? 'Sessão Cronometrada'}
               </p>
-              <p className="text-[11px] font-medium text-[#554238] truncate">
+              <p className="text-[11px] font-medium text-[#554238] truncate dark:text-[#C9C0AE]">
                 Modo Leitura Focada
                 {effectiveDemo ? ' · Demo' : ''}
               </p>
@@ -160,12 +163,12 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
                 ? 'Silenciar avisos sonoros'
                 : 'Ativar avisos sonoros'
             }
-            className="min-w-[44px] min-h-[44px] rounded-xl border-2 border-[#231915]/40 bg-[#fdf9ef] hover:border-[#231915] text-[#231915] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#187a4e] transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-xl border-2 border-[#231915]/40 bg-[#fdf9ef] hover:border-[#231915] text-[#231915] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#187a4e] transition-colors dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#F5EFE1]"
           >
             {profile.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#187a4e]" />
+              <Volume2 className="w-4 h-4 text-[#187a4e] dark:text-[#62D39A]" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#554238]" />
+              <VolumeX className="w-4 h-4 text-[#554238] dark:text-[#C9C0AE]" />
             )}
           </button>
         </div>
@@ -177,30 +180,30 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
           {/* Quiet Book Context (when linked) or concise Roulette mission title */}
           <div className="space-y-1.5 max-w-sm">
             {linkedBook ? (
-              <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl border border-[#231915]/20 bg-[#fdf9ef]/90 max-w-full">
+              <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl border border-[#231915]/20 bg-[#fdf9ef]/90 max-w-full dark:border-[#8FA396]/25 dark:bg-[#1B221E]/90">
                 {linkedBook.format === 'audiobook' ? (
                   <Headphones
-                    className="w-4 h-4 text-[#1f56d6] shrink-0"
+                    className="w-4 h-4 text-[#1f56d6] shrink-0 dark:text-[#82B7FF]"
                     aria-hidden="true"
                   />
                 ) : (
                   <BookOpen
-                    className="w-4 h-4 text-[#187a4e] shrink-0"
+                    className="w-4 h-4 text-[#187a4e] shrink-0 dark:text-[#62D39A]"
                     aria-hidden="true"
                   />
                 )}
-                <span className="font-display font-bold text-sm sm:text-base text-[#231915] truncate">
+                <span className="font-display font-bold text-sm sm:text-base text-[#231915] truncate dark:text-[#F5EFE1]">
                   {linkedBook.title}
                 </span>
               </div>
             ) : (
-              <p className="text-xs font-semibold text-[#554238]">
+              <p className="text-xs font-semibold text-[#554238] dark:text-[#C9C0AE]">
                 Leitura sem livro vinculado
               </p>
             )}
 
             {!isFreeReading && (
-              <h1 className="font-display text-lg sm:text-xl font-bold text-[#231915] leading-snug">
+              <h1 className="font-display text-lg sm:text-xl font-bold text-[#231915] leading-snug dark:text-[#F5EFE1]">
                 {activeMission.title}
               </h1>
             )}
@@ -209,9 +212,18 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
           {/* Primary Focal Timer Surface */}
           <section
             aria-label="Cronômetro de leitura"
-            className="w-full rounded-3xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_6px_0_rgba(35,25,21,0.12)] px-5 sm:px-8 py-8 sm:py-10 space-y-5"
+            className="w-full rounded-3xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_6px_0_rgba(35,25,21,0.12)] px-5 sm:px-8 py-8 sm:py-10 space-y-5 dark:border-[#64766B] dark:bg-[#1E2621]"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#554238]">
+            <div className="flex justify-center">
+              <PawnAvatar
+                pawnId={profile.pawnId}
+                size="md"
+                isCurrentUser={true}
+                mood={isMissionTimerFinished ? 'celebrating' : 'reading_focus'}
+              />
+            </div>
+
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#554238] dark:text-[#C9C0AE]">
               {isFreeReading
                 ? 'Tempo de leitura'
                 : isMissionTimerFinished
@@ -222,8 +234,8 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
             <div
               className={`font-mono text-[3.1rem] sm:text-6xl font-bold tracking-tight tabular-nums leading-none ${
                 isMissionTimerFinished
-                  ? 'text-[#187a4e]'
-                  : 'text-[#231915]'
+                  ? 'text-[#187a4e] dark:text-[#62D39A]'
+                  : 'text-[#231915] dark:text-[#F5EFE1]'
               }`}
               aria-live="off"
             >
@@ -233,7 +245,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
             {/* Clean Progress Bar */}
             <div className="space-y-2.5 pt-1">
               <div
-                className="w-full h-2.5 rounded-full bg-[#e8dcc0] border border-[#231915]/30 overflow-hidden"
+                className="w-full h-2.5 rounded-full bg-[#e8dcc0] border border-[#231915]/30 overflow-hidden dark:bg-[#2B3630] dark:border-[#8FA396]/35"
                 role="progressbar"
                 aria-valuenow={Math.round(progressRatio * 100)}
                 aria-valuemin={0}
@@ -253,17 +265,17 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               {/* Discrete Single-Line Status / Next Milestone Indicator */}
               {isFreeReading && freeMilestoneHint ? (
                 <div className="space-y-0.5 text-center">
-                  <p className="text-xs font-semibold text-[#231915] tabular-nums">
+                  <p className="text-xs font-semibold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                     {freeMilestoneHint.primaryText}
                   </p>
                   {freeMilestoneHint.secondaryText && (
-                    <p className="text-[11px] font-medium text-[#554238] tabular-nums">
+                    <p className="text-[11px] font-medium text-[#554238] tabular-nums dark:text-[#C9C0AE]">
                       {freeMilestoneHint.secondaryText}
                     </p>
                   )}
                 </div>
               ) : (
-                <p className="text-xs font-semibold text-[#554238] tabular-nums">
+                <p className="text-xs font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
                   {isMissionTimerFinished
                     ? activeMission.rewardSteps > 0
                       ? `Sessão completa · +${activeMission.rewardSteps} ${
@@ -294,7 +306,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               <button
                 type="button"
                 onClick={onPauseMission}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-3.5 min-h-[52px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d]"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-3.5 min-h-[52px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <Pause className="w-4 h-4 shrink-0" />
                 <span>Pausar</span>
@@ -322,7 +334,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               <button
                 type="button"
                 onClick={onPauseMission}
-                className="w-full min-h-[44px] text-xs font-bold text-[#554238] hover:text-[#231915] cursor-pointer"
+                className="w-full min-h-[44px] text-xs font-bold text-[#554238] hover:text-[#231915] cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
               >
                 Pausar por enquanto
               </button>
@@ -332,7 +344,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               <button
                 type="button"
                 onClick={onPauseMission}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-3.5 min-h-[52px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d]"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-3.5 min-h-[52px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <Pause className="w-4 h-4 shrink-0" />
                 <span>Pausar</span>
@@ -341,7 +353,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
               <button
                 type="button"
                 onClick={handlePrimaryFinishClick}
-                className="px-4 py-3.5 min-h-[52px] rounded-xl border-2 border-[#231915]/45 bg-[#fdf9ef] text-[#231915] hover:border-[#d63628] hover:text-[#d63628] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628]"
+                className="px-4 py-3.5 min-h-[52px] rounded-xl border-2 border-[#231915]/45 bg-[#fdf9ef] text-[#231915] hover:border-[#d63628] hover:text-[#d63628] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] dark:border-[#8FA396]/50 dark:bg-[#1E2621] dark:text-[#F5EFE1] dark:hover:text-[#FF8A7A]"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Finalizar</span>
@@ -361,24 +373,24 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
         >
           <div className="collectible-card rounded-2xl max-w-md w-full p-5 sm:p-6 parchment-surface space-y-4 text-left">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl border-2 border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-[#d63628]" />
+              <div className="w-10 h-10 rounded-xl border-2 border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0 dark:border-[#231B15]">
+                <AlertTriangle className="w-5 h-5 text-[#d63628] dark:text-[#FF8A7A]" />
               </div>
               <div>
                 <h2
                   id="early-exit-title"
-                  className="font-display text-lg font-bold text-[#231915]"
+                  className="font-display text-lg font-bold text-[#231915] dark:text-[#F5EFE1]"
                 >
                   {isBelowMinimum
                     ? 'Descartar sessão abaixo de 10 minutos?'
                     : 'Encerrar antes do tempo?'}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#554238] mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#554238] mt-1 leading-relaxed dark:text-[#C9C0AE]">
                   {isBelowMinimum ? (
                     <>
                       {SHORT_SESSION_DISCARD_WARNING}
                       {effectiveDemo && (
-                        <span className="block mt-1 text-[11px] font-semibold text-[#1f56d6]">
+                        <span className="block mt-1 text-[11px] font-semibold text-[#1f56d6] dark:text-[#82B7FF]">
                           No Modo Demo, o mínimo equivale a 10 segundos.
                         </span>
                       )}
@@ -386,11 +398,11 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
                   ) : (
                     <>
                       Ainda restam{' '}
-                      <strong className="font-mono text-[#231915] tabular-nums">
+                      <strong className="font-mono text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                         {formatClockMs(remainingMs)}
                       </strong>
                       . Encerrar agora registra o tempo lido no histórico com{' '}
-                      <strong className="text-[#231915]">+0 casas</strong> e sem gastar sua cota diária.
+                      <strong className="text-[#231915] dark:text-[#F5EFE1]">+0 casas</strong> e sem gastar sua cota diária.
                     </>
                   )}
                 </p>
@@ -424,7 +436,7 @@ export const ReadingModeView: React.FC<ReadingModeViewProps> = ({
                 className={`board-button px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer ${
                   isBelowMinimum
                     ? 'bg-[#d63628] text-[#fdf9ef]'
-                    : 'bg-[#ebdcb9] text-[#231915]'
+                    : 'bg-[#ebdcb9] text-[#231915] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
                 }`}
               >
                 {isBelowMinimum

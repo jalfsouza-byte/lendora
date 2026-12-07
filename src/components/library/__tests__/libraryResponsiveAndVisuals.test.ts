@@ -495,6 +495,9 @@ describe('ProfileView — Editorial Hero, Compact Metrics Strip & Visual Appeara
         onBuyCosmetic: () => {},
         onToggleEquipCosmetic: () => {},
         onResetPawnColor: () => {},
+        hasActiveClub: true,
+        challengesAlertCount: 2,
+        collectionAlertCount: 3,
       })
     );
 
@@ -538,6 +541,20 @@ describe('ProfileView — Editorial Hero, Compact Metrics Strip & Visual Appeara
     assert.match(html, /data-testid="profile-save-identity"/);
     assert.match(html, /Salvar Perfil/);
     assert.match(html, /grid-cols-3 gap-2 sm:gap-3/);
+    // Relocated adventure shortcuts render at the very bottom of Perfil after referral section
+    assert.match(html, /data-testid="profile-shortcuts-section"/);
+    assert.match(html, /data-testid="profile-shortcut-club"/);
+    assert.match(html, /data-testid="profile-shortcut-rhythm"/);
+    assert.match(html, /data-testid="profile-shortcut-challenges"/);
+    assert.match(html, /data-testid="profile-shortcut-collections"/);
+    assert.match(html, /Pódio e metas/);
+    assert.match(html, /Bingo Literário 4×4/);
+    assert.match(html, /Troféus e Relíquias/);
+    assert.ok(
+      html.indexOf('data-testid="profile-shortcuts-section"') >
+        html.indexOf('data-testid="profile-referral-section"'),
+      'Shortcuts section must appear at the very end of the Perfil tab'
+    );
     // Avoids repeating coin balance redundantly inside Perfil
     assert.equal(html.includes('260 moedas'), false);
     assert.equal(html.includes('Loja de Moedas (260)'), false);

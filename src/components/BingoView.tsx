@@ -222,25 +222,25 @@ export const BingoView: React.FC<BingoViewProps> = ({
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 overflow-x-clip">
       <div className="collectible-card rounded-2xl p-3.5 min-[360px]:p-4 sm:p-8 parchment-surface space-y-5 sm:space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b-2 border-[#231915]/15">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b-2 border-[#231915]/15 dark:border-[#8FA396]/25">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-bold text-[#d63628] leading-snug">
+            <p className="text-[11px] sm:text-xs font-bold text-[#d63628] leading-snug dark:text-[#FF8A7A]">
               Cartela #{bingo.roundNumber} · Linha: +{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoLineCoins)} · Cartela cheia: +{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoFullCardCoins)}
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1 dark:text-[#F5EFE1]">
               Bingo Literário 4×4
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-4 text-xs sm:text-sm font-semibold text-[#554238] tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-4 text-xs sm:text-sm font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
             <span>
-              Carimbadas: <strong className="text-[#231915]">{markedCount}/16</strong>
+              Carimbadas: <strong className="text-[#231915] dark:text-[#F5EFE1]">{markedCount}/16</strong>
             </span>
             <span>
-              Prontas: <strong className="text-[#d63628]">{eligibleCells.length}</strong>
+              Prontas: <strong className="text-[#d63628] dark:text-[#FF8A7A]">{eligibleCells.length}</strong>
             </span>
             <span>
-              Linhas: <strong className="text-[#231915]">{bingo.completedLineIds.length}/10</strong>
+              Linhas: <strong className="text-[#231915] dark:text-[#F5EFE1]">{bingo.completedLineIds.length}/10</strong>
             </span>
             {(bingo.fullCardRewardClaimed || markedCount === 0) && (
               <button
@@ -271,9 +271,9 @@ export const BingoView: React.FC<BingoViewProps> = ({
 
         {/* Eligible Stamp Callout */}
         {eligibleCells.length > 0 && (
-          <div className="p-3 sm:p-3.5 rounded-xl border-2 border-[#231915] bg-[#fff4cc] shadow-[0_3px_0_#231915] text-[#231915] text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 sm:p-3.5 rounded-xl border-2 border-[#231915] bg-[#fff4cc] shadow-[0_3px_0_#231915] text-[#231915] text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 dark:border-[#64766B] dark:bg-[#312814] dark:shadow-[0_3px_0_#080B09] dark:text-[#F5EFE1]">
             <div className="flex items-center gap-2">
-              <Stamp className="w-4 h-4 text-[#d63628] shrink-0" />
+              <Stamp className="w-4 h-4 text-[#d63628] shrink-0 dark:text-[#FF8A7A]" />
               <span>
                 {eligibleCells.length === 1
                   ? `1 conquista pronta na cartela! Toque na casa destacada para carimbar e somar moedas em linhas (+${formatCoinsLabel(
@@ -296,7 +296,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
           <div
             role="group"
             aria-label="Filtrar destaques da cartela"
-            className="flex flex-wrap items-center gap-1 p-1 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] w-full sm:w-auto"
+            className="flex flex-wrap items-center gap-1 p-1 rounded-xl border-2 border-[#231915] bg-[#ebdcb9] w-full sm:w-auto dark:border-[#64766B] dark:bg-[#2B3630]"
           >
             {(
               [
@@ -314,7 +314,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
                 className={`px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-[36px] rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] ${
                   filter === val
                     ? 'bg-[#231915] text-[#fdf9ef]'
-                    : 'text-[#554238] hover:text-[#231915]'
+                    : 'text-[#554238] hover:text-[#231915] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                 }`}
               >
                 {label}
@@ -322,7 +322,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
             ))}
           </div>
 
-          <p className="text-[11px] sm:text-xs text-[#554238] leading-snug">
+          <p className="text-[11px] sm:text-xs text-[#554238] leading-snug dark:text-[#C9C0AE]">
             <span className="sm:hidden">
               Toque em qualquer casa para ver como desbloquear ou carimbar.
             </span>
@@ -334,13 +334,13 @@ export const BingoView: React.FC<BingoViewProps> = ({
 
         {/* Compact Mobile Category Legend (keeps 4x4 strips clean on 320px-430px) */}
         <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-[#554238] sm:hidden"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-[#554238] sm:hidden dark:text-[#C9C0AE]"
           aria-label="Legenda de categorias das casas"
         >
           {(['session', 'book'] as const).map((cat) => (
             <span key={cat} className="inline-flex items-center gap-1">
               <span
-                className="w-2.5 h-2.5 rounded-sm border border-[#231915] shrink-0"
+                className="w-2.5 h-2.5 rounded-sm border border-[#231915] shrink-0 dark:border-[#64766B]"
                 style={{ backgroundColor: CATEGORY_HEADER_BG[cat] }}
                 aria-hidden="true"
               />
@@ -350,14 +350,14 @@ export const BingoView: React.FC<BingoViewProps> = ({
         </div>
 
         {filter !== 'all' && matchingCount === 0 && (
-          <div className="px-3 py-2 rounded-xl border border-dashed border-[#231915]/35 bg-[#fdf9ef]/70 text-xs text-[#554238]">
+          <div className="px-3 py-2 rounded-xl border border-dashed border-[#231915]/35 bg-[#fdf9ef]/70 text-xs text-[#554238] dark:border-[#8FA396]/35 dark:bg-[#1B221E]/70 dark:text-[#C9C0AE]">
             Nenhuma casa corresponde a este filtro no momento. A cartela 4×4 completa continua disponível abaixo.
           </div>
         )}
 
         {errorMsg && (
           <div
-            className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] text-sm font-bold flex items-center justify-between gap-3"
+            className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] text-sm font-bold flex items-center justify-between gap-3 dark:border-[#64766B]"
             role="alert"
           >
             <span>{errorMsg}</span>
@@ -373,7 +373,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
 
         {bannerMsg && (
           <div
-            className={`p-3.5 rounded-xl border-2 border-[#231915] bg-[#187a4e] text-[#fdf9ef] shadow-[0_3px_0_#231915] text-sm font-bold flex items-center justify-between gap-3 ${
+            className={`p-3.5 rounded-xl border-2 border-[#231915] bg-[#187a4e] text-[#fdf9ef] shadow-[0_3px_0_#231915] text-sm font-bold flex items-center justify-between gap-3 dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09] ${
               prefersReducedMotion ? '' : 'animate-celebration-pop'
             }`}
           >
@@ -428,17 +428,17 @@ export const BingoView: React.FC<BingoViewProps> = ({
                 onClick={() => handleCellClick(cell)}
                 className={`relative min-w-0 w-full min-h-[104px] min-[375px]:min-h-[112px] min-[420px]:min-h-[118px] sm:min-h-[172px] rounded-xl sm:rounded-2xl border-2 text-left flex flex-col justify-between overflow-hidden transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] ${
                   cell.marked
-                    ? 'border-[#231915] bg-[#ebdcb9] shadow-inner hover:bg-[#e5d2a7]'
+                    ? 'border-[#231915] bg-[#ebdcb9] shadow-inner hover:bg-[#e5d2a7] dark:border-[#64766B] dark:bg-[#2B3630]'
                     : isEligible
                     ? `border-[#d63628] bg-[#fff4cc] shadow-[0_3px_0_#d63628] sm:shadow-[0_5px_0_#d63628] ring-1 sm:ring-2 ring-[#e5a00d] hover:-translate-y-0.5 ${
                         prefersReducedMotion ? '' : 'animate-eligible-halo'
                       }`
-                    : 'border-[#231915]/65 bg-[#f7eed8]/90 hover:bg-[#fdf9ef]'
+                    : 'border-[#231915]/65 bg-[#f7eed8]/90 hover:bg-[#fdf9ef] dark:border-[#8FA396]/50 dark:hover:bg-[#2B3630]'
                 } ${isHighlighted ? '' : 'opacity-40 hover:opacity-80'}`}
               >
                 {/* Colored Category Strip */}
                 <div
-                  className="w-full px-1.5 py-1 sm:px-2.5 sm:py-1.5 border-b-2 border-[#231915] flex items-center justify-between gap-1 text-[#fdf9ef]"
+                  className="w-full px-1.5 py-1 sm:px-2.5 sm:py-1.5 border-b-2 border-[#231915] flex items-center justify-between gap-1 text-[#fdf9ef] dark:border-[#64766B]"
                   style={{
                     backgroundColor: cell.marked ? '#554238' : headerBg,
                   }}
@@ -463,8 +463,8 @@ export const BingoView: React.FC<BingoViewProps> = ({
                     <p
                       className={`font-display text-[10px] min-[360px]:text-[10.5px] min-[390px]:text-[11px] min-[420px]:text-xs sm:text-sm font-bold leading-[1.2] sm:leading-snug break-words [overflow-wrap:anywhere] line-clamp-3 sm:line-clamp-none ${
                         cell.marked
-                          ? 'text-[#554238] line-through'
-                          : 'text-[#231915]'
+                          ? 'text-[#554238] line-through dark:text-[#C9C0AE]'
+                          : 'text-[#231915] dark:text-[#F5EFE1]'
                       }`}
                     >
                       {cell.prompt}
@@ -474,7 +474,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
                     <span className="hidden sm:flex shrink-0">
                       {cell.marked ? (
                         <span
-                          className={`w-8 h-8 rounded-full border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] flex items-center justify-center shadow-[0_2px_0_#231915] outline outline-1 outline-[#fdf9ef]/60 -outline-offset-4 ${
+                          className={`w-8 h-8 rounded-full border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] flex items-center justify-center shadow-[0_2px_0_#231915] outline outline-1 outline-[#fdf9ef]/60 -outline-offset-4 dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09] ${
                             prefersReducedMotion ? '' : 'animate-stamp-in'
                           }`}
                           title="Conquista carimbada"
@@ -483,33 +483,33 @@ export const BingoView: React.FC<BingoViewProps> = ({
                         </span>
                       ) : isEligible ? (
                         <span
-                          className="w-8 h-8 rounded-full border-2 border-[#231915] bg-[#f8d35c] text-[#d63628] flex items-center justify-center shadow-[0_2px_0_#231915]"
+                          className="w-8 h-8 rounded-full border-2 border-[#231915] bg-[#f8d35c] text-[#d63628] flex items-center justify-center shadow-[0_2px_0_#231915] dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]"
                           title="Pronta para carimbar"
                         >
                           <Stamp className="w-4 h-4" />
                         </span>
                       ) : isAutoLocked ? (
                         <span
-                          className="w-6 h-6 rounded-full border border-[#231915]/40 bg-[#ebdcb9] text-[#554238] flex items-center justify-center"
+                          className="w-6 h-6 rounded-full border border-[#231915]/40 bg-[#ebdcb9] text-[#554238] flex items-center justify-center dark:border-[#8FA396]/50 dark:bg-[#2B3630] dark:text-[#C9C0AE]"
                           title="Requisito automático pendente"
                         >
                           <Lock className="w-3 h-3" />
                         </span>
                       ) : (
-                        <span className="w-5 h-5 rounded-full border-2 border-dashed border-[#231915]/35" />
+                        <span className="w-5 h-5 rounded-full border-2 border-dashed border-[#231915]/35 dark:border-[#8FA396]/35" />
                       )}
                     </span>
                   </div>
 
                   {/* Mobile Compact Status Footer (< 640px) */}
-                  <div className="flex sm:hidden items-center justify-between gap-1 pt-1 border-t border-[#231915]/10 min-w-0">
+                  <div className="flex sm:hidden items-center justify-between gap-1 pt-1 border-t border-[#231915]/10 min-w-0 dark:border-[#8FA396]/25">
                     <span
                       className={`text-[9px] min-[375px]:text-[9.5px] font-bold truncate ${
                         isEligible
-                          ? 'text-[#d63628]'
+                          ? 'text-[#d63628] dark:text-[#FF8A7A]'
                           : cell.marked
-                          ? 'text-[#187a4e]'
-                          : 'text-[#554238]'
+                          ? 'text-[#187a4e] dark:text-[#62D39A]'
+                          : 'text-[#554238] dark:text-[#C9C0AE]'
                       }`}
                     >
                       {cell.marked
@@ -521,7 +521,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
 
                     {cell.marked ? (
                       <span
-                        className={`w-4 h-4 min-[390px]:w-5 min-[390px]:h-5 rounded-full border border-[#231915] bg-[#d63628] text-[#fdf9ef] flex items-center justify-center shrink-0 ${
+                        className={`w-4 h-4 min-[390px]:w-5 min-[390px]:h-5 rounded-full border border-[#231915] bg-[#d63628] text-[#fdf9ef] flex items-center justify-center shrink-0 dark:border-[#64766B] ${
                           prefersReducedMotion ? '' : 'animate-stamp-in'
                         }`}
                         aria-hidden="true"
@@ -530,14 +530,14 @@ export const BingoView: React.FC<BingoViewProps> = ({
                       </span>
                     ) : isEligible ? (
                       <span
-                        className="w-4 h-4 min-[390px]:w-5 min-[390px]:h-5 rounded-full border border-[#231915] bg-[#f8d35c] text-[#d63628] flex items-center justify-center shrink-0"
+                        className="w-4 h-4 min-[390px]:w-5 min-[390px]:h-5 rounded-full border border-[#231915] bg-[#f8d35c] text-[#d63628] flex items-center justify-center shrink-0 dark:border-[#231B15]"
                         aria-hidden="true"
                       >
                         <Stamp className="w-2.5 h-2.5 min-[390px]:w-3 min-[390px]:h-3" />
                       </span>
                     ) : (
                       <span
-                        className="w-4 h-4 rounded-full border border-[#231915]/40 bg-[#ebdcb9] text-[#554238] flex items-center justify-center shrink-0"
+                        className="w-4 h-4 rounded-full border border-[#231915]/40 bg-[#ebdcb9] text-[#554238] flex items-center justify-center shrink-0 dark:border-[#8FA396]/50 dark:bg-[#2B3630] dark:text-[#C9C0AE]"
                         aria-hidden="true"
                       >
                         <Lock className="w-2.5 h-2.5" />
@@ -549,10 +549,10 @@ export const BingoView: React.FC<BingoViewProps> = ({
                   <p
                     className={`hidden sm:block text-[11px] font-bold truncate ${
                       isEligible
-                        ? 'text-[#d63628]'
+                        ? 'text-[#d63628] dark:text-[#FF8A7A]'
                         : cell.marked
-                        ? 'text-[#187a4e]'
-                        : 'text-[#554238]'
+                        ? 'text-[#187a4e] dark:text-[#62D39A]'
+                        : 'text-[#554238] dark:text-[#C9C0AE]'
                     }`}
                   >
                     {cell.marked
@@ -577,7 +577,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
         <div className="pt-1">
           <div
             data-testid="bingo-rule-hint"
-            className="rounded-xl border border-[#231915]/20 bg-[#F2EBD9]/65 overflow-hidden"
+            className="rounded-xl border border-[#231915]/20 bg-[#F2EBD9]/65 overflow-hidden dark:border-[#8FA396]/25 dark:bg-[#212A25]/65"
           >
             <button
               type="button"
@@ -585,18 +585,18 @@ export const BingoView: React.FC<BingoViewProps> = ({
               aria-expanded={ruleHintExpanded}
               aria-controls="bingo-rule-hint-content"
               onClick={() => setRuleHintExpanded((prev) => !prev)}
-              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs font-bold text-[#231915] hover:bg-[#F2EBD9] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs font-bold text-[#231915] hover:bg-[#F2EBD9] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:text-[#F5EFE1] dark:hover:bg-[#2B3630]"
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <Grid2x2
-                  className="w-4 h-4 text-[#1f56d6] shrink-0"
+                  className="w-4 h-4 text-[#1f56d6] shrink-0 dark:text-[#82B7FF]"
                   aria-hidden="true"
                 />
                 <span className="truncate">
                   Como funcionam os carimbos e recompensas
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#145338] shrink-0 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#145338] shrink-0 whitespace-nowrap dark:text-[#62D39A]">
                 <span>{ruleHintExpanded ? 'Ocultar' : 'Ver regras'}</span>
                 {ruleHintExpanded ? (
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -608,7 +608,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
             {ruleHintExpanded && (
               <div
                 id="bingo-rule-hint-content"
-                className="px-3 pb-2.5 pt-1.5 border-t border-[#231915]/10 text-xs text-[#554238] leading-relaxed"
+                className="px-3 pb-2.5 pt-1.5 border-t border-[#231915]/10 text-xs text-[#554238] leading-relaxed dark:border-[#8FA396]/25 dark:text-[#C9C0AE]"
               >
                 Carimbar casas marca seu progresso na cartela. Feche linhas horizontais, verticais ou diagonais para ganhar +{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoLineCoins)} por alinhamento e conclua as 16 casas para ganhar +{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoFullCardCoins)} no cofre e liberar uma nova cartela.
               </div>
@@ -629,7 +629,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
           }}
         >
           <div className="collectible-card rounded-2xl max-w-md w-full overflow-hidden parchment-surface">
-            <div className="px-5 py-3 border-b-2 border-[#231915] bg-[#554238] flex items-center justify-between text-[#fdf9ef] text-xs font-bold">
+            <div className="px-5 py-3 border-b-2 border-[#231915] bg-[#554238] flex items-center justify-between text-[#fdf9ef] text-xs font-bold dark:border-[#64766B]">
               <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-[#f8d35c]" strokeWidth={3} />
                 <span>
@@ -647,12 +647,12 @@ export const BingoView: React.FC<BingoViewProps> = ({
             <div className="p-5 sm:p-6 space-y-4">
               <h2
                 id="bingo-marked-dialog-title"
-                className="font-display text-xl sm:text-2xl font-bold text-[#231915]"
+                className="font-display text-xl sm:text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]"
               >
                 {markedInfoCell.prompt}
               </h2>
 
-              <div className="p-3 rounded-xl border border-[#187a4e] bg-[#187a4e]/10 text-xs font-semibold text-[#187a4e] space-y-1">
+              <div className="p-3 rounded-xl border border-[#187a4e] bg-[#187a4e]/10 text-xs font-semibold text-[#187a4e] space-y-1 dark:border-[#62D39A] dark:text-[#62D39A]">
                 <p>
                   {GAME_CONFIG.bingoRewards.cellSteps > 0
                     ? `Conquista carimbada nesta cartela (+${formatStepsLabel(
@@ -665,7 +665,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
                       )}).`}
                 </p>
                 {markedInfoBook && (
-                  <p className="text-[#231915]">
+                  <p className="text-[#231915] dark:text-[#F5EFE1]">
                     Livro vinculado: <strong>{markedInfoBook.title}</strong>
                   </p>
                 )}
@@ -698,7 +698,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
         >
           <div className="collectible-card rounded-2xl max-w-md w-full overflow-hidden parchment-surface">
             <div
-              className="px-5 py-3 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef] text-xs font-bold"
+              className="px-5 py-3 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef] text-xs font-bold dark:border-[#64766B]"
               style={{
                 backgroundColor:
                   CATEGORY_HEADER_BG[lockedInfoCell.category ?? 'session'],
@@ -721,17 +721,17 @@ export const BingoView: React.FC<BingoViewProps> = ({
             <div className="p-5 sm:p-6 space-y-4">
               <h2
                 id="bingo-locked-dialog-title"
-                className="font-display text-xl sm:text-2xl font-bold text-[#231915]"
+                className="font-display text-xl sm:text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]"
               >
                 {lockedInfoCell.prompt}
               </h2>
-              <div className="p-3 rounded-xl border border-[#231915]/25 bg-[#f7eed8] text-xs font-semibold text-[#231915] leading-relaxed">
-                <span className="block text-[11px] font-bold uppercase tracking-wide text-[#554238] mb-1">
+              <div className="p-3 rounded-xl border border-[#231915]/25 bg-[#f7eed8] text-xs font-semibold text-[#231915] leading-relaxed dark:border-[#8FA396]/35 dark:text-[#F5EFE1]">
+                <span className="block text-[11px] font-bold uppercase tracking-wide text-[#554238] mb-1 dark:text-[#C9C0AE]">
                   Como desbloquear
                 </span>
                 {getAutoRuleUnlockHint(lockedInfoCell.autoRule)}
               </div>
-              <p className="text-xs text-[#554238] leading-relaxed">
+              <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                 Esta casa é verificada automaticamente pelo jogo. Assim que o critério for atendido na Roleta, na Leitura Livre ou na Biblioteca, ela ficará destacada como <strong>Pronta para carimbar</strong>.
               </p>
               <div className="flex justify-end pt-1">
@@ -761,7 +761,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
         >
           <div className="collectible-card rounded-2xl max-w-md w-full overflow-hidden parchment-surface">
             <div
-              className="px-5 py-3 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef] text-xs font-bold"
+              className="px-5 py-3 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef] text-xs font-bold dark:border-[#64766B]"
               style={{
                 backgroundColor:
                   CATEGORY_HEADER_BG[pendingCell.category ?? 'manual'],
@@ -789,32 +789,32 @@ export const BingoView: React.FC<BingoViewProps> = ({
             <div className="p-5 sm:p-6 space-y-4">
               <h2
                 id="bingo-confirm-dialog-title"
-                className="font-display text-xl sm:text-2xl font-bold text-[#231915]"
+                className="font-display text-xl sm:text-2xl font-bold text-[#231915] dark:text-[#F5EFE1]"
               >
                 {pendingCell.prompt}
               </h2>
 
               {pendingCell.eligibleReason && (
-                <div className="p-3 rounded-xl border border-[#187a4e] bg-[#187a4e]/10 text-xs font-semibold text-[#187a4e]">
+                <div className="p-3 rounded-xl border border-[#187a4e] bg-[#187a4e]/10 text-xs font-semibold text-[#187a4e] dark:border-[#62D39A] dark:text-[#62D39A]">
                   Requisito cumprido: {pendingCell.eligibleReason}
                 </div>
               )}
 
               {GAME_CONFIG.bingoRewards.cellSteps === 0 && (
-                <p className="text-xs text-[#554238] leading-relaxed">
+                <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   Carimbar esta casa marca seu selo na cartela e aproxima você de fechar uma linha (+{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoLineCoins)}) ou a cartela cheia (+{formatCoinsLabel(COIN_REWARDS_CONFIG.bingoFullCardCoins)}).
                 </p>
               )}
 
               {books.length > 0 && (
                 <div>
-                  <label className="block text-xs font-bold text-[#231915] mb-1.5">
+                  <label className="block text-xs font-bold text-[#231915] mb-1.5 dark:text-[#F5EFE1]">
                     Com qual livro você cumpriu este desafio? (opcional)
                   </label>
                   <select
                     value={selectedBookId}
                     onChange={(e) => setSelectedBookId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                   >
                     <option value="">Nenhum livro específico</option>
                     {books.map((b) => (
@@ -830,7 +830,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPendingCell(null)}
-                  className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[44px] rounded-lg text-sm font-bold cursor-pointer"
+                  className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[44px] rounded-lg text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                 >
                   Cancelar
                 </button>
@@ -860,17 +860,17 @@ export const BingoView: React.FC<BingoViewProps> = ({
           }}
         >
           <div className="collectible-card rounded-2xl max-w-md w-full p-5 sm:p-6 parchment-surface space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#d63628]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#d63628] dark:text-[#FF8A7A]">
               <Stamp className="w-4 h-4" />
               <span>Conquistas Prontas na Cartela Atual</span>
             </div>
             <h2
               id="bingo-newround-dialog-title"
-              className="font-display text-xl font-bold text-[#231915]"
+              className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]"
             >
               Sortear nova cartela mesmo sem carimbar?
             </h2>
-            <p className="text-sm text-[#554238] leading-relaxed">
+            <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
               Esta cartela já possui{' '}
               <strong>
                 {eligibleCells.length}{' '}
@@ -901,7 +901,7 @@ export const BingoView: React.FC<BingoViewProps> = ({
                     setErrorMsg(res.error);
                   }
                 }}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[44px] rounded-lg text-sm font-bold cursor-pointer"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[44px] rounded-lg text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 Descartar e Sortear
               </button>

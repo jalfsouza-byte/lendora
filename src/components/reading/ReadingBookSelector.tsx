@@ -52,13 +52,13 @@ export const ReadingBookSelector: React.FC<ReadingBookSelectorProps> = ({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#231915]">
+      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#231915] dark:text-[#F5EFE1]">
         <span className="flex items-center gap-1.5 min-w-0">
           <BookOpen className={`w-3.5 h-3.5 shrink-0 ${iconColor}`} aria-hidden="true" />
           <span className="truncate">{label}</span>
         </span>
         {selectableBooks.length > 0 && optionalHint && (
-          <span className="text-[11px] font-semibold text-[#554238] shrink-0">
+          <span className="text-[11px] font-semibold text-[#554238] shrink-0 dark:text-[#C9C0AE]">
             {optionalHint}
           </span>
         )}

@@ -35,6 +35,7 @@ export const FRIEND_REFERRAL_MAX_QUALIFYING_MINUTES = 1440;
 export const FRIEND_REFERRAL_URL_PARAM = 'ref';
 
 const LOCAL_REFERRAL_STATUS_PREFIX = 'lendora_referral_link_status_v1:';
+const PENDING_REFERRAL_CODE_STORAGE_KEY = 'lendora_pending_referral_code_v1';
 
 export function normalizeReferralCodeInput(raw: unknown): string {
   return normalizeFriendCode(raw);
@@ -42,6 +43,76 @@ export function normalizeReferralCodeInput(raw: unknown): string {
 
 export function isValidReferralCode(code: unknown): code is string {
   return isValidFriendCode(code);
+}
+
+/**
+ * Builds the canonical, stable invite URL permanently tied to a reader's referral code
+ * (remains identical even after all 3 coin milestones are credited).
+ */
+export function buildReferralInviteUrl(
+  referralCode: string,
+  appUrl?: string
+): string {
+  const normalized = normalizeReferralCodeInput(referralCode);
+  const rawBase =
+    typeof appUrl === 'string' && appUrl.trim().length > 0
+      ? appUrl.trim()
+      : '';
+  if (!rawBase) {
+    return isValidReferralCode(normalized)
+      ? `/?${FRIEND_REFERRAL_URL_PARAM}=${encodeURIComponent(normalized)}`
+      : '';
+  }
+
+  try {
+    const parsed = new URL(rawBase);
+    parsed.search = '';
+    parsed.hash = '';
+    if (isValidReferralCode(normalized)) {
+      parsed.searchParams.set(FRIEND_REFERRAL_URL_PARAM, normalized);
+    }
+    return parsed.toString();
+  } catch {
+    const cleanBase = rawBase.replace(/[?#].*$/, '').replace(/\/+$/, '');
+    return isValidReferralCode(normalized)
+      ? `${cleanBase}/?${FRIEND_REFERRAL_URL_PARAM}=${encodeURIComponent(normalized)}`
+      : cleanBase;
+  }
+}
+
+/**
+ * Extracts and validates a referral code from an invite URL (`?ref=LD-XXXX-XXXX`).
+ */
+export function extractReferralCodeFromUrl(urlInput: string): string | null {
+  if (typeof urlInput !== 'string' || !urlInput.trim()) return null;
+  try {
+    const parsed = new URL(urlInput, 'https://lendora.local');
+    const raw =
+      parsed.searchParams.get(FRIEND_REFERRAL_URL_PARAM) ??
+      parsed.searchParams.get('referralCode');
+    if (!raw) return null;
+    const normalized = normalizeReferralCodeInput(raw);
+    return isValidReferralCode(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns a safe prefill referral code only when valid and strictly distinct
+ * from the signed-in reader's own referral code (anti-self-referral guard).
+ */
+export function resolveSafePrefillReferralCode(
+  pendingCode: string | null | undefined,
+  ownReferralCode: string | null | undefined
+): string {
+  const normalizedPending = normalizeReferralCodeInput(pendingCode);
+  if (!isValidReferralCode(normalizedPending)) return '';
+  const normalizedOwn = normalizeReferralCodeInput(ownReferralCode);
+  if (normalizedOwn && normalizedPending === normalizedOwn) {
+    return '';
+  }
+  return normalizedPending;
 }
 
 export function validateReferralRegistrationInput(params: {
@@ -234,17 +305,12 @@ export function buildReferralShareMessage(
   appUrl?: string
 ): string {
   const normalized = normalizeReferralCodeInput(referralCode);
-  const baseUrl =
-    typeof appUrl === 'string' && appUrl.trim().length > 0
-      ? appUrl.trim().replace(/\/+$/, '')
-      : '';
-  const inviteLink =
-    baseUrl && normalized
-      ? `${baseUrl}/?${FRIEND_REFERRAL_URL_PARAM}=${encodeURIComponent(normalized)}`
-      : baseUrl;
+  const inviteLink = appUrl
+    ? buildReferralInviteUrl(normalized, appUrl)
+    : '';
   return inviteLink
-    ? `Vem ler comigo no Lendora! Entre com Google, use meu código de indicação ${normalized} na aba Recompensas e conclua sua primeira leitura de 10 minutos: ${inviteLink}`
-    : `Vem ler comigo no Lendora! Entre com Google, use meu código de indicação ${normalized} na aba Recompensas e conclua sua primeira leitura de 10 minutos.`;
+    ? `Vem ler comigo no Lendora! Entre com Google, vincule meu código de indicação ${normalized} no seu Perfil e conclua sua primeira leitura de 10 minutos: ${inviteLink}`
+    : `Vem ler comigo no Lendora! Entre com Google, vincule meu código de indicação ${normalized} no seu Perfil e conclua sua primeira leitura de 10 minutos.`;
 }
 
 export function loadLocalReferralLinkStatus(
@@ -276,5 +342,37 @@ export function saveLocalReferralLinkStatus(
     );
   } catch {
     // Ignore storage quota / private mode failures
+  }
+}
+
+export function loadPendingReferralCode(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(PENDING_REFERRAL_CODE_STORAGE_KEY);
+    if (!raw) return null;
+    const normalized = normalizeReferralCodeInput(raw);
+    return isValidReferralCode(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingReferralCode(code: string): void {
+  if (typeof window === 'undefined') return;
+  const normalized = normalizeReferralCodeInput(code);
+  if (!isValidReferralCode(normalized)) return;
+  try {
+    window.localStorage.setItem(PENDING_REFERRAL_CODE_STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage quota / private mode failures
+  }
+}
+
+export function clearPendingReferralCode(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(PENDING_REFERRAL_CODE_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures
   }
 }

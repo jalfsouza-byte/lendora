@@ -50,19 +50,30 @@ import {
 } from '../journey/territoryTileShapes';
 import { JourneyView } from '../JourneyView';
 
-test('ClubView integrated Clube/Ritmo/Desafios/Coleções bar prevents overflowing or colliding labels across viewports', () => {
+test('ProfileView relocated Clube/Ritmo/Desafios/Coleções shortcuts bar prevents overflowing or colliding labels across viewports and is absent from ClubView', () => {
   const clubViewSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/ClubView.tsx'),
     'utf8'
   );
-  assert.match(clubViewSrc, /data-testid="club-section-tablist"/);
-  assert.doesNotMatch(clubViewSrc, /lg:grid-cols-6/);
-  assert.match(clubViewSrc, /grid grid-cols-2 sm:grid-cols-4 gap-2/);
-  assert.match(clubViewSrc, /data-testid="club-nav-overview"/);
-  assert.match(clubViewSrc, /data-testid="club-nav-rhythm"/);
-  assert.match(clubViewSrc, /data-testid="club-nav-challenges"/);
-  assert.match(clubViewSrc, /data-testid="club-nav-collections"/);
-  assert.match(clubViewSrc, /truncate whitespace-nowrap/);
+  const profileViewSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProfileView.tsx'),
+    'utf8'
+  );
+  assert.doesNotMatch(clubViewSrc, /data-testid="club-section-tablist"/);
+  assert.doesNotMatch(clubViewSrc, /data-testid="club-nav-overview"/);
+  assert.doesNotMatch(clubViewSrc, /data-testid="club-nav-rhythm"/);
+  assert.doesNotMatch(clubViewSrc, /data-testid="club-nav-challenges"/);
+  assert.doesNotMatch(clubViewSrc, /data-testid="club-nav-collections"/);
+
+  assert.match(profileViewSrc, /data-testid="profile-shortcuts-section"/);
+  assert.match(profileViewSrc, /data-testid="profile-shortcuts-grid"/);
+  assert.doesNotMatch(profileViewSrc, /lg:grid-cols-6/);
+  assert.match(profileViewSrc, /grid grid-cols-2 sm:grid-cols-4 gap-2/);
+  assert.match(profileViewSrc, /data-testid="profile-shortcut-club"/);
+  assert.match(profileViewSrc, /data-testid="profile-shortcut-rhythm"/);
+  assert.match(profileViewSrc, /data-testid="profile-shortcut-challenges"/);
+  assert.match(profileViewSrc, /data-testid="profile-shortcut-collections"/);
+  assert.match(profileViewSrc, /truncate whitespace-nowrap/);
 });
 
 test('JourneyMobileHud removes top shortcut indicator bar and keeps only compact sticky return-to-character strip', () => {

@@ -2,19 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
-  Copy,
   Crown,
   Flame,
   Lock,
   Palette,
   ReceiptText,
-  RefreshCw,
   RotateCw,
-  Share2,
   Shield,
   Sparkles,
   Store,
-  UserPlus,
   X,
   Zap,
 } from 'lucide-react';
@@ -40,11 +36,6 @@ import {
   COIN_COSMETIC_CATALOG,
   COIN_REWARDS_CONFIG,
   COIN_SHOP_CONFIG,
-  FRIEND_REFERRAL_MAX_FRIENDS,
-  FRIEND_REFERRAL_MAX_TOTAL_COINS,
-  FRIEND_REFERRAL_MILESTONE_COINS,
-  getClaimedFriendReferralCoins,
-  getClaimedFriendReferralMilestones,
   getClassicMascotAccessoryCatalog,
   getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
@@ -86,28 +77,6 @@ interface CoinShopModalProps {
   onToggleEquipCosmetic: (id: CoinCosmeticId) => void;
   onResetPawnColor?: (pawnId: PawnId) => void;
   onRequestPremium?: (feature: PremiumFeatureKey, contextLabel?: string) => void;
-  /** Semi-automatic friend referral props (strictly on-demand, optional for backwards compatibility) */
-  isCloudAuthenticated?: boolean;
-  ownReferralCode?: string | null;
-  initialReferralCode?: string | null;
-  referralCheckBusy?: boolean;
-  referralLinkBusy?: boolean;
-  referralStatusSummary?: {
-    qualifiedCount: number;
-    pendingCount: number;
-    checkedAtIso: string;
-  } | null;
-  ownReferralLink?: {
-    referralCode: string;
-    status: 'linked' | 'qualified';
-  } | null;
-  onCheckReferrals?: () => void | Promise<void>;
-  onRegisterReferralCode?: (
-    code: string
-  ) => Promise<{ ok: boolean; message: string }>;
-  onCopyReferralCode?: () => void;
-  onShareReferralCode?: () => void;
-  onSignInGoogleForReferrals?: () => void;
 }
 
 /**
@@ -117,7 +86,7 @@ interface CoinShopModalProps {
 const StorefrontAwningTrim: React.FC = () => (
   <div
     aria-hidden="true"
-    className="w-full h-3 sm:h-3.5 bg-[#1A4D38] border-b-2 border-[#231B15] overflow-hidden shrink-0"
+    className="w-full h-3 sm:h-3.5 bg-[#1A4D38] border-b-2 border-[#231B15] overflow-hidden shrink-0 dark:border-[#64766B]"
   >
     <svg
       viewBox="0 0 480 14"
@@ -169,18 +138,6 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
   onToggleEquipCosmetic,
   onResetPawnColor,
   onRequestPremium,
-  isCloudAuthenticated = false,
-  ownReferralCode = null,
-  initialReferralCode = null,
-  referralCheckBusy = false,
-  referralLinkBusy = false,
-  referralStatusSummary = null,
-  ownReferralLink = null,
-  onCheckReferrals,
-  onRegisterReferralCode,
-  onCopyReferralCode,
-  onShareReferralCode,
-  onSignInGoogleForReferrals,
 }) => {
   const [activeTab, setActiveTab] = useState<ShopTab>('rewards');
   const [selectedColorPawnId, setSelectedColorPawnId] = useState<PawnId>(
@@ -192,13 +149,6 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     useState<PawnColorCosmeticId | 'default' | null>(null);
   const [previewAccessoryId, setPreviewAccessoryId] =
     useState<CoinCosmeticId | null>(null);
-  const [referralCodeInput, setReferralCodeInput] = useState<string>(
-    initialReferralCode ?? ''
-  );
-  const [referralFeedback, setReferralFeedback] = useState<{
-    ok: boolean;
-    message: string;
-  } | null>(null);
   const [expandedCosmeticSections, setExpandedCosmeticSections] = useState<{
     mundoBruxo: boolean;
     classicAccessories: boolean;
@@ -208,12 +158,6 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     classicAccessories: false,
     frames: false,
   });
-
-  useEffect(() => {
-    if (initialReferralCode && !referralCodeInput) {
-      setReferralCodeInput(initialReferralCode);
-    }
-  }, [initialReferralCode, referralCodeInput]);
 
   const toggleCosmeticSection = (
     sectionKey: 'mundoBruxo' | 'classicAccessories' | 'frames'
@@ -392,12 +336,12 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
   const getEditorialCardShell = (state: 'available' | 'owned' | 'equipped') => {
     if (state === 'equipped') {
-      return 'border-[#1A4D38] bg-[#FAF5E8] shadow-[0_3px_0_#1A4D38] ring-2 ring-[#1A4D38]/20';
+      return 'border-[#1A4D38] bg-[#FAF5E8] shadow-[0_3px_0_#1A4D38] ring-2 ring-[#1A4D38]/20 dark:border-[#62D39A] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09] dark:ring-[#62D39A]/25';
     }
     if (state === 'owned') {
-      return 'border-[#231B15] bg-[#F7F1E2] shadow-[0_3px_0_#231B15]';
+      return 'border-[#231B15] bg-[#F7F1E2] shadow-[0_3px_0_#231B15] dark:border-[#64766B] dark:bg-[#212A25] dark:shadow-[0_3px_0_#080B09]';
     }
-    return 'border-[#231B15]/85 bg-[#FAF5E8] shadow-[0_3px_0_#231B15] hover:-translate-y-0.5';
+    return 'border-[#231B15]/85 bg-[#FAF5E8] shadow-[0_3px_0_#231B15] hover:-translate-y-0.5 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]';
   };
 
   const isPageMode = mode === 'page';
@@ -407,19 +351,19 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
       data-testid="coin-shop-shell"
       className={
         isPageMode
-          ? 'collectible-card rounded-2xl w-full max-h-[calc(100dvh-9.75rem)] sm:max-h-[calc(100dvh-10.25rem)] lg:max-h-[calc(100dvh-2.75rem)] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15]'
-          : 'collectible-card rounded-2xl max-w-5xl w-full max-h-[90dvh] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15]'
+          ? 'collectible-card rounded-2xl w-full max-h-[calc(100dvh-9.75rem)] sm:max-h-[calc(100dvh-10.25rem)] lg:max-h-[calc(100dvh-2.75rem)] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15] dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_6px_0_#080B09]'
+          : 'collectible-card rounded-2xl max-w-5xl w-full max-h-[90dvh] min-h-0 flex flex-col overflow-hidden bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15] dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_8px_0_#080B09]'
       }
     >
       {/* 1. Cozy Bookshop Awning + Compact Integrated Fascia Header */}
-      <header className="shrink-0 bg-[#1A4D38] text-[#FAF5E8] border-b-2 border-[#231B15]">
+      <header className="shrink-0 bg-[#1A4D38] text-[#FAF5E8] border-b-2 border-[#231B15] dark:border-[#64766B]">
         <StorefrontAwningTrim />
 
         <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               aria-hidden="true"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center shrink-0 dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]"
             >
               <Store className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
@@ -439,7 +383,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <div
               data-testid="coin-shop-balance"
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tabular-nums"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tabular-nums dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]"
             >
               <CoinIcon className="w-4 h-4 shrink-0" />
               <span>{wallet.balance}</span>
@@ -451,7 +395,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar loja de moedas"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-[#FAF5E8]/35 bg-[#FAF5E8]/10 hover:bg-[#FAF5E8]/20 text-[#FAF5E8] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5CE52]"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-[#FAF5E8]/35 bg-[#FAF5E8]/10 hover:bg-[#FAF5E8]/20 text-[#FAF5E8] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5CE52] dark:bg-[#1B221E]/10 dark:hover:bg-[#2B3630]"
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -463,7 +407,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
       {/* 2. Compact Single-Row Horizontal Storefront Tab Bar (zero 2x2 bulk, zero horizontal scroll) */}
       <div
         data-testid="coin-shop-sidebar"
-        className="shrink-0 bg-[#F2EBD9] border-b-2 border-[#231B15] px-2.5 sm:px-5 py-2"
+        className="shrink-0 bg-[#F2EBD9] border-b-2 border-[#231B15] px-2.5 sm:px-5 py-2 dark:bg-[#212A25] dark:border-[#64766B]"
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
           <nav
@@ -484,13 +428,13 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                   onClick={() => setActiveTab(id)}
                   className={`px-1 sm:px-3 py-1.5 sm:py-2 min-h-[42px] sm:min-h-[40px] rounded-xl border-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                     active
-                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
-                      : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#231B15]/65'
+                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
+                      : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#231B15]/65 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-                      active ? 'text-[#F5CE52]' : 'text-[#1A4D38]'
+                      active ? 'text-[#F5CE52]' : 'text-[#1A4D38] dark:text-[#62D39A]'
                     }`}
                     aria-hidden={true}
                   />
@@ -502,8 +446,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     <span
                       className={`hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold leading-none tabular-nums ${
                         active
-                          ? 'bg-[#FAF5E8]/15 text-[#F5CE52]'
-                          : 'bg-[#F2EBD9] text-[#5C4C40]'
+                          ? 'bg-[#FAF5E8]/15 text-[#F5CE52] dark:bg-[#1B221E]/15'
+                          : 'bg-[#F2EBD9] text-[#5C4C40] dark:bg-[#212A25] dark:text-[#C9C0AE]'
                       }`}
                     >
                       {badge}
@@ -515,16 +459,16 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
           </nav>
 
           {/* Compact Desktop Stock & Status Strip (inline, zero extra vertical space) */}
-          <div className="hidden md:flex items-center gap-2 text-[11px] font-semibold text-[#5C4C40] tabular-nums shrink-0 pl-2">
+          <div className="hidden md:flex items-center gap-2 text-[11px] font-semibold text-[#5C4C40] tabular-nums shrink-0 pl-2 dark:text-[#C9C0AE]">
             <span>
               Congelamentos:{' '}
-              <strong className="text-[#231B15]">
+              <strong className="text-[#231B15] dark:text-[#F5EFE1]">
                 {wallet.freezeStock}/{COIN_SHOP_CONFIG.streakFreezeMaxStock}
               </strong>
             </span>
             <span aria-hidden="true">·</span>
             {wallet.activeNextSessionBoost ? (
-              <strong className="text-[#1A4D38]">Impulso +1 pronto</strong>
+              <strong className="text-[#1A4D38] dark:text-[#62D39A]">Impulso +1 pronto</strong>
             ) : (
               <span>Impulso livre</span>
             )}
@@ -536,29 +480,29 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
       <main
         ref={vitrineRef}
         data-testid="coin-shop-vitrine"
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-3 sm:p-5 pb-6 bg-[#FAF5E8] space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-3 sm:p-5 pb-6 bg-[#FAF5E8] space-y-4 dark:bg-[#1B221E]"
       >
         {activeTab === 'rewards' && (
           <div className="space-y-3.5 sm:space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2.5 border-b border-[#231B15]/15">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2.5 border-b border-[#231B15]/15 dark:border-[#8FA396]/25">
               <div className="flex items-baseline gap-2 min-w-0">
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15]">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Recompensas &amp; Proteções
                 </h3>
-                <span className="hidden sm:inline text-xs text-[#5C4C40]">
+                <span className="hidden sm:inline text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                   · Prateleira do hábito diário
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-[#5C4C40] tabular-nums md:hidden">
-                Congelamentos: <strong className="text-[#231B15]">{wallet.freezeStock}/{COIN_SHOP_CONFIG.streakFreezeMaxStock}</strong>
+              <p className="text-[11px] font-medium text-[#5C4C40] tabular-nums md:hidden dark:text-[#C9C0AE]">
+                Congelamentos: <strong className="text-[#231B15] dark:text-[#F5EFE1]">{wallet.freezeStock}/{COIN_SHOP_CONFIG.streakFreezeMaxStock}</strong>
                 {' · '}
                 {wallet.activeNextSessionBoost ? (
-                  <strong className="text-[#1A4D38]">Impulso +1 pronto</strong>
+                  <strong className="text-[#1A4D38] dark:text-[#62D39A]">Impulso +1 pronto</strong>
                 ) : (
                   <span>Impulso livre</span>
                 )}
               </p>
-              <p className="hidden md:block text-xs text-[#5C4C40]">
+              <p className="hidden md:block text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                 Leitura Livre segue sempre aberta e gratuita, sem pedágio de moedas.
               </p>
             </div>
@@ -566,26 +510,26 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             {/* 2-column compact storefront shelves on mobile, 4-column display on desktop */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
               {/* 1. Re-rolar a Roleta */}
-              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5">
-                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center">
-                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums">
+              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]">
+                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center dark:bg-[#212A25] dark:border-[#8FA396]/25">
+                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                     <span className="truncate">Sem limite</span>
-                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                       <CoinIcon className="w-3 h-3 shrink-0" />
                       <span>{COIN_SHOP_CONFIG.rouletteRerollCost}</span>
                     </span>
                   </div>
-                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center">
+                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]">
                     <RotateCw className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug">
+                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                       Re-rolar a Roleta
                     </h4>
-                    <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       Sorteia uma nova missão na hora para variar a leitura do dia.
                     </p>
                   </div>
@@ -606,28 +550,28 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               </article>
 
               {/* 2. Congelamento de 1 dia de ofensiva */}
-              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5">
-                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center">
-                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums">
+              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]">
+                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center dark:bg-[#212A25] dark:border-[#8FA396]/25">
+                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                     <span className="truncate">
                       Estoque {wallet.freezeStock}/{COIN_SHOP_CONFIG.streakFreezeMaxStock}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                       <CoinIcon className="w-3 h-3 shrink-0" />
                       <span>{COIN_SHOP_CONFIG.streakFreezeCost}</span>
                     </span>
                   </div>
-                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#1A4D38] shadow-[0_2px_0_#231B15] flex items-center justify-center">
+                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#1A4D38] shadow-[0_2px_0_#231B15] flex items-center justify-center dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#62D39A] dark:shadow-[0_2px_0_#080B09]">
                     <Shield className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug">
+                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                       Congelamento (1 dia)
                     </h4>
-                    <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       Protege sua sequência automaticamente se ficar 1 dia sem leitura (10+ min).
                     </p>
                   </div>
@@ -656,15 +600,15 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               <article
                 className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5 ${
                   wallet.activeNextSessionBoost
-                    ? 'border-[#1A4D38] bg-[#FAF5E8] shadow-[0_3px_0_#1A4D38] ring-2 ring-[#1A4D38]/20'
-                    : 'border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15]'
+                    ? 'border-[#1A4D38] bg-[#FAF5E8] shadow-[0_3px_0_#1A4D38] ring-2 ring-[#1A4D38]/20 dark:border-[#62D39A] dark:bg-[#1B221E]'
+                    : 'border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]'
                 }`}
               >
                 <div
                   className={`px-2.5 pt-2 pb-2.5 border-b flex flex-col items-center ${
                     wallet.activeNextSessionBoost
-                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
-                      : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
+                      : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:border-[#8FA396]/25'
                   }`}
                 >
                   <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold tabular-nums">
@@ -675,13 +619,13 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                         ? 'Usado 1/1'
                         : '1 uso/dia'}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                       <CoinIcon className="w-3 h-3 shrink-0" />
                       <span>{COIN_SHOP_CONFIG.nextSessionBoostCost}</span>
                     </span>
                   </div>
                   <div
-                    className={`mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center ${
+                    className={`mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] shadow-[0_2px_0_#231B15] flex items-center justify-center dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09] ${
                       wallet.activeNextSessionBoost
                         ? 'bg-[#F5CE52] text-[#231B15]'
                         : 'bg-[#1A4D38] text-[#F5CE52]'
@@ -693,10 +637,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                 <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug">
+                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                       Impulso +1 Passo
                     </h4>
-                    <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       Soma +1 passo extra no tabuleiro ao concluir sua próxima sessão válida.
                     </p>
                   </div>
@@ -721,28 +665,28 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               </article>
 
               {/* 4. Resgate Relâmpago de Ofensiva (24h) */}
-              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5">
-                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center">
-                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums">
+              <article className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]">
+                <div className="px-2.5 pt-2 pb-2.5 bg-[#F2EBD9] border-b border-[#231B15]/15 flex flex-col items-center dark:bg-[#212A25] dark:border-[#8FA396]/25">
+                  <div className="w-full flex items-center justify-between gap-1 text-[10px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                     <span className="truncate">
                       1× / {COIN_SHOP_CONFIG.streakRescueCycleDays}d
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10.5px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                       <CoinIcon className="w-3 h-3 shrink-0" />
                       <span>{COIN_SHOP_CONFIG.streakRescue24hCost}</span>
                     </span>
                   </div>
-                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#FAF2DA] text-[#B47608] shadow-[0_2px_0_#231B15] flex items-center justify-center">
+                  <div className="mt-2 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-[#231B15] bg-[#FAF2DA] text-[#B47608] shadow-[0_2px_0_#231B15] flex items-center justify-center dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F7D463] dark:shadow-[0_2px_0_#080B09]">
                     <Flame className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug">
+                    <h4 className="font-display text-[13px] sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                       Resgate 24h
                     </h4>
-                    <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       Recupera uma ofensiva quebrada nas últimas 24h.
                     </p>
                     {showRescuePreview && rescueTargetDateLabel && (
@@ -750,24 +694,24 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                         data-testid="coin-streak-rescue-preview"
                         data-target-date-key={rescueEligibility.targetDateKey ?? ''}
                         data-restored-streak={rescueEligibility.restoredStreakPreview}
-                        className="mt-1.5 rounded-lg border border-[#1A4D38]/35 bg-[#F2EBD9] px-2 py-1.5 space-y-0.5 text-[10px]"
+                        className="mt-1.5 rounded-lg border border-[#1A4D38]/35 bg-[#F2EBD9] px-2 py-1.5 space-y-0.5 text-[10px] dark:border-[#62D39A]/35 dark:bg-[#212A25]"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-semibold text-[#5C4C40]">Data</span>
-                          <span className="font-mono font-bold text-[#231B15] tabular-nums">
+                          <span className="font-semibold text-[#5C4C40] dark:text-[#C9C0AE]">Data</span>
+                          <span className="font-mono font-bold text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                             {rescueTargetDateLabel}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-semibold text-[#5C4C40]">Ofensiva</span>
-                          <span className="font-bold text-[#1A4D38] tabular-nums">
+                          <span className="font-semibold text-[#5C4C40] dark:text-[#C9C0AE]">Ofensiva</span>
+                          <span className="font-bold text-[#1A4D38] tabular-nums dark:text-[#62D39A]">
                             {rescueEligibility.restoredStreakPreview}{' '}
                             {rescueEligibility.restoredStreakPreview === 1 ? 'dia' : 'dias'}
                           </span>
                         </div>
                       </div>
                     )}
-                    <p className="text-[10.5px] font-semibold text-[#1A4D38] leading-snug pt-0.5">
+                    <p className="text-[10.5px] font-semibold text-[#1A4D38] leading-snug pt-0.5 dark:text-[#62D39A]">
                       {rescueStatusLabel}
                     </p>
                   </div>
@@ -787,315 +731,18 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 </div>
               </article>
             </div>
-
-            {/* Semi-automatic Friend Referral Section (up to 3 active friends = 500 coins, strictly on-demand check) */}
-            {(() => {
-              const claimedMilestones = getClaimedFriendReferralMilestones(wallet);
-              const claimedSet = new Set(claimedMilestones);
-              const claimedCoins = getClaimedFriendReferralCoins(wallet);
-              const allClaimed =
-                claimedMilestones.length >= FRIEND_REFERRAL_MAX_FRIENDS;
-
-              const handleSubmitReferralCode = async (
-                event: React.FormEvent<HTMLFormElement>
-              ) => {
-                event.preventDefault();
-                if (!onRegisterReferralCode) return;
-                const trimmed = referralCodeInput.trim();
-                if (!trimmed) {
-                  setReferralFeedback({
-                    ok: false,
-                    message: 'Digite o código de indicação do seu amigo.',
-                  });
-                  return;
-                }
-                setReferralFeedback(null);
-                const result = await onRegisterReferralCode(trimmed);
-                setReferralFeedback(result);
-                if (result.ok) {
-                  setReferralCodeInput('');
-                }
-              };
-
-              return (
-                <section
-                  data-testid="coin-referral-section"
-                  className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden"
-                >
-                  <div className="bg-[#1A4D38] text-[#FAF5E8] px-3.5 sm:px-4 py-2.5 border-b-2 border-[#231B15] flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <UserPlus
-                        className="w-4 h-4 text-[#F5CE52] shrink-0"
-                        aria-hidden="true"
-                      />
-                      <div className="min-w-0">
-                        <h4 className="font-display text-sm sm:text-base font-bold leading-tight">
-                          Indique amigos leitores
-                        </h4>
-                        <p className="text-[11px] text-[#FAF5E8]/85 leading-snug">
-                          Até {FRIEND_REFERRAL_MAX_FRIENDS} amigos ativos = até{' '}
-                          {FRIEND_REFERRAL_MAX_TOTAL_COINS} moedas (150 + 150 + 200) · zero vantagem competitiva
-                        </p>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-lg border border-[#F5CE52]/70 bg-[#231B15] text-[#F5CE52] font-mono text-xs font-extrabold tabular-nums inline-flex items-center gap-1 shrink-0">
-                      <CoinIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {claimedCoins}/{FRIEND_REFERRAL_MAX_TOTAL_COINS}
-                      </span>
-                    </span>
-                  </div>
-
-                  <div className="p-3.5 sm:p-4 space-y-3.5">
-                    {/* 3-milestone tracker: 150 + 150 + 200 */}
-                    <div className="grid grid-cols-3 gap-2">
-                      {([1, 2, 3] as const).map((milestone) => {
-                        const isClaimed = claimedSet.has(milestone);
-                        const coins = FRIEND_REFERRAL_MILESTONE_COINS[milestone];
-                        return (
-                          <div
-                            key={milestone}
-                            data-testid={`coin-referral-milestone-${milestone}`}
-                            data-claimed={isClaimed ? 'true' : 'false'}
-                            className={`rounded-xl border-2 px-2.5 py-2 text-center transition-colors ${
-                              isClaimed
-                                ? 'border-[#1A4D38] bg-[#E8F3EC]'
-                                : 'border-[#231B15]/25 bg-[#F2EBD9]'
-                            }`}
-                          >
-                            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5C4C40]">
-                              {milestone}º amigo
-                            </p>
-                            <p className="font-mono text-sm sm:text-base font-extrabold text-[#231B15] inline-flex items-center justify-center gap-1 mt-0.5 tabular-nums">
-                              <CoinIcon className="w-3.5 h-3.5 shrink-0" />
-                              <span>+{coins}</span>
-                            </p>
-                            <p
-                              className={`text-[10px] font-bold mt-0.5 inline-flex items-center justify-center gap-1 ${
-                                isClaimed ? 'text-[#1A4D38]' : 'text-[#5C4C40]'
-                              }`}
-                            >
-                              {isClaimed ? (
-                                <>
-                                  <Check className="w-3 h-3 shrink-0" strokeWidth={3} />
-                                  <span>Creditado</span>
-                                </>
-                              ) : (
-                                <span>Pendente</span>
-                              )}
-                            </p>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Own code + Explicit On-Demand Check */}
-                    {isCloudAuthenticated && ownReferralCode ? (
-                      <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3 space-y-2.5">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C4C40]">
-                              Seu código de indicação
-                            </p>
-                            <p
-                              data-testid="coin-referral-own-code"
-                              className="font-mono text-base sm:text-lg font-extrabold text-[#231B15] tracking-wider"
-                            >
-                              {ownReferralCode}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <button
-                              type="button"
-                              data-testid="coin-referral-copy-btn"
-                              onClick={() => onCopyReferralCode?.()}
-                              className="px-3 py-1.5 min-h-[36px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                            >
-                              <Copy className="w-3.5 h-3.5 shrink-0" />
-                              <span>Copiar</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-testid="coin-referral-share-btn"
-                              onClick={() => onShareReferralCode?.()}
-                              className="px-3 py-1.5 min-h-[36px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                            >
-                              <Share2 className="w-3.5 h-3.5 shrink-0" />
-                              <span>Compartilhar</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-testid="coin-referral-check-btn"
-                              disabled={referralCheckBusy || !onCheckReferrals}
-                              onClick={() => onCheckReferrals?.()}
-                              className="board-button bg-[#F5CE52] text-[#231B15] px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
-                            >
-                              <RefreshCw
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  referralCheckBusy ? 'animate-spin' : ''
-                                }`}
-                              />
-                              <span>
-                                {referralCheckBusy
-                                  ? 'Verificando...'
-                                  : allClaimed
-                                  ? 'Convites verificados'
-                                  : 'Verificar convites'}
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-
-                        <p className="text-[11px] text-[#5C4C40] leading-snug">
-                          O convite conta quando o amigo entra com Google, vincula seu código e conclui ao menos 1 sessão válida de 10+ min (fora do Modo Demo). A checagem só acontece quando você clica em <strong>Verificar convites</strong>.
-                        </p>
-
-                        {referralStatusSummary && (
-                          <div
-                            data-testid="coin-referral-check-summary"
-                            className="rounded-lg border border-[#1A4D38]/30 bg-[#FAF5E8] px-2.5 py-1.5 text-[11px] text-[#231B15] flex flex-wrap items-center justify-between gap-2 tabular-nums"
-                          >
-                            <span>
-                              <strong className="text-[#1A4D38]">
-                                {referralStatusSummary.qualifiedCount} ativo
-                                {referralStatusSummary.qualifiedCount === 1 ? '' : 's'} (10+ min)
-                              </strong>
-                              {referralStatusSummary.pendingCount > 0
-                                ? ` · ${referralStatusSummary.pendingCount} aguardando 1ª leitura`
-                                : ''}
-                            </span>
-                            <span className="text-[10px] text-[#5C4C40]">
-                              Checado às{' '}
-                              {new Date(
-                                referralStatusSummary.checkedAtIso
-                              ).toLocaleTimeString('pt-BR', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="rounded-xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div className="space-y-0.5 min-w-0">
-                          <p className="text-xs font-bold text-[#231B15]">
-                            Entre com Google para gerar seu código e verificar convites
-                          </p>
-                          <p className="text-[11px] text-[#5C4C40] leading-snug">
-                            No modo local não há vínculo de indicação. Ao entrar com Google, seu código é criado automaticamente.
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          data-testid="coin-referral-check-btn"
-                          onClick={() => onSignInGoogleForReferrals?.()}
-                          disabled={!onSignInGoogleForReferrals}
-                          className="board-button bg-[#F5CE52] text-[#231B15] px-3 py-2 min-h-[38px] rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                        >
-                          <span>Entrar com Google</span>
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Referred friend binding form */}
-                    {isCloudAuthenticated && (
-                      <div
-                        data-testid="coin-referral-redeem-box"
-                        className="rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] p-3 space-y-2"
-                      >
-                        {ownReferralLink ? (
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-bold text-[#231B15]">
-                              Indicação vinculada:{' '}
-                              <span className="font-mono">
-                                {ownReferralLink.referralCode}
-                              </span>
-                            </span>
-                            <span
-                              className={`text-[11px] font-bold ${
-                                ownReferralLink.status === 'qualified'
-                                  ? 'text-[#1A4D38]'
-                                  : 'text-[#9A6305]'
-                              }`}
-                            >
-                              {ownReferralLink.status === 'qualified'
-                                ? 'Validada (leitura de 10+ min concluída)'
-                                : 'Aguardando 1ª sessão válida de 10+ min'}
-                            </span>
-                          </div>
-                        ) : (
-                          <form
-                            onSubmit={handleSubmitReferralCode}
-                            className="space-y-2"
-                          >
-                            <label
-                              htmlFor="coin-referral-code-input"
-                              className="block text-[11px] font-bold text-[#231B15]"
-                            >
-                              Veio por indicação? Vincule o código do seu amigo:
-                            </label>
-                            <div className="flex flex-col sm:flex-row gap-2">
-                              <input
-                                id="coin-referral-code-input"
-                                data-testid="coin-referral-redeem-input"
-                                type="text"
-                                value={referralCodeInput}
-                                onChange={(e) =>
-                                  setReferralCodeInput(e.target.value.toUpperCase())
-                                }
-                                placeholder="Ex.: LD-ABCD-1234"
-                                maxLength={16}
-                                className="flex-1 min-w-0 px-3 py-2 min-h-[38px] rounded-xl border-2 border-[#231B15]/35 bg-[#F2EBD9] text-xs font-mono font-bold text-[#231B15] placeholder:text-[#5C4C40]/70 focus:outline-none focus:border-[#1A4D38]"
-                              />
-                              <button
-                                type="submit"
-                                data-testid="coin-referral-redeem-btn"
-                                disabled={
-                                  referralLinkBusy ||
-                                  !onRegisterReferralCode ||
-                                  referralCodeInput.trim().length < 6
-                                }
-                                className="px-3.5 py-2 min-h-[38px] rounded-xl border-2 border-[#231B15] bg-[#1A4D38] hover:bg-[#143C2B] text-[#FAF5E8] text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
-                              >
-                                {referralLinkBusy
-                                  ? 'Vinculando...'
-                                  : 'Vincular código'}
-                              </button>
-                            </div>
-                          </form>
-                        )}
-
-                        {referralFeedback && (
-                          <p
-                            data-testid="coin-referral-feedback"
-                            className={`text-[11px] font-semibold leading-snug ${
-                              referralFeedback.ok
-                                ? 'text-[#1A4D38]'
-                                : 'text-[#B83220]'
-                            }`}
-                          >
-                            {referralFeedback.message}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              );
-            })()}
           </div>
         )}
 
         {activeTab === 'colors' && (
           <div className="space-y-4">
-            <div className="pb-2.5 border-b border-[#231B15]/15 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="pb-2.5 border-b border-[#231B15]/15 flex flex-wrap items-baseline justify-between gap-2 dark:border-[#8FA396]/25">
               <div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15]">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Cores dos Personagens
                 </h3>
               </div>
-              <p className="text-xs font-semibold text-[#5C4C40] tabular-nums">
+              <p className="text-xs font-semibold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                 {canCustomizeColors
                   ? `${ownedColorsCount} de ${allColorItems.length} variações adquiridas`
                   : 'Recurso exclusivo Premium · prévia livre'}
@@ -1105,18 +752,18 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             {!canCustomizeColors && (
               <div
                 data-testid="coin-colors-premium-banner"
-                className="rounded-2xl border-2 border-[#B47608] bg-[#FAF2DA] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-[0_2px_0_#9A6305]"
+                className="rounded-2xl border-2 border-[#B47608] bg-[#FAF2DA] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-[0_2px_0_#9A6305] dark:bg-[#2B3630]"
               >
                 <div className="flex items-start gap-2 min-w-0">
                   <Crown
-                    className="w-4 h-4 text-[#9A6305] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#9A6305] shrink-0 mt-0.5 dark:text-[#F7D463]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#231B15]">
+                    <p className="text-xs font-extrabold text-[#231B15] dark:text-[#F5EFE1]">
                       Variações de cor são exclusivas do plano Premium
                     </p>
-                    <p className="text-[11px] text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       Pré-visualize todas as cores aqui. Para desbloquear com moedas e trocar a cor do seu mascote, ative o Premium (puramente visual, sem bônus de casas).
                     </p>
                   </div>
@@ -1162,11 +809,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     className={`px-2 py-1.5 min-h-[42px] rounded-xl border-2 text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                       active
                         ? isPremiumChar
-                          ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15] shadow-[0_2px_0_#B47608]'
-                          : 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
+                          ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15] shadow-[0_2px_0_#B47608] dark:border-[#64766B]'
+                          : 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
                         : isPremiumChar
-                        ? 'bg-[#FAF2DA] text-[#231B15] border-[#B47608]/75 hover:border-[#231B15]'
-                        : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15]'
+                        ? 'bg-[#FAF2DA] text-[#231B15] border-[#B47608]/75 hover:border-[#231B15] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
+                        : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15] dark:bg-[#212A25] dark:text-[#F5EFE1] dark:border-[#8FA396]/35'
                     }`}
                   >
                     <MascotStickerSilhouette
@@ -1182,7 +829,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       {isPremiumChar && (
                         <Crown
                           className={`w-3 h-3 shrink-0 ${
-                            active ? 'text-[#F5CE52]' : 'text-[#9A6305]'
+                            active ? 'text-[#F5CE52]' : 'text-[#9A6305] dark:text-[#F7D463]'
                           }`}
                           aria-hidden="true"
                         />
@@ -1199,17 +846,17 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               data-premium-edition={
                 isPremiumPawnId(selectedColorPawnId) ? 'collector' : 'standard'
               }
-              className={`relative rounded-2xl border-2 border-[#231B15] p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-5 ${
+              className={`relative rounded-2xl border-2 border-[#231B15] p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-5 dark:border-[#64766B] ${
                 isPremiumPawnId(selectedColorPawnId)
-                  ? 'bg-gradient-to-br from-[#FAF2DA] via-[#F2EBD9] to-[#EFE1BA] shadow-[0_3px_0_#231B15]'
-                  : 'bg-[#F2EBD9]'
+                  ? 'bg-gradient-to-br from-[#FAF2DA] via-[#F2EBD9] to-[#EFE1BA] shadow-[0_3px_0_#231B15] dark:shadow-[0_3px_0_#080B09]'
+                  : 'bg-[#F2EBD9] dark:bg-[#212A25]'
               }`}
             >
               <div
-                className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 bg-[#FAF5E8] flex items-end justify-center pb-1.5 pt-1.5 shrink-0 ${
+                className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 bg-[#FAF5E8] flex items-end justify-center pb-1.5 pt-1.5 shrink-0 dark:bg-[#1B221E] ${
                   isPremiumPawnId(selectedColorPawnId)
                     ? 'border-[#B47608] shadow-[0_2px_0_#9A6305]'
-                    : 'border-[#231B15]/20'
+                    : 'border-[#231B15]/20 dark:border-[#8FA396]/25'
                 }`}
               >
                 <MascotStickerSilhouette
@@ -1224,8 +871,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 <p
                   className={`text-[11px] font-bold inline-flex items-center gap-1 ${
                     isPremiumPawnId(selectedColorPawnId)
-                      ? 'text-[#9A6305]'
-                      : 'text-[#1A4D38]'
+                      ? 'text-[#9A6305] dark:text-[#F7D463]'
+                      : 'text-[#1A4D38] dark:text-[#62D39A]'
                   }`}
                 >
                   {isPremiumPawnId(selectedColorPawnId) && (
@@ -1238,16 +885,16 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     {previewColorVariantId ? ' · pré-visualizando' : ''}
                   </span>
                 </p>
-                <h4 className="font-display text-lg sm:text-xl font-bold text-[#231B15] leading-tight">
+                <h4 className="font-display text-lg sm:text-xl font-bold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                   {selectedPawnDef.name}
                 </h4>
-                <p className="text-[11.5px] sm:text-xs text-[#5C4C40] leading-snug">
+                <p className="text-[11.5px] sm:text-xs text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                   {isPremiumPawnId(selectedColorPawnId)
                     ? 'Acabamento de colecionador preservado: combine a variação dourada rosê com a cor alternativa ou volte à edição dourada original quando quiser.'
                     : 'Altera somente a cor principal indicada, preservando contornos, olhos, bico/focinho e traços originais.'}
                 </p>
                 {isSelectedPawnPremiumLocked && (
-                  <p className="text-[11px] font-semibold text-[#9A6305]">
+                  <p className="text-[11px] font-semibold text-[#9A6305] dark:text-[#F7D463]">
                     Edição de colecionador do plano Premium — pré-visualize as variações aqui e equipe assim que o Premium estiver ativo.
                   </p>
                 )}
@@ -1269,8 +916,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 <div
                   className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 ${
                     isDefaultColorEquipped
-                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
-                      : 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
+                      ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
+                      : 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1 truncate">
@@ -1286,7 +933,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                 <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-2">
-                    <div className="h-20 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-center justify-center">
+                    <div className="h-20 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-center justify-center dark:border-[#8FA396]/25 dark:bg-[#212A25]/55">
                       <MascotStickerSilhouette
                         pawnId={selectedColorPawnId}
                         sizeClassName="w-16 h-16 sm:w-18 sm:h-18"
@@ -1302,14 +949,14 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       <div className="flex items-center gap-1.5">
                         <span
                           aria-hidden="true"
-                          className="w-3 h-3 rounded-full border border-[#231B15] shrink-0"
+                          className="w-3 h-3 rounded-full border border-[#231B15] shrink-0 dark:border-[#64766B]"
                           style={{ backgroundColor: defaultColorMeta.swatchHex }}
                         />
-                        <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug truncate dark:text-[#F5EFE1]">
                           {defaultColorMeta.name}
                         </p>
                       </div>
-                      <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                      <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2 dark:text-[#C9C0AE]">
                         {defaultColorMeta.description}
                       </p>
                     </div>
@@ -1321,8 +968,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     onClick={() => onResetPawnColor?.(selectedColorPawnId)}
                     className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors ${
                       isDefaultColorEquipped
-                        ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] cursor-default'
-                        : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 cursor-pointer'
+                        ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] cursor-default dark:border-[#62D39A]'
+                        : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 cursor-pointer dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B]'
                     }`}
                   >
                     {isDefaultColorEquipped && (
@@ -1359,19 +1006,19 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     onMouseLeave={() => setPreviewColorVariantId(null)}
                     className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-all ${
                       itemState === 'premium_locked'
-                        ? 'border-[#B47608]/75 bg-[#FAF5E8] shadow-[0_3px_0_#9A6305]'
+                        ? 'border-[#B47608]/75 bg-[#FAF5E8] shadow-[0_3px_0_#9A6305] dark:bg-[#1B221E]'
                         : getEditorialCardShell(itemState)
                     }`}
                   >
                     <div
                       className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 tabular-nums ${
                         itemState === 'equipped'
-                          ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
+                          ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
                           : itemState === 'owned'
-                          ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
+                          ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                           : itemState === 'premium_locked'
-                          ? 'bg-[#FAF2DA] text-[#9A6305] border-[#B47608]/30'
-                          : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                          ? 'bg-[#FAF2DA] text-[#9A6305] border-[#B47608]/30 dark:bg-[#2B3630] dark:text-[#F7D463]'
+                          : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:border-[#8FA396]/25'
                       }`}
                     >
                       <span className="inline-flex items-center gap-1 truncate">
@@ -1392,7 +1039,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                         </span>
                       </span>
                       {itemState === 'available' || itemState === 'premium_locked' ? (
-                        <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                           <CoinIcon className="w-2.5 h-2.5 shrink-0" />
                           <span>{item.cost}</span>
                         </span>
@@ -1403,7 +1050,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                     <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                       <div className="space-y-2">
-                        <div className="h-20 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-center justify-center">
+                        <div className="h-20 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-center justify-center dark:border-[#8FA396]/25 dark:bg-[#212A25]/55">
                           <MascotStickerSilhouette
                             pawnId={selectedColorPawnId}
                             sizeClassName="w-16 h-16 sm:w-18 sm:h-18"
@@ -1417,17 +1064,17 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           <div className="flex items-center gap-1.5">
                             <span
                               aria-hidden="true"
-                              className="w-3 h-3 rounded-full border border-[#231B15] shrink-0"
+                              className="w-3 h-3 rounded-full border border-[#231B15] shrink-0 dark:border-[#64766B]"
                               style={{
                                 backgroundColor:
                                   item.swatchHex ?? item.accentHex,
                               }}
                             />
-                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug truncate dark:text-[#F5EFE1]">
                               {item.name}
                             </p>
                           </div>
-                          <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                          <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2 dark:text-[#C9C0AE]">
                             {item.description}
                           </p>
                         </div>
@@ -1440,10 +1087,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           onClick={() =>
                             onRequestPremium?.('pawn_colors', item.name)
                           }
-                          className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 border-[#B47608] bg-[#FAF2DA] hover:bg-[#F5CE52]/40 text-[#231B15] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                          className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 border-[#B47608] bg-[#FAF2DA] hover:bg-[#F5CE52]/40 text-[#231B15] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                         >
                           <Lock
-                            className="w-3 h-3 text-[#9A6305] shrink-0"
+                            className="w-3 h-3 text-[#9A6305] shrink-0 dark:text-[#F7D463]"
                             aria-hidden="true"
                           />
                           <span className="truncate">Premium</span>
@@ -1455,8 +1102,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           onClick={() => onToggleEquipCosmetic(item.id)}
                           className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                             equipped
-                              ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B]'
-                              : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35'
+                              ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B] dark:border-[#62D39A]'
+                              : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B]'
                           }`}
                         >
                           {equipped && (
@@ -1488,11 +1135,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
         {activeTab === 'cosmetics' && (
           <div className="space-y-5">
-            <div className="pb-2.5 border-b border-[#231B15]/15 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15]">
+            <div className="pb-2.5 border-b border-[#231B15]/15 flex flex-wrap items-baseline justify-between gap-2 dark:border-[#8FA396]/25">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
                 Acessórios e Molduras
               </h3>
-              <p className="text-xs font-semibold text-[#5C4C40] tabular-nums">
+              <p className="text-xs font-semibold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                 {ownedAccessoriesFramesCount} de {accessories.length + frames.length} colecionáveis adquiridos
               </p>
             </div>
@@ -1500,9 +1147,9 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             {/* Compact Mascot Switcher for Independent Accessory Bust Preview */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#231B15]">
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Provar acessórios em outro mascote{' '}
-                  <span className="font-normal text-[#5C4C40]">
+                  <span className="font-normal text-[#5C4C40] dark:text-[#C9C0AE]">
                     (prévia visual · não altera seu mascote ativo)
                   </span>
                 </p>
@@ -1511,7 +1158,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     type="button"
                     data-testid="coin-accessory-pawn-reset"
                     onClick={() => setSelectedAccessoryPawnId(profile.pawnId)}
-                    className="text-[11px] font-bold text-[#1A4D38] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#1A4D38] hover:underline cursor-pointer dark:text-[#62D39A]"
                   >
                     Voltar para {getPawnDefinition(profile.pawnId).name.split(' ')[0]}
                   </button>
@@ -1545,11 +1192,11 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       className={`px-2 py-1.5 min-h-[42px] rounded-xl border-2 text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                         active
                           ? isPremiumChar
-                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15] shadow-[0_2px_0_#B47608]'
-                            : 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
+                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15] shadow-[0_2px_0_#B47608] dark:border-[#64766B]'
+                            : 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
                           : isPremiumChar
-                          ? 'bg-[#FAF2DA] text-[#231B15] border-[#B47608]/75 hover:border-[#231B15]'
-                          : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15]'
+                          ? 'bg-[#FAF2DA] text-[#231B15] border-[#B47608]/75 hover:border-[#231B15] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
+                          : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15] dark:bg-[#212A25] dark:text-[#F5EFE1] dark:border-[#8FA396]/35'
                       }`}
                     >
                       <MascotStickerSilhouette
@@ -1565,7 +1212,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                         {isPremiumChar && (
                           <Crown
                             className={`w-3 h-3 shrink-0 ${
-                              active ? 'text-[#F5CE52]' : 'text-[#9A6305]'
+                              active ? 'text-[#F5CE52]' : 'text-[#9A6305] dark:text-[#F7D463]'
                             }`}
                             aria-hidden="true"
                           />
@@ -1586,14 +1233,14 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             {/* Live Editorial Profile + Trail Pawn Preview */}
             <CollectorFrameWrapper
               frameId={wallet.equippedFrameId}
-              className="bg-[#F2EBD9] border-2 border-[#231B15] p-3.5 sm:p-4"
+              className="bg-[#F2EBD9] border-2 border-[#231B15] p-3.5 sm:p-4 dark:bg-[#212A25] dark:border-[#64766B]"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     data-testid="coin-shop-trail-pawn-preview"
                     data-preview-pawn-id={accessoryPreview.previewPawnId}
-                    className="shrink-0 px-3 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] flex flex-col items-center justify-center"
+                    className="shrink-0 px-3 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] flex flex-col items-center justify-center dark:border-[#8FA396]/25 dark:bg-[#1B221E]"
                   >
                     <BoardPawnStandee
                       pawnId={accessoryPreview.previewPawnId}
@@ -1606,15 +1253,15 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-[#5C4C40] leading-snug">
+                    <p className="text-[11px] font-semibold text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       {accessoryPreview.isDifferentFromActivePawn
                         ? `Prévia em ${accessoryPreviewPawnDef.name} · seu mascote ativo continua ${getPawnDefinition(profile.pawnId).name}`
                         : 'Prévia no perfil e na trilha · acessório no busto e base da moldura'}
                     </p>
-                    <p className="font-display text-base sm:text-lg font-bold text-[#231B15] mt-0.5 truncate">
+                    <p className="font-display text-base sm:text-lg font-bold text-[#231B15] mt-0.5 truncate dark:text-[#F5EFE1]">
                       {profile.name}
                     </p>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-[#5C4C40]">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                       <span>{accessoryPreviewPawnDef.name}</span>
                       {(previewAccessoryId ?? effectiveEquippedAccessoryId) && (
                         <>
@@ -1629,13 +1276,13 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       )}
                     </div>
                     {accessoryPreview.isPremiumPreviewLocked && (
-                      <p className="text-[11px] font-semibold text-[#9A6305] mt-0.5">
+                      <p className="text-[11px] font-semibold text-[#9A6305] mt-0.5 dark:text-[#F7D463]">
                         Mascote exclusivo do plano Premium — acessórios clássicos funcionam em todos os mascotes.
                       </p>
                     )}
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1A4D38] tabular-nums">
+                <span className="text-xs font-bold text-[#1A4D38] tabular-nums dark:text-[#62D39A]">
                   Ofensiva: {currentStreak}{' '}
                   {currentStreak === 1 ? 'dia' : 'dias'}
                 </span>
@@ -1647,7 +1294,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               data-testid="coin-shop-mundo-bruxo-section"
               data-premium-locked={canUseMundoBruxo ? 'false' : 'true'}
               data-expanded={expandedCosmeticSections.mundoBruxo ? 'true' : 'false'}
-              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 overflow-hidden shadow-[0_2px_0_#231B15]"
+              className="rounded-2xl border-2 border-[#231B15] bg-gradient-to-b from-[#FAF2DA]/90 to-[#F2EBD9]/75 overflow-hidden shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4">
                 <button
@@ -1660,33 +1307,33 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-display text-base sm:text-lg font-extrabold text-[#231B15] leading-tight">
+                      <h4 className="font-display text-base sm:text-lg font-extrabold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                         Mundo Bruxo
                       </h4>
                       <span
                         data-testid="coin-shop-mundo-bruxo-badge"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#231B15] bg-[#231B15] text-[#F5CE52] text-[10.5px] font-extrabold tracking-tight"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#231B15] bg-[#231B15] text-[#F5CE52] text-[10.5px] font-extrabold tracking-tight dark:border-[#64766B]"
                       >
                         <Crown className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span>Mundo Bruxo · Premium</span>
                       </span>
-                      <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                      <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                         {mundoBruxoAccessories.length} itens
                       </span>
                     </div>
-                    <p className="text-xs text-[#5C4C40] leading-snug">
+                    <p className="text-xs text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                       {canUseMundoBruxo
                         ? 'Coleção especial de acessórios de escola de magia · 35 a 60 moedas · 100% estético.'
                         : 'Vitrine especial · Exclusivo Plano Premium — expanda para experimentar a prévia nos mascotes.'}
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8]/90 group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8]/90 group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors dark:border-[#8FA396]/25 dark:bg-[#1B221E]/90 dark:text-[#F5EFE1]">
                     <span className="hidden sm:inline">
                       {expandedCosmeticSections.mundoBruxo ? 'Recolher' : 'Ver coleção'}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                      className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 dark:text-[#62D39A] ${
                         expandedCosmeticSections.mundoBruxo ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
@@ -1712,7 +1359,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               {expandedCosmeticSections.mundoBruxo && (
               <div
                 id="coin-shop-mundo-bruxo-grid"
-                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 dark:border-[#8FA396]/25"
               >
                 {mundoBruxoAccessories.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
@@ -1739,7 +1386,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       onBlur={() => setPreviewAccessoryId(null)}
                       className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-all ${
                         isLockedByPlan
-                          ? 'bg-[#FAF5E8]/95 border-[#B47608]/80 shadow-[0_2px_0_rgba(180,118,8,0.28)]'
+                          ? 'bg-[#FAF5E8]/95 border-[#B47608]/80 shadow-[0_2px_0_rgba(180,118,8,0.28)] dark:bg-[#1B221E]/95'
                           : getEditorialCardShell(
                               itemState as 'available' | 'owned' | 'equipped'
                             )
@@ -1748,12 +1395,12 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       <div
                         className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 tabular-nums ${
                           isLockedByPlan
-                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15]'
+                            ? 'bg-[#231B15] text-[#F5CE52] border-[#231B15] dark:border-[#64766B]'
                             : itemState === 'equipped'
-                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
+                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
                             : itemState === 'owned'
-                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
-                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
+                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:border-[#8FA396]/25'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1 truncate">
@@ -1762,7 +1409,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           ) : itemState === 'equipped' ? (
                             <Check className="w-3 h-3 shrink-0" strokeWidth={3} />
                           ) : (
-                            <Crown className="w-3 h-3 shrink-0 text-[#9A6305]" aria-hidden="true" />
+                            <Crown className="w-3 h-3 shrink-0 text-[#9A6305] dark:text-[#F7D463]" aria-hidden="true" />
                           )}
                           <span className="truncate">
                             {isLockedByPlan
@@ -1775,7 +1422,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           </span>
                         </span>
                         {isLockedByPlan || itemState === 'available' ? (
-                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                             <CoinIcon className="w-2.5 h-2.5 shrink-0" />
                             <span>{item.cost}</span>
                           </span>
@@ -1786,7 +1433,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                         <div className="space-y-2">
-                          <div className="relative h-22 sm:h-24 rounded-xl border border-[#B47608]/30 bg-[#F2EBD9]/70 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible">
+                          <div className="relative h-22 sm:h-24 rounded-xl border border-[#B47608]/30 bg-[#F2EBD9]/70 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible dark:bg-[#212A25]/70">
                             <MascotStickerSilhouette
                               pawnId={accessoryPreview.previewPawnId}
                               sizeClassName="w-16 h-16 sm:w-18 sm:h-18"
@@ -1805,10 +1452,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             )}
                           </div>
                           <div>
-                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug">
+                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2 dark:text-[#C9C0AE]">
                               {item.description}
                             </p>
                           </div>
@@ -1821,7 +1468,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             onClick={() =>
                               onRequestPremium?.('premium_accessories', item.name)
                             }
-                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#231B15] text-[#F5CE52] hover:bg-[#352A21] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#231B15] text-[#F5CE52] hover:bg-[#352A21] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors dark:border-[#64766B]"
                           >
                             <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span className="truncate">Exclusivo Premium</span>
@@ -1833,8 +1480,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             onClick={() => onToggleEquipCosmetic(item.id)}
                             className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                               equipped
-                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B]'
-                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35'
+                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B] dark:border-[#62D39A]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B]'
                             }`}
                           >
                             {equipped && (
@@ -1870,7 +1517,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               data-expanded={
                 expandedCosmeticSections.classicAccessories ? 'true' : 'false'
               }
-              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden"
+              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden dark:border-[#8FA396]/35 dark:bg-[#212A25]/55"
             >
               <button
                 type="button"
@@ -1878,29 +1525,29 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 aria-expanded={expandedCosmeticSections.classicAccessories}
                 aria-controls="coin-shop-classic-accessories-grid"
                 onClick={() => toggleCosmeticSection('classicAccessories')}
-                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38]"
+                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38] dark:hover:bg-[#2B3630]"
               >
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight">
+                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                       Acessórios para Mascotes
                     </h4>
-                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                       {classicAccessories.length} itens
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums">
+                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                     Coleção clássica · 30 a 60 moedas
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]">
                   <span className="hidden sm:inline">
                     {expandedCosmeticSections.classicAccessories
                       ? 'Recolher'
                       : 'Ver coleção'}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 dark:text-[#62D39A] ${
                       expandedCosmeticSections.classicAccessories ? 'rotate-180' : ''
                     }`}
                     aria-hidden="true"
@@ -1911,7 +1558,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               {expandedCosmeticSections.classicAccessories && (
               <div
                 id="coin-shop-classic-accessories-grid"
-                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 dark:border-[#8FA396]/25"
               >
                 {classicAccessories.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
@@ -1938,10 +1585,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       <div
                         className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 tabular-nums ${
                           itemState === 'equipped'
-                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
+                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
                             : itemState === 'owned'
-                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
-                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
+                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:border-[#8FA396]/25'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1 truncate">
@@ -1957,7 +1604,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           </span>
                         </span>
                         {itemState === 'available' ? (
-                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                             <CoinIcon className="w-2.5 h-2.5 shrink-0" />
                             <span>{item.cost}</span>
                           </span>
@@ -1968,7 +1615,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
                       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                         <div className="space-y-2">
-                          <div className="h-22 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible">
+                          <div className="h-22 sm:h-24 rounded-xl border border-[#231B15]/15 bg-[#F2EBD9]/55 flex items-end justify-center pb-1.5 pt-2.5 overflow-visible dark:border-[#8FA396]/25 dark:bg-[#212A25]/55">
                             <MascotStickerSilhouette
                               pawnId={accessoryPreview.previewPawnId}
                               sizeClassName="w-16 h-16 sm:w-18 sm:h-18"
@@ -1979,10 +1626,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             />
                           </div>
                           <div>
-                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug">
+                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2 dark:text-[#C9C0AE]">
                               {item.description}
                             </p>
                           </div>
@@ -1995,8 +1642,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             onClick={() => onToggleEquipCosmetic(item.id)}
                             className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                               equipped
-                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B]'
-                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35'
+                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B] dark:border-[#62D39A]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B]'
                             }`}
                           >
                             {equipped && (
@@ -2030,7 +1677,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
             <section
               data-testid="coin-shop-frames-section"
               data-expanded={expandedCosmeticSections.frames ? 'true' : 'false'}
-              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden"
+              className="rounded-2xl border-2 border-[#231B15]/25 bg-[#F2EBD9]/55 overflow-hidden dark:border-[#8FA396]/35 dark:bg-[#212A25]/55"
             >
               <button
                 type="button"
@@ -2038,27 +1685,27 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 aria-expanded={expandedCosmeticSections.frames}
                 aria-controls="coin-shop-frames-grid"
                 onClick={() => toggleCosmeticSection('frames')}
-                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38]"
+                className="w-full p-3 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer group hover:bg-[#F2EBD9]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A4D38] dark:hover:bg-[#2B3630]"
               >
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight">
+                    <h4 className="font-display text-base sm:text-lg font-bold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                       Molduras Editoriais de Perfil
                     </h4>
-                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums">
+                    <span className="text-[11px] font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                       {frames.length} itens
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums">
+                  <p className="text-xs font-medium text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                     Base na trilha e ex-libris · 40 a 80 moedas
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] group-hover:border-[#231B15] text-[11px] font-bold text-[#231B15] shrink-0 transition-colors dark:border-[#8FA396]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1]">
                   <span className="hidden sm:inline">
                     {expandedCosmeticSections.frames ? 'Recolher' : 'Ver coleção'}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 ${
+                    className={`w-4 h-4 text-[#1A4D38] transition-transform duration-200 dark:text-[#62D39A] ${
                       expandedCosmeticSections.frames ? 'rotate-180' : ''
                     }`}
                     aria-hidden="true"
@@ -2069,7 +1716,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
               {expandedCosmeticSections.frames && (
               <div
                 id="coin-shop-frames-grid"
-                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5"
+                className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 border-t border-[#231B15]/12 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 dark:border-[#8FA396]/25"
               >
                 {frames.map((item) => {
                   const owned = wallet.ownedCosmeticIds.includes(item.id);
@@ -2092,10 +1739,10 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                       <div
                         className={`px-2.5 py-1.5 border-b text-[10.5px] font-bold flex items-center justify-between gap-1 tabular-nums ${
                           itemState === 'equipped'
-                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38]'
+                            ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] dark:border-[#62D39A]'
                             : itemState === 'owned'
-                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15'
-                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15'
+                            ? 'bg-[#E9DFC9] text-[#231B15] border-[#231B15]/15 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
+                            : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/15 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:border-[#8FA396]/25'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1 truncate">
@@ -2111,7 +1758,7 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                           </span>
                         </span>
                         {itemState === 'available' ? (
-                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-md border border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono text-[10px] font-extrabold inline-flex items-center gap-0.5 shrink-0 dark:border-[#231B15]">
                             <CoinIcon className="w-2.5 h-2.5 shrink-0" />
                             <span>{item.cost}</span>
                           </span>
@@ -2124,16 +1771,16 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                         <div className="space-y-2">
                           <CollectorFrameWrapper
                             frameId={item.id}
-                            className="h-14 sm:h-16 bg-[#F2EBD9] border border-[#231B15] flex flex-col items-center justify-center gap-1 text-[9.5px] sm:text-[10px] font-bold text-[#231B15] px-1 text-center"
+                            className="h-14 sm:h-16 bg-[#F2EBD9] border border-[#231B15] flex flex-col items-center justify-center gap-1 text-[9.5px] sm:text-[10px] font-bold text-[#231B15] px-1 text-center dark:bg-[#212A25] dark:border-[#64766B] dark:text-[#F5EFE1]"
                           >
                             <PawnFramePedestal frameId={item.id} size="md" className="mt-0" />
                             <span className="leading-none">Base na trilha + Ex-Libris</span>
                           </CollectorFrameWrapper>
                           <div>
-                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug">
+                            <p className="text-xs sm:text-sm font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2">
+                            <p className="text-[11px] text-[#5C4C40] mt-0.5 leading-snug line-clamp-2 dark:text-[#C9C0AE]">
                               {item.description}
                             </p>
                           </div>
@@ -2145,8 +1792,8 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                             onClick={() => onToggleEquipCosmetic(item.id)}
                             className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                               equipped
-                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B]'
-                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35'
+                                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#1A4D38] hover:bg-[#143C2B] dark:border-[#62D39A]'
+                                : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] hover:bg-[#F5CE52]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B]'
                             }`}
                           >
                             {equipped && (
@@ -2180,20 +1827,20 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
 
         {activeTab === 'history' && (
           <div className="space-y-4">
-            <div className="pb-2.5 border-b border-[#231B15]/15">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1A4D38]">
+            <div className="pb-2.5 border-b border-[#231B15]/15 dark:border-[#8FA396]/25">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1A4D38] dark:text-[#62D39A]">
                 Transparência &amp; Idempotência
               </p>
-              <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15] mt-0.5">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#231B15] mt-0.5 dark:text-[#F5EFE1]">
                 Como ganhar &amp; Extrato
               </h3>
             </div>
 
-            <div className="rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] p-3.5 sm:p-5 space-y-2">
-              <h4 className="font-display text-base font-bold text-[#231B15]">
+            <div className="rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] p-3.5 sm:p-5 space-y-2 dark:border-[#64766B] dark:bg-[#212A25]">
+              <h4 className="font-display text-base font-bold text-[#231B15] dark:text-[#F5EFE1]">
                 Fontes de moedas no Lendora
               </h4>
-              <ul className="space-y-1.5 text-xs text-[#231B15] list-disc pl-4 tabular-nums leading-relaxed">
+              <ul className="space-y-1.5 text-xs text-[#231B15] list-disc pl-4 tabular-nums leading-relaxed dark:text-[#F5EFE1]">
                 <li>
                   <strong>Sessão válida (10+ min):</strong> +5 moedas (10–24 min), +10 moedas (25–39 min) ou +15 moedas (40+ min). Nunca credita em Modo Demo ou sessões descartadas abaixo de 10 min.
                 </li>
@@ -2216,49 +1863,49 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                   <strong>Baús de Desafio na trilha (opcionais):</strong> +20 a +40 moedas extras ao aceitar um baú já alcançado e concluir uma sessão válida maior (+25 a +35 min, 1× por baú, sem contar como casa).
                 </li>
                 <li>
-                  <strong>Indicação de amigos leitores (até 3 amigos):</strong> +150 (1º amigo), +150 (2º amigo) e +200 moedas (3º amigo) = até 500 moedas, após cada amigo indicado concluir 1 sessão válida de 10+ min fora do Modo Demo e você clicar em <strong>Verificar convites</strong>.
+                  <strong>Indicação de amigos leitores (até 3 amigos, no Perfil):</strong> +150 (1º amigo), +150 (2º amigo) e +200 moedas (3º amigo) = até 500 moedas, após cada amigo indicado concluir 1 sessão válida de 10+ min fora do Modo Demo e você clicar em <strong>Verificar convites</strong> no seu Perfil.
                 </li>
               </ul>
             </div>
 
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4C40] tabular-nums">
-                <span className="font-bold text-[#231B15]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
+                <span className="font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Movimentações recentes
                 </span>
                 <span>
-                  Total ganho: <strong className="text-[#1A4D38]">+{wallet.totalEarned}</strong>
+                  Total ganho: <strong className="text-[#1A4D38] dark:text-[#62D39A]">+{wallet.totalEarned}</strong>
                   {' · '}
-                  Gasto: <strong className="text-[#D63B27]">-{wallet.totalSpent}</strong>
+                  Gasto: <strong className="text-[#D63B27] dark:text-[#FF8A7A]">-{wallet.totalSpent}</strong>
                 </span>
               </div>
 
               {wallet.ledger.length === 0 ? (
-                <p className="text-xs text-[#5C4C40] py-6 text-center border-2 border-dashed border-[#231B15]/20 rounded-xl bg-[#F2EBD9]/40">
+                <p className="text-xs text-[#5C4C40] py-6 text-center border-2 border-dashed border-[#231B15]/20 rounded-xl bg-[#F2EBD9]/40 dark:text-[#C9C0AE] dark:border-[#8FA396]/25 dark:bg-[#212A25]/40">
                   Conclua sua primeira sessão válida de leitura (10+ min) para ganhar suas primeiras moedas.
                 </p>
               ) : (
-                <div className="divide-y divide-[#231B15]/12 rounded-xl border-2 border-[#231B15]/20 bg-[#FAF5E8] overflow-hidden">
+                <div className="divide-y divide-[#231B15]/12 rounded-xl border-2 border-[#231B15]/20 bg-[#FAF5E8] overflow-hidden dark:divide-[#8FA396]/25 dark:border-[#8FA396]/25 dark:bg-[#1B221E]">
                   {wallet.ledger.slice(0, 25).map((entry) => (
                     <div
                       key={entry.id}
                       className="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#231B15] truncate">
+                        <p className="font-semibold text-[#231B15] truncate dark:text-[#F5EFE1]">
                           {entry.title}
                         </p>
-                        <p className="text-[11px] text-[#5C4C40] tabular-nums">
+                        <p className="text-[11px] text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                           {new Date(entry.createdAt).toLocaleDateString('pt-BR')}
                         </p>
                       </div>
                       <span
                         className={`font-mono font-bold tabular-nums shrink-0 ${
                           entry.kind === 'earn'
-                            ? 'text-[#1A4D38]'
+                            ? 'text-[#1A4D38] dark:text-[#62D39A]'
                             : entry.kind === 'spend'
-                            ? 'text-[#D63B27]'
-                            : 'text-[#5C4C40]'
+                            ? 'text-[#D63B27] dark:text-[#FF8A7A]'
+                            : 'text-[#5C4C40] dark:text-[#C9C0AE]'
                         }`}
                       >
                         {entry.kind === 'earn'

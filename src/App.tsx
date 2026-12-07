@@ -198,6 +198,13 @@ import {
 } from '@/src/types/plan';
 import { fetchUserPlanEntitlement } from '@/src/firebase/planService';
 import { soundFX } from '@/src/utils/sound';
+import {
+  applyThemeToDocument,
+  resolveInitialTheme,
+  saveThemePreference,
+  toggleThemeMode,
+  type ThemeMode,
+} from '@/src/utils/theme';
 import { TopNav } from '@/src/components/TopNav';
 import { DesktopSidebarNav } from '@/src/components/DesktopSidebarNav';
 import { OnboardingView } from '@/src/components/OnboardingView';
@@ -207,6 +214,10 @@ import {
   MascotColorProvider,
   resolveMascotImageSrc,
 } from '@/src/components/CharacterMascots';
+import {
+  applyDynamicFavicon,
+  deriveMascotMood,
+} from '@/src/components/mascotExpressionHelpers';
 import {
   getCachedRecoloredMascotSrc,
   preloadRecoloredMascot,
@@ -246,11 +257,15 @@ import {
   groupReceivedBookReactionsByBookId,
 } from '@/src/firebase/friendsHelpers';
 import {
+  buildReferralInviteUrl,
   buildReferralShareMessage,
+  clearPendingReferralCode,
+  extractReferralCodeFromUrl,
   FRIEND_REFERRAL_URL_PARAM,
-  isValidReferralCode,
   loadLocalReferralLinkStatus,
-  normalizeReferralCodeInput,
+  loadPendingReferralCode,
+  resolveSafePrefillReferralCode,
+  savePendingReferralCode,
 } from '@/src/firebase/referralHelpers';
 import {
   checkQualifiedFriendReferralsOnDemand,
@@ -552,19 +567,22 @@ export default function App() {
     () => {
       if (typeof window === 'undefined') return null;
       try {
-        const url = new URL(window.location.href);
-        const raw = url.searchParams.get(FRIEND_REFERRAL_URL_PARAM);
-        if (!raw) return null;
-        const normalized = normalizeReferralCodeInput(raw);
-        url.searchParams.delete(FRIEND_REFERRAL_URL_PARAM);
-        window.history.replaceState(
-          {},
-          '',
-          `${url.pathname}${url.search}${url.hash}`
-        );
-        return isValidReferralCode(normalized) ? normalized : null;
+        const fromUrl = extractReferralCodeFromUrl(window.location.href);
+        if (fromUrl) {
+          savePendingReferralCode(fromUrl);
+          const url = new URL(window.location.href);
+          url.searchParams.delete(FRIEND_REFERRAL_URL_PARAM);
+          url.searchParams.delete('referralCode');
+          window.history.replaceState(
+            {},
+            '',
+            `${url.pathname}${url.search}${url.hash}`
+          );
+          return fromUrl;
+        }
+        return loadPendingReferralCode();
       } catch {
-        return null;
+        return loadPendingReferralCode();
       }
     }
   );
@@ -4814,11 +4832,64 @@ export default function App() {
     [commitLibraryExtras, handleOpenPremiumModal, showToast]
   );
 
+  const currentMascotMood = useMemo(
+    () =>
+      deriveMascotMood({
+        activeMission,
+        isMissionTimerFinished,
+        streakSummary: readingStreakSummary,
+        isCelebratingModalOpen: Boolean(
+          missionReceipt || bookCelebration || replayCelebration
+        ),
+        hasPendingBoardEvent: saveData.board.pendingEvents.length > 0,
+        incomingNudgesCount: activeIncomingNudges.length,
+      }),
+    [
+      activeMission,
+      isMissionTimerFinished,
+      readingStreakSummary,
+      missionReceipt,
+      bookCelebration,
+      replayCelebration,
+      saveData.board.pendingEvents.length,
+      activeIncomingNudges.length,
+    ]
+  );
+
+  useEffect(() => {
+    applyDynamicFavicon(currentMascotMood);
+  }, [currentMascotMood]);
+
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
+    resolveInitialTheme()
+  );
+
+  useEffect(() => {
+    applyThemeToDocument(themeMode);
+  }, [themeMode]);
+
+  const handleSelectTheme = useCallback((nextTheme: ThemeMode) => {
+    setThemeMode(nextTheme);
+    saveThemePreference(nextTheme);
+    applyThemeToDocument(nextTheme);
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setThemeMode((prev) => {
+      const next = toggleThemeMode(prev);
+      saveThemePreference(next);
+      applyThemeToDocument(next);
+      return next;
+    });
+  }, []);
+
   if (!saveData.onboarded || (showEntryGate && !cloudUser)) {
     return (
       <>
         <OnboardingView
           key={showEntryGate ? 'gate' : 'onboard'}
+          themeMode={themeMode}
+          onToggleTheme={handleToggleTheme}
           cloudUser={cloudUser}
           authBusy={authBusy}
           cloudConnecting={cloudStatus === 'connecting'}
@@ -4911,7 +4982,7 @@ export default function App() {
         />
         {toastMsg && (
           <div className="fixed bottom-5 right-3 sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm cardstock-panel-sm rounded-xl px-4 py-3 bg-[#f8d35c] text-[#231915] flex items-center gap-2.5 text-xs sm:text-sm font-bold">
-            <Sparkles className="w-4 h-4 text-[#d63628] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#d63628] shrink-0 dark:text-[#FF8A7A]" />
             <span>{toastMsg}</span>
           </div>
         )}
@@ -5035,6 +5106,18 @@ export default function App() {
       generateDeterministicFriendCode(cloudUser.uid)
     : null;
 
+  const ownReferralInviteUrl = ownReferralCode
+    ? buildReferralInviteUrl(
+        ownReferralCode,
+        typeof window !== 'undefined' && window.location?.origin
+          ? window.location.origin
+          : undefined
+      )
+    : null;
+
+  const safeInitialReferralCode =
+    resolveSafePrefillReferralCode(pendingReferralCode, ownReferralCode) || null;
+
   const handleCopyReferralCode = async () => {
     if (!ownReferralCode) return;
     try {
@@ -5042,6 +5125,16 @@ export default function App() {
       showToast(`Código ${ownReferralCode} copiado!`);
     } catch {
       showToast(`Seu código de indicação: ${ownReferralCode}`);
+    }
+  };
+
+  const handleCopyReferralLink = async () => {
+    if (!ownReferralInviteUrl) return;
+    try {
+      await navigator.clipboard.writeText(ownReferralInviteUrl);
+      showToast('Link de convite copiado!');
+    } catch {
+      showToast(`Seu link de convite: ${ownReferralInviteUrl}`);
     }
   };
 
@@ -5057,6 +5150,7 @@ export default function App() {
         await navigator.share({
           title: 'Convite Lendora',
           text: shareText,
+          ...(ownReferralInviteUrl ? { url: ownReferralInviteUrl } : {}),
         });
         return;
       } catch (err) {
@@ -5153,6 +5247,7 @@ export default function App() {
           status: result.record.status,
         });
         setPendingReferralCode(null);
+        clearPendingReferralCode();
       }
       if (result.ok) {
         soundFX.playChime();
@@ -5821,6 +5916,7 @@ export default function App() {
         coinWallet,
         planEntitlement.tier
       )}
+      mascotMood={currentMascotMood}
     >
     <div className="min-h-screen lendora-canvas flex flex-col lg:flex-row">
       {/* Mobile / Tablet Compact Top Bar (< 1024px) */}
@@ -5837,6 +5933,8 @@ export default function App() {
         cloudErrorCode={cloudDiagnostic?.firebaseCode ?? null}
         coinBalance={coinWallet.balance}
         onOpenCoinShop={() => handleNavigate('shop')}
+        themeMode={themeMode}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Desktop Left Sticky Navigation Sidebar (>= 1024px) */}
@@ -5861,19 +5959,21 @@ export default function App() {
         activeBoost={coinWallet.activeNextSessionBoost}
         freezeStock={coinWallet.freezeStock}
         onOpenCoinShop={() => handleNavigate('shop')}
+        themeMode={themeMode}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Non-blocking Toast Banner */}
       {toastMsg && (
-        <div className="fixed bottom-20 lg:bottom-5 right-3 sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm rounded-xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15] px-4 py-3 bg-[#F5CE52] text-[#231B15] flex items-center gap-2.5 text-xs sm:text-sm font-bold">
-          <Sparkles className="w-4 h-4 text-[#D63B27] shrink-0" />
+        <div className="fixed bottom-20 lg:bottom-5 right-3 sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm rounded-xl border-2 border-[#231B15] shadow-[0_3px_0_#231B15] dark:shadow-[0_3px_0_#080B09] px-4 py-3 bg-[#F5CE52] text-[#231B15] flex items-center gap-2.5 text-xs sm:text-sm font-bold dark:border-[#231B15]">
+          <Sparkles className="w-4 h-4 text-[#D63B27] shrink-0 dark:text-[#FF8A7A]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       <main
         ref={mainRef}
-        className="flex-1 min-w-0 bg-[#FAF5E8] text-[#231B15] pb-24 lg:pb-10"
+        className="flex-1 min-w-0 bg-[#FAF5E8] text-[#231B15] dark:bg-[#121714] dark:text-[#F5EFE1] pb-24 lg:pb-10"
       >
         {/* Editorial In-App Club Nudge Reminder (visible outside Club whenever not actively reading) */}
         {!readingModeLocked &&
@@ -5984,6 +6084,7 @@ export default function App() {
             books={saveData.books}
             demoSpeedTimer={saveData.profile.demoSpeedTimer}
             streakSummary={readingStreakSummary}
+            pawnId={saveData.profile.pawnId}
             onStartFreeReadingDirect={(bookId) =>
               handleStartFreeReading({ bookIdOverride: bookId })
             }
@@ -6099,7 +6200,7 @@ export default function App() {
         })()}
 
         {currentScreen === 'friends' && (
-          <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 sm:pb-20 lg:pb-14">
+          <div className="min-h-full bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 sm:pb-20 lg:pb-14 dark:bg-[#121714] dark:text-[#F5EFE1]">
             <FriendsView
               cloudUser={cloudUser}
               playerNickname={saveData.profile.name}
@@ -6142,7 +6243,7 @@ export default function App() {
         )}
 
         {currentScreen === 'shop' && (
-          <div className="bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-0">
+          <div className="bg-[#FAF5E8] text-[#231B15] overflow-x-clip px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-0 dark:bg-[#1B221E] dark:text-[#F5EFE1]">
             <CoinShopModal
               open={true}
               mode="page"
@@ -6162,18 +6263,6 @@ export default function App() {
               onToggleEquipCosmetic={handleToggleEquipCosmetic}
               onResetPawnColor={handleResetPawnColor}
               onRequestPremium={handleOpenPremiumModal}
-              isCloudAuthenticated={Boolean(cloudUser)}
-              ownReferralCode={ownReferralCode}
-              initialReferralCode={pendingReferralCode}
-              referralCheckBusy={referralCheckBusy}
-              referralLinkBusy={referralLinkBusy}
-              referralStatusSummary={referralStatusSummary}
-              ownReferralLink={ownReferralLink}
-              onCheckReferrals={handleCheckFriendReferrals}
-              onRegisterReferralCode={handleRegisterFriendReferralCode}
-              onCopyReferralCode={handleCopyReferralCode}
-              onShareReferralCode={handleShareReferralCode}
-              onSignInGoogleForReferrals={handleSignInGoogle}
             />
           </div>
         )}
@@ -6277,6 +6366,8 @@ export default function App() {
             saveData={saveData}
             hasActiveMission={Boolean(saveData.activeMission)}
             hasPreDemoBackup={hasPreDemoBackup(saveData.profile.id)}
+            themeMode={themeMode}
+            onSelectTheme={handleSelectTheme}
             cloudUser={cloudUser}
             cloudStatus={cloudStatus}
             cloudError={cloudError}
@@ -6395,6 +6486,23 @@ export default function App() {
             onBuyCosmetic={handleBuyCosmetic}
             onToggleEquipCosmetic={handleToggleEquipCosmetic}
             onResetPawnColor={handleResetPawnColor}
+            ownReferralCode={ownReferralCode}
+            ownReferralInviteUrl={ownReferralInviteUrl}
+            initialReferralCode={safeInitialReferralCode}
+            referralCheckBusy={referralCheckBusy}
+            referralLinkBusy={referralLinkBusy}
+            referralStatusSummary={referralStatusSummary}
+            ownReferralLink={ownReferralLink}
+            onCheckReferrals={handleCheckFriendReferrals}
+            onRegisterReferralCode={handleRegisterFriendReferralCode}
+            onCopyReferralCode={handleCopyReferralCode}
+            onCopyReferralLink={handleCopyReferralLink}
+            onShareReferralCode={handleShareReferralCode}
+            onNavigate={handleNavigate}
+            onOpenClubRhythm={handleOpenClubRhythm}
+            hasActiveClub={Boolean(activeClub && activeClub.status === 'active')}
+            challengesAlertCount={navAlertStats.challengesAlertCount}
+            collectionAlertCount={navAlertStats.collectionAlertCount}
           />
         )}
       </main>
@@ -6456,8 +6564,8 @@ export default function App() {
             }
           }}
         >
-          <div className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.35)] pb-safe">
-            <div className="sticky top-0 z-10 px-4 py-3 bg-[#187a4e] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between gap-2">
+          <div className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.35)] pb-safe dark:border-[#64766B] dark:bg-[#1E2621]">
+            <div className="sticky top-0 z-10 px-4 py-3 bg-[#187a4e] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between gap-2 dark:border-[#64766B]">
               <div className="flex items-center gap-2 min-w-0">
                 <Timer className="w-4 h-4 shrink-0" />
                 <h2
@@ -6471,7 +6579,7 @@ export default function App() {
                 type="button"
                 onClick={() => setFreeReadingModalOpen(false)}
                 aria-label="Fechar janela de Leitura Livre"
-                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -6479,11 +6587,11 @@ export default function App() {
 
             <div className="p-4 space-y-4">
               {activeMission?.status === 'ready' ? (
-                <div className="p-4 rounded-xl border-2 border-[#b45309] bg-[#fff4cc] space-y-3">
-                  <p className="text-sm font-bold text-[#231915]">
+                <div className="p-4 rounded-xl border-2 border-[#b45309] bg-[#fff4cc] space-y-3 dark:bg-[#312814]">
+                  <p className="text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                     Você já tem uma missão da Roleta sorteada aguardando:
                   </p>
-                  <p className="text-xs font-semibold text-[#554238]">
+                  <p className="text-xs font-semibold text-[#554238] dark:text-[#C9C0AE]">
                     “{activeMission.title}” ({activeMission.durationMinutes}{' '}
                     min). Não é possível executar Roleta e Leitura Livre ao mesmo tempo.
                   </p>
@@ -6515,27 +6623,27 @@ export default function App() {
                 <>
                   {/* 1. Mode summary & daily quota */}
                   <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#554238] tabular-nums">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#554238] tabular-nums dark:text-[#C9C0AE]">
                       <span>
                         Recompensadas hoje:{' '}
-                        <strong className="text-[#231915]">
+                        <strong className="text-[#231915] dark:text-[#F5EFE1]">
                           {normalizedDaily.rewardedQuickMissionsCount} /{' '}
                           {saveData.profile.dailyQuickMissionLimit}
                         </strong>
                       </span>
                       {dailyQuotaRemaining === 0 &&
                         !saveData.profile.demoSpeedTimer && (
-                          <span className="text-[#b45309] font-bold">
+                          <span className="text-[#b45309] font-bold dark:text-[#F7D463]">
                             Cota diária atingida (+0 casas)
                           </span>
                         )}
                       {saveData.profile.demoSpeedTimer && (
-                        <span className="text-[#1f56d6] font-bold">
+                        <span className="text-[#1f56d6] font-bold dark:text-[#82B7FF]">
                           Modo Demo (1 seg = 1 min)
                         </span>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-[#554238] leading-snug">
+                    <p className="text-xs sm:text-sm text-[#554238] leading-snug dark:text-[#C9C0AE]">
                       Leia no seu ritmo com cronômetro progressivo e tela focada, sem distrações.
                     </p>
                   </div>
@@ -6565,19 +6673,19 @@ export default function App() {
                   </button>
 
                   {/* 4 & 5. Summarized Duration/Reward Info + Collapsible Milestones */}
-                  <div className="pt-2.5 border-t border-[#231915]/15 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs font-semibold text-[#231915] tabular-nums">
+                  <div className="pt-2.5 border-t border-[#231915]/15 space-y-2 dark:border-[#8FA396]/25">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs font-semibold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                       <span>
                         Próxima meta:{' '}
-                        <strong className="text-[#187a4e]">
+                        <strong className="text-[#187a4e] dark:text-[#62D39A]">
                           {FREE_READING_MILESTONES[0].minutes}{' '}
                           {saveData.profile.demoSpeedTimer ? 'seg' : 'min'} → +
                           {FREE_READING_MILESTONES[0].rewardSteps} casa
                         </strong>
                       </span>
-                      <span className="text-[#554238]">
+                      <span className="text-[#554238] dark:text-[#C9C0AE]">
                         Máximo:{' '}
-                        <strong className="text-[#231915]">
+                        <strong className="text-[#231915] dark:text-[#F5EFE1]">
                           {
                             FREE_READING_MILESTONES[
                               FREE_READING_MILESTONES.length - 1
@@ -6611,7 +6719,7 @@ export default function App() {
                       onClick={() =>
                         setFreeReadingMilestonesOpen((prev) => !prev)
                       }
-                      className="w-full min-h-[34px] py-1 px-2 rounded-lg hover:bg-[#f9f1de] text-[11px] font-bold text-[#1f56d6] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                      className="w-full min-h-[34px] py-1 px-2 rounded-lg hover:bg-[#f9f1de] text-[11px] font-bold text-[#1f56d6] flex items-center justify-between gap-2 cursor-pointer transition-colors dark:hover:bg-[#2B3630] dark:text-[#82B7FF]"
                     >
                       <span>
                         {freeReadingMilestonesOpen
@@ -6631,19 +6739,19 @@ export default function App() {
                           {FREE_READING_MILESTONES.map((ms) => (
                             <div
                               key={ms.minutes}
-                              className="px-1.5 py-1.5 rounded-lg border border-[#231915]/20 bg-[#f9f1de] text-center font-mono text-[11px] font-bold text-[#231915] tabular-nums"
+                              className="px-1.5 py-1.5 rounded-lg border border-[#231915]/20 bg-[#f9f1de] text-center font-mono text-[11px] font-bold text-[#231915] tabular-nums dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#F5EFE1]"
                             >
                               <div>
                                 {ms.minutes}
                                 {saveData.profile.demoSpeedTimer ? 's' : 'm'}
                               </div>
-                              <div className="text-[#187a4e]">
+                              <div className="text-[#187a4e] dark:text-[#62D39A]">
                                 +{ms.rewardSteps}
                               </div>
                             </div>
                           ))}
                         </div>
-                        <p className="text-[11px] text-[#554238] leading-snug">
+                        <p className="text-[11px] text-[#554238] leading-snug dark:text-[#C9C0AE]">
                           Marcos não cumulativos. Sessões com menos de 10{' '}
                           {saveData.profile.demoSpeedTimer ? 'seg' : 'min'} não
                           são registradas no histórico nem pontuam no Bingo (sem
@@ -6672,11 +6780,11 @@ export default function App() {
             }
           }}
         >
-          <div className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.35)] pb-safe">
-            <div className="sticky top-0 z-10 px-4 py-3 bg-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between gap-2">
+          <div className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] shadow-[0_-6px_24px_rgba(35,25,21,0.35)] pb-safe dark:border-[#64766B] dark:bg-[#1E2621]">
+            <div className="sticky top-0 z-10 px-4 py-3 bg-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between gap-2 dark:bg-[#1E2621] dark:border-[#64766B]">
               <div className="flex items-center gap-2 min-w-0">
-                <RotateCw className="w-4 h-4 text-[#d63628] shrink-0" />
-                <h2 className="font-display text-base font-bold text-[#231915] truncate">
+                <RotateCw className="w-4 h-4 text-[#d63628] shrink-0 dark:text-[#FF8A7A]" />
+                <h2 className="font-display text-base font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                   {activeMission ? 'Missão Sorteada' : 'Roleta de Missões'}
                 </h2>
               </div>
@@ -6684,7 +6792,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRouletteModalOpen(false)}
                 aria-label="Fechar janela da roleta"
-                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -6734,7 +6842,7 @@ export default function App() {
             if (e.target === e.currentTarget) setChronicleModalOpen(false);
           }}
         >
-          <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] max-h-[85vh] flex flex-col overflow-hidden pb-safe">
+          <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231915] bg-[#fdf9ef] max-h-[85vh] flex flex-col overflow-hidden pb-safe dark:border-[#64766B] dark:bg-[#1E2621]">
             <div className="px-4 py-3 bg-[#231915] text-[#fdf9ef] flex items-center justify-between">
               <div className="flex items-center gap-2 font-display font-bold text-base">
                 <ScrollText className="w-4 h-4 text-[#f8d35c]" />
@@ -6752,7 +6860,7 @@ export default function App() {
 
             <div className="p-4 overflow-y-auto space-y-2.5">
               {saveData.adventureLog.length === 0 ? (
-                <p className="text-sm text-[#554238] text-center py-6">
+                <p className="text-sm text-[#554238] text-center py-6 dark:text-[#C9C0AE]">
                   Nenhum registro ainda. Gire a roleta ou cadastre um livro para começar!
                 </p>
               ) : (
@@ -6762,26 +6870,26 @@ export default function App() {
                   return (
                     <div
                       key={entry.id}
-                      className="p-3 rounded-xl border border-[#231915]/25 bg-[#f9f1de] flex items-start gap-3"
+                      className="p-3 rounded-xl border border-[#231915]/25 bg-[#f9f1de] flex items-start gap-3 dark:border-[#8FA396]/35 dark:bg-[#212A25]"
                     >
                       <div
-                        className="w-8 h-8 rounded-lg border border-[#231915] flex items-center justify-center shrink-0 mt-0.5"
+                        className="w-8 h-8 rounded-lg border border-[#231915] flex items-center justify-center shrink-0 mt-0.5 dark:border-[#64766B]"
                         style={{ backgroundColor: meta.bg, color: meta.fg }}
                       >
                         <EntryIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs sm:text-sm font-bold text-[#231915]">
+                          <p className="text-xs sm:text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                             {entry.title}
                           </p>
                           {entry.stepsDelta > 0 && (
-                            <span className="font-mono text-xs font-bold text-[#187a4e] shrink-0 tabular-nums">
+                            <span className="font-mono text-xs font-bold text-[#187a4e] shrink-0 tabular-nums dark:text-[#62D39A]">
                               +{entry.stepsDelta}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#554238] mt-0.5">
+                        <p className="text-xs text-[#554238] mt-0.5 dark:text-[#C9C0AE]">
                           {entry.details}
                         </p>
                         <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
@@ -6798,7 +6906,7 @@ export default function App() {
                                   entry.lapNumber ?? null
                                 )
                               }
-                              className="text-[11px] font-bold text-[#1f56d6] hover:underline cursor-pointer"
+                              className="text-[11px] font-bold text-[#1f56d6] hover:underline cursor-pointer dark:text-[#82B7FF]"
                             >
                               Ver Casa {entry.tileIndex} →
                             </button>
@@ -6946,18 +7054,6 @@ export default function App() {
         onToggleEquipCosmetic={handleToggleEquipCosmetic}
         onResetPawnColor={handleResetPawnColor}
         onRequestPremium={handleOpenPremiumModal}
-        isCloudAuthenticated={Boolean(cloudUser)}
-        ownReferralCode={ownReferralCode}
-        initialReferralCode={pendingReferralCode}
-        referralCheckBusy={referralCheckBusy}
-        referralLinkBusy={referralLinkBusy}
-        referralStatusSummary={referralStatusSummary}
-        ownReferralLink={ownReferralLink}
-        onCheckReferrals={handleCheckFriendReferrals}
-        onRegisterReferralCode={handleRegisterFriendReferralCode}
-        onCopyReferralCode={handleCopyReferralCode}
-        onShareReferralCode={handleShareReferralCode}
-        onSignInGoogleForReferrals={handleSignInGoogle}
       />
 
       {/* Editorial Free/Premium Info & Manual Activation Modal (zero checkout/billing) */}

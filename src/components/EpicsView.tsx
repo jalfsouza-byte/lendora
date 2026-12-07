@@ -196,7 +196,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Illustrated Tarot Deck Artwork */}
           <div className="lg:col-span-4 flex justify-center">
-            <div className="relative w-48 sm:w-60 aspect-[3/4] rounded-2xl border-[3px] border-[#231915] overflow-hidden shadow-[6px_6px_0_#231915] bg-[#3b2016]">
+            <div className="relative w-48 sm:w-60 aspect-[3/4] rounded-2xl border-[3px] border-[#231915] overflow-hidden shadow-[6px_6px_0_#231915] bg-[#3b2016] dark:border-[#64766B]">
               {!coverImgError ? (
                 <img
                   src={EPIC_DECK_COVER_PATH}
@@ -219,13 +219,13 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
           {/* Two Epic Modes */}
           <div className="lg:col-span-8 space-y-6">
             <div>
-              <p className="text-xs font-bold text-[#d63628]">
+              <p className="text-xs font-bold text-[#d63628] dark:text-[#FF8A7A]">
                 Desafios Especiais · +{GAME_CONFIG.bookRewards.epicBonusSteps} casas após cumprir o desafio
               </p>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231915] mt-1 dark:text-[#F5EFE1]">
                 Baralho de Missões Épicas
               </h1>
-              <p className="text-sm text-[#554238] mt-2 max-w-2xl">
+              <p className="text-sm text-[#554238] mt-2 max-w-2xl dark:text-[#C9C0AE]">
                 Cada carta sorteada passa por aceite, vínculo com um livro, progresso real da leitura e validação final do critério. Cada livro recebe no máximo uma recompensa épica (+2 casas).
               </p>
             </div>
@@ -233,16 +233,16 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Modo A */}
               <div className="collectible-card rounded-2xl overflow-hidden flex flex-col justify-between">
-                <div className="px-4 py-2 bg-[#1f56d6] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center gap-2 text-xs font-bold">
+                <div className="px-4 py-2 bg-[#1f56d6] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center gap-2 text-xs font-bold dark:border-[#64766B]">
                   <Compass className="w-4 h-4" />
                   <span>Modo A · Próxima Leitura</span>
                 </div>
                 <div className="p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="space-y-1.5">
-                    <h2 className="font-display text-xl font-bold text-[#231915]">
+                    <h2 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                       Descobrir Novo Livro
                     </h2>
-                    <p className="text-xs text-[#554238] leading-relaxed">
+                    <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                       Sorteie uma carta temática para guiar a escolha do próximo livro e valide após finalizá-lo na Biblioteca.
                     </p>
                   </div>
@@ -258,13 +258,13 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
 
               {/* Modo B */}
               <div className="collectible-card rounded-2xl overflow-hidden flex flex-col justify-between">
-                <div className="px-4 py-2 bg-[#d63628] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center gap-2 text-xs font-bold">
+                <div className="px-4 py-2 bg-[#d63628] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center gap-2 text-xs font-bold dark:border-[#64766B]">
                   <BookOpen className="w-4 h-4" />
                   <span>Modo B · Livro em Andamento</span>
                 </div>
                 <div className="p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <h2 className="font-display text-xl font-bold text-[#231915]">
+                    <h2 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                       Desafio para Leitura Atual
                     </h2>
                     {eligibleReadingBooks.length > 0 ? (
@@ -272,7 +272,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                         value={selectedCurrentBookId || eligibleReadingBooks[0]?.id}
                         onChange={(e) => setSelectedCurrentBookId(e.target.value)}
                         aria-label="Selecionar livro em andamento"
-                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-xs font-semibold text-[#231915]"
+                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-xs font-semibold text-[#231915] dark:border-[#64766B] dark:bg-[#232C27] dark:text-[#F5EFE1]"
                       >
                         {eligibleReadingBooks.map((b) => (
                           <option key={b.id} value={b.id}>
@@ -281,7 +281,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                         ))}
                       </select>
                     ) : (
-                      <p className="text-xs text-[#554238]">
+                      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                         Marque um livro como "Lendo" na Biblioteca (que ainda não tenha recebido recompensa épica).
                       </p>
                     )}
@@ -300,7 +300,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
 
             {feedbackMsg && (
               <p
-                className="text-sm font-bold text-[#d63628] flex items-center gap-1.5"
+                className="text-sm font-bold text-[#d63628] flex items-center gap-1.5 dark:text-[#FF8A7A]"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -313,12 +313,12 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
 
       {/* Active Collectible Epic Cards */}
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#231B15]">
+        <h2 className="font-display text-2xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
           Cartas Épicas em Jogo ({activeEpics.length})
         </h2>
 
         {activeEpics.length === 0 ? (
-          <div className="collectible-card rounded-2xl p-8 parchment-surface text-center text-sm text-[#554238]">
+          <div className="collectible-card rounded-2xl p-8 parchment-surface text-center text-sm text-[#554238] dark:text-[#C9C0AE]">
             Nenhuma carta épica ativa no momento. Sorteie no Modo A ou Modo B acima para começar!
           </div>
         ) : (
@@ -349,7 +349,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                 >
                   {/* Thematic Deck Card Header */}
                   <div
-                    className="px-4 py-2.5 border-b-2 border-[#231915] flex items-center justify-between gap-2 text-[#fdf9ef]"
+                    className="px-4 py-2.5 border-b-2 border-[#231915] flex items-center justify-between gap-2 text-[#fdf9ef] dark:border-[#64766B]"
                     style={{ backgroundColor: isModeA ? '#1f56d6' : '#d63628' }}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold truncate">
@@ -382,46 +382,46 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-md border border-[#231915] text-[10px] font-bold ${
+                          className={`inline-block px-2 py-0.5 rounded-md border border-[#231915] text-[10px] font-bold dark:border-[#64766B] ${
                             isEligible
                               ? 'bg-[#187a4e] text-[#fdf9ef]'
                               : isOffered
                               ? 'bg-[#f8d35c] text-[#231915]'
-                              : 'bg-[#ebdcb9] text-[#231915]'
+                              : 'bg-[#ebdcb9] text-[#231915] dark:bg-[#2B3630] dark:text-[#F5EFE1]'
                           }`}
                         >
                           {wfLabel}
                         </span>
-                        <span className="text-[10px] font-bold text-[#554238]">
+                        <span className="text-[10px] font-bold text-[#554238] dark:text-[#C9C0AE]">
                           {evalRes.requiresSubjectiveValidation
                             ? 'Confirmação + nota'
                             : 'Critério objetivo'}
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-[#231915]">
+                      <h3 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
                         {epic.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#554238] leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                         {epic.description}
                       </p>
-                      <p className="text-xs font-semibold text-[#231915] pt-2 border-t border-[#231915]/15">
+                      <p className="text-xs font-semibold text-[#231915] pt-2 border-t border-[#231915]/15 dark:text-[#F5EFE1] dark:border-[#8FA396]/25">
                         Critério: {epic.challengeRule}
                       </p>
                     </div>
 
                     <div className="space-y-3 pt-1">
                       {/* Progress bar / status feedback */}
-                      <div className="p-3 rounded-xl border border-[#231915] bg-[#fdf9ef] space-y-1.5">
+                      <div className="p-3 rounded-xl border border-[#231915] bg-[#fdf9ef] space-y-1.5 dark:border-[#64766B] dark:bg-[#1E2621]">
                         {linkedBook && (
-                          <p className="text-xs font-bold text-[#231915] truncate">
+                          <p className="text-xs font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                             Livro: {linkedBook.title}
                           </p>
                         )}
-                        <p className="text-[11px] font-semibold text-[#554238]">
+                        <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">
                           {evalRes.progressLabel}
                         </p>
-                        <div className="w-full h-2 rounded-full bg-[#ebdcb9] border border-[#231915]/40 overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-[#ebdcb9] border border-[#231915]/40 overflow-hidden dark:bg-[#2B3630] dark:border-[#8FA396]/50">
                           <div
                             className={`h-full transition-all duration-200 ${
                               isEligible ? 'bg-[#187a4e]' : 'bg-[#1f56d6]'
@@ -430,7 +430,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                           />
                         </div>
                         {evalRes.missingReason && !isOffered && (
-                          <p className="text-[11px] text-[#b45309] font-semibold pt-0.5 leading-snug">
+                          <p className="text-[11px] text-[#b45309] font-semibold pt-0.5 leading-snug dark:text-[#F7D463]">
                             {evalRes.missingReason}
                           </p>
                         )}
@@ -449,7 +449,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onDiscardEpic(epic.id)}
-                            className="board-button bg-[#ebdcb9] text-[#231915] py-2.5 px-3 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer"
+                            className="board-button bg-[#ebdcb9] text-[#231915] py-2.5 px-3 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
                           >
                             Recusar
                           </button>
@@ -465,7 +465,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                                 if (res.error) setFeedbackMsg(res.error);
                               }
                             }}
-                            className="w-full min-h-[40px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-xs font-semibold"
+                            className="w-full min-h-[40px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-xs font-semibold dark:border-[#64766B] dark:bg-[#232C27]"
                           >
                             <option value="">Vincular livro existente...</option>
                             {eligibleAnyBooks.map((b) => (
@@ -478,7 +478,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setCreatingForEpicId(epic.id)}
-                            className="w-full min-h-[40px] py-2 px-3 rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-xs font-bold text-[#231915] flex items-center justify-center gap-1.5 hover:bg-[#f8d35c] cursor-pointer"
+                            className="w-full min-h-[40px] py-2 px-3 rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-xs font-bold text-[#231915] flex items-center justify-center gap-1.5 hover:bg-[#f8d35c] cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Cadastrar Novo Livro para esta Carta</span>
@@ -488,8 +488,8 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                         /* Step 3: Linked -> Show validation form ONLY when eligible */
                         <div className="space-y-2.5">
                           {isEligible && evalRes.requiresSubjectiveValidation && (
-                            <div className="p-3 rounded-xl border-2 border-[#187a4e] bg-[#eef8e3] space-y-2">
-                              <label className="flex items-start gap-2 text-xs font-bold text-[#231915] cursor-pointer">
+                            <div className="p-3 rounded-xl border-2 border-[#187a4e] bg-[#eef8e3] space-y-2 dark:border-[#62D39A]">
+                              <label className="flex items-start gap-2 text-xs font-bold text-[#231915] cursor-pointer dark:text-[#F5EFE1]">
                                 <input
                                   type="checkbox"
                                   checked={confirmedVal}
@@ -518,7 +518,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                                   epic.justificationPrompt ||
                                   'Escreva uma breve justificativa (mín. 8 caracteres)...'
                                 }
-                                className="w-full px-2.5 py-2 rounded-lg border border-[#231915]/40 bg-white text-xs text-[#231915]"
+                                className="w-full px-2.5 py-2 rounded-lg border border-[#231915]/40 bg-white text-xs text-[#231915] dark:border-[#8FA396]/50 dark:bg-[#232C27] dark:text-[#F5EFE1]"
                               />
                             </div>
                           )}
@@ -530,7 +530,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                             className={`w-full board-button py-2.5 px-4 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#e5a00d] ${
                               isEligible && formReady
                                 ? 'bg-[#187a4e] text-[#fdf9ef] cursor-pointer'
-                                : 'bg-[#ebdcb9] text-[#554238] opacity-70 cursor-not-allowed'
+                                : 'bg-[#ebdcb9] text-[#554238] opacity-70 cursor-not-allowed dark:bg-[#2B3630] dark:text-[#C9C0AE]'
                             }`}
                           >
                             <CheckCircle2 className="w-4 h-4" />
@@ -554,7 +554,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
       {/* Completed Epics */}
       {completedEpics.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-display text-xl font-bold text-[#231B15]">
+          <h2 className="font-display text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
             Missões Épicas Concluídas ({completedEpics.length})
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -563,23 +563,23 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
               return (
                 <div
                   key={epic.id}
-                  className="collectible-card rounded-xl overflow-hidden bg-[#ebdcb9]"
+                  className="collectible-card rounded-xl overflow-hidden bg-[#ebdcb9] dark:bg-[#2B3630]"
                 >
-                  <div className="px-4 py-1.5 bg-[#187a4e] text-[#fdf9ef] border-b border-[#231915] flex items-center justify-between text-[11px] font-bold">
+                  <div className="px-4 py-1.5 bg-[#187a4e] text-[#fdf9ef] border-b border-[#231915] flex items-center justify-between text-[11px] font-bold dark:border-[#64766B]">
                     <span>Concluída</span>
                     <span className="font-mono">+{epic.rewardSteps} casas</span>
                   </div>
                   <div className="p-4 space-y-1">
-                    <h3 className="font-display font-bold text-base text-[#231915]">
+                    <h3 className="font-display font-bold text-base text-[#231915] dark:text-[#F5EFE1]">
                       {epic.title}
                     </h3>
                     {linked && (
-                      <p className="text-xs text-[#554238]">
+                      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                         Livro: {linked.title}
                       </p>
                     )}
                     {epic.validationNote && (
-                      <p className="text-[11px] italic text-[#554238] pt-1 border-t border-[#231915]/10">
+                      <p className="text-[11px] italic text-[#554238] pt-1 border-t border-[#231915]/10 dark:text-[#C9C0AE] dark:border-[#8FA396]/25">
                         "{epic.validationNote}"
                       </p>
                     )}
@@ -602,7 +602,7 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
             onSubmit={handleCreateBookSubmit}
             className="collectible-card rounded-2xl max-w-md w-full p-6 parchment-surface space-y-4"
           >
-            <h3 className="font-display text-xl font-bold text-[#231915]">
+            <h3 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
               Novo Livro para Missão Épica
             </h3>
             <input
@@ -611,14 +611,14 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Título do livro escolhido"
-              className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
             />
             <input
               type="text"
               value={newAuthor}
               onChange={(e) => setNewAuthor(e.target.value)}
               placeholder="Autor(a)"
-              className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+              className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
             />
             <div className="grid grid-cols-2 gap-3">
               <BookCategoryField
@@ -626,8 +626,8 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                 value={newGenre}
                 onChange={setNewGenre}
                 ariaLabel="Categoria do livro da missão épica"
-                selectClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm cursor-pointer"
-                inputClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                selectClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm cursor-pointer dark:border-[#64766B] dark:bg-[#232C27]"
+                inputClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                 customPlaceholder="Outra categoria..."
               />
               <input
@@ -636,14 +636,14 @@ export const EpicsView: React.FC<EpicsViewProps> = ({
                 value={newPages}
                 onChange={(e) => setNewPages(e.target.value)}
                 placeholder="Páginas"
-                className="min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm tabular-nums"
+                className="min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm tabular-nums dark:border-[#64766B] dark:bg-[#232C27]"
               />
             </div>
             <div className="flex flex-wrap justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setCreatingForEpicId(null)}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[42px] rounded-lg text-sm font-bold cursor-pointer"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[42px] rounded-lg text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 Cancelar
               </button>

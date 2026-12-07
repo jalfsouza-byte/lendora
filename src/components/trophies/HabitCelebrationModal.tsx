@@ -158,12 +158,12 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
       }}
     >
       <div
-        className={`relative w-full max-w-lg rounded-3xl bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15] overflow-hidden my-auto max-h-[94dvh] flex flex-col ${
+        className={`relative w-full max-w-lg rounded-3xl bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_8px_0_#231B15] overflow-hidden my-auto max-h-[94dvh] flex flex-col dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_8px_0_#080B09] ${
           prefersReducedMotion ? '' : 'animate-celebration-pop'
         }`}
       >
         {/* Forest Green Ceremonial Header */}
-        <div className="bg-[#145338] text-[#FAF5E8] px-5 sm:px-6 py-3.5 border-b-2 border-[#231B15] flex items-center justify-between gap-3 shrink-0">
+        <div className="bg-[#145338] text-[#FAF5E8] px-5 sm:px-6 py-3.5 border-b-2 border-[#231B15] flex items-center justify-between gap-3 shrink-0 dark:border-[#64766B]">
           <div className="flex items-center gap-2 min-w-0 text-xs font-bold text-[#F5CE52]">
             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{event.kicker}</span>
@@ -199,17 +199,17 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
             <div className="space-y-2 max-w-md mx-auto">
               <h2
                 id="habit-celebration-title"
-                className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] leading-tight text-balance"
+                className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] leading-tight text-balance dark:text-[#F5EFE1]"
               >
                 {event.title}
               </h2>
-              <p className="text-sm text-[#554238] leading-relaxed">
+              <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                 {event.subtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#5C4C40] tabular-nums">
-              <span className="text-[#145338] font-bold">{event.metricBadge}</span>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
+              <span className="text-[#145338] font-bold dark:text-[#62D39A]">{event.metricBadge}</span>
               <span aria-hidden="true">·</span>
               <span>{event.playerName}</span>
               {event.achievedDateLabel && (
@@ -222,16 +222,16 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
           </div>
 
           {/* Shareable Canvas Preview Toggle & Frame */}
-          <div className="pt-4 border-t border-[#231B15]/15 space-y-3 text-left">
+          <div className="pt-4 border-t border-[#231B15]/15 space-y-3 text-left dark:border-[#8FA396]/25">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-[#231B15] flex items-center gap-1.5">
-                <ImageIcon className="w-4 h-4 text-[#145338] shrink-0" aria-hidden="true" />
+              <div className="text-xs font-bold text-[#231B15] flex items-center gap-1.5 dark:text-[#F5EFE1]">
+                <ImageIcon className="w-4 h-4 text-[#145338] shrink-0 dark:text-[#62D39A]" aria-hidden="true" />
                 <span>Cartão compartilhável (WhatsApp / Stories)</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCardPreview((v) => !v)}
-                className="text-xs font-bold text-[#145338] underline underline-offset-4 hover:text-[#0f422c] cursor-pointer whitespace-nowrap min-h-[32px] px-1"
+                className="text-xs font-bold text-[#145338] underline underline-offset-4 hover:text-[#0f422c] cursor-pointer whitespace-nowrap min-h-[32px] px-1 dark:text-[#62D39A]"
               >
                 {showCardPreview ? 'Ocultar prévia' : 'Ver prévia'}
               </button>
@@ -243,7 +243,7 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
                   ref={canvasRef}
                   data-testid="celebration-share-canvas"
                   aria-label={`Prévia do cartão compartilhável: ${event.title}`}
-                  className="w-full max-w-[290px] h-auto aspect-[4/5] rounded-xl border-2 border-[#231B15] shadow-[0_4px_0_#231B15] bg-[#FAF5E8]"
+                  className="w-full max-w-[290px] h-auto aspect-[4/5] rounded-xl border-2 border-[#231B15] shadow-[0_4px_0_#231B15] bg-[#FAF5E8] dark:border-[#64766B] dark:shadow-[0_4px_0_#080B09] dark:bg-[#1B221E]"
                 />
               </div>
             )}
@@ -253,7 +253,7 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleDownload}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] hover:bg-[#e6dcc4] text-[#231B15] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] hover:bg-[#e6dcc4] text-[#231B15] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#64766B] dark:bg-[#212A25] dark:text-[#F5EFE1]"
               >
                 <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Baixar PNG</span>
@@ -263,7 +263,7 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleShare}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#231B15] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:shadow-[0_2px_0_#080B09]"
               >
                 <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Compartilhar</span>
@@ -273,7 +273,7 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
             {shareFeedback && (
               <p
                 role="status"
-                className="text-xs font-bold text-[#145338] flex items-start justify-center gap-1.5 pt-0.5 text-center leading-snug"
+                className="text-xs font-bold text-[#145338] flex items-start justify-center gap-1.5 pt-0.5 text-center leading-snug dark:text-[#62D39A]"
               >
                 <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{shareFeedback}</span>
@@ -283,11 +283,11 @@ export const HabitCelebrationModal: React.FC<HabitCelebrationModalProps> = ({
         </div>
 
         {/* Sticky Primary Action Footer */}
-        <div className="px-5 sm:px-7 py-4 bg-[#F2EBD9] border-t-2 border-[#231B15]/20 shrink-0">
+        <div className="px-5 sm:px-7 py-4 bg-[#F2EBD9] border-t-2 border-[#231B15]/20 shrink-0 dark:bg-[#212A25] dark:border-[#8FA396]/25">
           <button
             type="button"
             onClick={onContinue}
-            className="w-full min-h-[46px] px-6 py-3 rounded-xl border-2 border-[#231B15] bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] shadow-[0_3px_0_#231B15] active:translate-y-[1px] active:shadow-none font-bold text-sm sm:text-base cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52]"
+            className="w-full min-h-[46px] px-6 py-3 rounded-xl border-2 border-[#231B15] bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] shadow-[0_3px_0_#231B15] active:translate-y-[1px] active:shadow-none font-bold text-sm sm:text-base cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52] dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09]"
           >
             {hasMoreInQueue ? 'Próxima conquista' : 'Continuar'}
           </button>

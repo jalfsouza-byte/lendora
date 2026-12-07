@@ -144,7 +144,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
             type="button"
             data-testid="trophies-back-button"
             onClick={onBack}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#231B15]/30 bg-[#F2EBD9] hover:bg-[#F5CE52] hover:border-[#231B15] text-xs font-extrabold text-[#231B15] inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#231B15]/30 bg-[#F2EBD9] hover:bg-[#F5CE52] hover:border-[#231B15] text-xs font-extrabold text-[#231B15] inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -152,18 +152,18 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
         </div>
       )}
       {/* Trophies & Virtual Relics Reliquary */}
-      <section className="collectible-card rounded-2xl p-5 sm:p-8 bg-[#FAF5E8] border-2 border-[#231B15] space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b-2 border-[#231B15]/15">
+      <section className="collectible-card rounded-2xl p-5 sm:p-8 bg-[#FAF5E8] border-2 border-[#231B15] space-y-6 dark:bg-[#1B221E] dark:border-[#64766B]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b-2 border-[#231B15]/15 dark:border-[#8FA396]/25">
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#D63B27]">
+            <p className="text-xs font-bold text-[#D63B27] dark:text-[#FF8A7A]">
               Galeria de Conquistas e Relíquias do Tabuleiro
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231B15] text-balance">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231B15] text-balance dark:text-[#F5EFE1]">
               Sala de Troféus e Recompensas
             </h1>
-            <p className="text-xs sm:text-sm text-[#554238]">
+            <p className="text-xs sm:text-sm text-[#554238] dark:text-[#C9C0AE]">
               Cada relíquia marca um capítulo da sua jornada literária e rende{' '}
-              <strong className="text-[#231B15] tabular-nums">
+              <strong className="text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                 +{COIN_REWARDS_CONFIG.trophyUnlockCoins} moedas
               </strong>{' '}
               no cofre ao desbloquear. Toque em uma conquista para celebrar e gerar seu cartão compartilhável.
@@ -172,16 +172,16 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
 
           <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm font-bold text-[#231B15] tabular-nums">
+              <p className="text-sm font-bold text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                 {unlockedCount} / {totalCount} desbloqueados ({collectionPercent}%)
               </p>
               {canShareStreak && streakSummary && (
                 <button
                   type="button"
                   onClick={handleShareCurrentStreak}
-                  className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+                  className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#231B15] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:shadow-[0_2px_0_#080B09]"
                 >
-                  <Flame className="w-4 h-4 text-[#D63B27] shrink-0" aria-hidden="true" />
+                  <Flame className="w-4 h-4 text-[#D63B27] shrink-0 dark:text-[#FF8A7A]" aria-hidden="true" />
                   <span>
                     Compartilhar ofensiva ({streakSummary.currentStreak}d)
                   </span>
@@ -189,7 +189,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
               )}
             </div>
 
-            <div className="w-full sm:w-64 h-2.5 rounded-full bg-[#F2EBD9] border border-[#231B15]/40 overflow-hidden">
+            <div className="w-full sm:w-64 h-2.5 rounded-full bg-[#F2EBD9] border border-[#231B15]/40 overflow-hidden dark:bg-[#212A25] dark:border-[#8FA396]/50">
               <div
                 className="h-full bg-[#145338] transition-all duration-300"
                 style={{ width: `${collectionPercent}%` }}
@@ -203,7 +203,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
           <div
             role="group"
             aria-label="Filtrar relíquias"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2EBD9] border-2 border-[#231B15]/20"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2EBD9] border-2 border-[#231B15]/20 dark:bg-[#212A25] dark:border-[#8FA396]/25"
           >
             {(
               [
@@ -218,8 +218,8 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                 onClick={() => setFilter(key)}
                 className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] ${
                   filter === key
-                    ? 'bg-[#145338] text-[#FAF5E8] shadow-[0_2px_0_#231B15]'
-                    : 'text-[#231B15] hover:bg-[#FAF5E8]/80'
+                    ? 'bg-[#145338] text-[#FAF5E8] shadow-[0_2px_0_#231B15] dark:shadow-[0_2px_0_#080B09]'
+                    : 'text-[#231B15] hover:bg-[#FAF5E8]/80 dark:text-[#F5EFE1] dark:hover:bg-[#2B3630]'
                 }`}
               >
                 {label}
@@ -229,7 +229,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
         </div>
 
         {filteredTrophies.length === 0 ? (
-          <div className="p-6 rounded-2xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/60 text-center text-sm text-[#554238]">
+          <div className="p-6 rounded-2xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/60 text-center text-sm text-[#554238] dark:border-[#8FA396]/35 dark:bg-[#212A25]/60 dark:text-[#C9C0AE]">
             {filter === 'unlocked'
               ? 'Nenhuma relíquia conquistada ainda. Conclua uma sessão de leitura ou avance na trilha para desbloquear a primeira!'
               : 'Você já conquistou todas as relíquias do relicário!'}
@@ -252,8 +252,8 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                   data-unlocked={isUnlocked ? 'true' : 'false'}
                   className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-transform duration-200 ${
                     isUnlocked
-                      ? 'bg-[#FAF5E8] border-[#231B15] shadow-[0_4px_0_#231B15]'
-                      : 'bg-[#F2EBD9] border-[#231B15]/40'
+                      ? 'bg-[#FAF5E8] border-[#231B15] shadow-[0_4px_0_#231B15] dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_4px_0_#080B09]'
+                      : 'bg-[#F2EBD9] border-[#231B15]/40 dark:bg-[#212A25] dark:border-[#8FA396]/50'
                   }`}
                 >
                   {/* Editorial Reliquary Header Strip */}
@@ -295,10 +295,10 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                       />
 
                       <div className="min-w-0 flex-1 space-y-1.5">
-                        <h2 className="font-display font-bold text-base sm:text-[17px] text-[#231B15] leading-snug">
+                        <h2 className="font-display font-bold text-base sm:text-[17px] text-[#231B15] leading-snug dark:text-[#F5EFE1]">
                           {trophy.title}
                         </h2>
-                        <p className="text-xs text-[#554238] leading-relaxed">
+                        <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                           {trophy.description}
                         </p>
                       </div>
@@ -306,8 +306,8 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
 
                     {/* Footer: Unlock date + Share CTA OR Deterministic "Quanto falta" Progress */}
                     {isUnlocked ? (
-                      <div className="pt-3 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[11px] font-bold text-[#145338] tabular-nums">
+                      <div className="pt-3 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-2 dark:border-[#8FA396]/25">
+                        <p className="text-[11px] font-bold text-[#145338] tabular-nums dark:text-[#62D39A]">
                           {unlockedAt
                             ? `Desbloqueado em ${new Date(unlockedAt).toLocaleDateString('pt-BR')} · +${COIN_REWARDS_CONFIG.trophyUnlockCoins} moedas`
                             : `Conquistada · +${COIN_REWARDS_CONFIG.trophyUnlockCoins} moedas`}
@@ -317,7 +317,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleOpenTrophyCelebration(trophy)}
-                            className="min-h-[36px] px-3 py-1.5 rounded-lg border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#231B15] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                           >
                             <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Celebrar e compartilhar</span>
@@ -327,17 +327,17 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                     ) : progress ? (
                       <div
                         data-testid={`trophy-progress-${trophy.id}`}
-                        className="pt-3 border-t border-[#231B15]/15 space-y-1.5"
+                        className="pt-3 border-t border-[#231B15]/15 space-y-1.5 dark:border-[#8FA396]/25"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                          <span className="text-[#231B15] truncate">
+                          <span className="text-[#231B15] truncate dark:text-[#F5EFE1]">
                             {progress.remainingLabel}
                           </span>
-                          <span className="font-mono text-[#554238] tabular-nums shrink-0">
+                          <span className="font-mono text-[#554238] tabular-nums shrink-0 dark:text-[#C9C0AE]">
                             {progress.counterLabel} · +{COIN_REWARDS_CONFIG.trophyUnlockCoins} moedas
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-[#FAF5E8] border border-[#231B15]/35 overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-[#FAF5E8] border border-[#231B15]/35 overflow-hidden dark:bg-[#1B221E] dark:border-[#8FA396]/35">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{
@@ -357,13 +357,13 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
       </section>
 
       {/* Personal Rewards Section */}
-      <section className="collectible-card rounded-2xl p-5 sm:p-8 bg-[#FAF5E8] border-2 border-[#231B15] space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-[#231B15]/15">
+      <section className="collectible-card rounded-2xl p-5 sm:p-8 bg-[#FAF5E8] border-2 border-[#231B15] space-y-6 dark:bg-[#1B221E] dark:border-[#64766B]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-[#231B15]/15 dark:border-[#8FA396]/25">
           <div>
-            <p className="text-xs font-bold text-[#145338]">
+            <p className="text-xs font-bold text-[#145338] dark:text-[#62D39A]">
               Mimos Reais Associados às Suas Leituras
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] mt-1 dark:text-[#F5EFE1]">
               Recompensas Pessoais
             </h2>
           </div>
@@ -377,7 +377,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
               value={newRewardTitle}
               onChange={(e) => setNewRewardTitle(e.target.value)}
               placeholder="Nova recompensa pessoal..."
-              className="w-full sm:w-64 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-white text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C56D9]"
+              className="w-full sm:w-64 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-white text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C56D9] dark:border-[#64766B] dark:bg-[#232C27]"
             />
             <button
               type="submit"
@@ -390,7 +390,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
         </div>
 
         {personalRewards.length === 0 ? (
-          <div className="p-6 rounded-xl border-2 border-dashed border-[#231B15]/30 bg-[#F2EBD9]/60 text-center text-sm text-[#554238]">
+          <div className="p-6 rounded-xl border-2 border-dashed border-[#231B15]/30 bg-[#F2EBD9]/60 text-center text-sm text-[#554238] dark:border-[#8FA396]/35 dark:bg-[#212A25]/60 dark:text-[#C9C0AE]">
             Ao cadastrar ou editar um livro na Biblioteca, você pode definir uma recompensa pessoal (como um café especial, um novo livro ou um passeio) que será desbloqueada na conclusão da leitura.
           </div>
         ) : (
@@ -398,27 +398,27 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
             {personalRewards.map((reward) => (
               <div
                 key={reward.id}
-                className="p-4 rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] shadow-[0_3px_0_#231B15] flex flex-wrap sm:flex-nowrap items-center justify-between gap-4"
+                className="p-4 rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] shadow-[0_3px_0_#231B15] flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 dark:border-[#64766B] dark:bg-[#212A25] dark:shadow-[0_3px_0_#080B09]"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-xl border-2 border-[#231B15] flex items-center justify-center shrink-0 ${
-                      reward.unlocked ? 'bg-[#F5CE52]' : 'bg-[#FAF5E8]'
+                    className={`w-10 h-10 rounded-xl border-2 border-[#231B15] flex items-center justify-center shrink-0 dark:border-[#64766B] ${
+                      reward.unlocked ? 'bg-[#F5CE52]' : 'bg-[#FAF5E8] dark:bg-[#1B221E]'
                     }`}
                   >
-                    <Gift className="w-5 h-5 text-[#231B15]" aria-hidden="true" />
+                    <Gift className="w-5 h-5 text-[#231B15] dark:text-[#F5EFE1]" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3
                       className={`font-display font-bold text-base ${
                         reward.claimed
-                          ? 'line-through text-[#554238]'
-                          : 'text-[#231B15]'
+                          ? 'line-through text-[#554238] dark:text-[#C9C0AE]'
+                          : 'text-[#231B15] dark:text-[#F5EFE1]'
                       }`}
                     >
                       {reward.title}
                     </h3>
-                    <p className="text-xs text-[#554238] mt-0.5 truncate">
+                    <p className="text-xs text-[#554238] mt-0.5 truncate dark:text-[#C9C0AE]">
                       {reward.bookTitle
                         ? `Livro: ${reward.bookTitle}`
                         : 'Recompensa pessoal livre'}
@@ -438,7 +438,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                     onClick={() => onToggleClaimReward(reward.id)}
                     className={`board-button px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer ${
                       reward.claimed
-                        ? 'bg-[#FAF5E8] text-[#231B15]'
+                        ? 'bg-[#FAF5E8] text-[#231B15] dark:bg-[#1B221E] dark:text-[#F5EFE1]'
                         : 'bg-[#145338] text-[#FAF5E8]'
                     }`}
                   >
@@ -446,7 +446,7 @@ export const TrophiesView: React.FC<TrophiesViewProps> = ({
                     <span>{reward.claimed ? 'Resgatada' : 'Marcar Resgate'}</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-bold text-[#554238] shrink-0 flex items-center gap-1">
+                  <span className="text-xs font-bold text-[#554238] shrink-0 flex items-center gap-1 dark:text-[#C9C0AE]">
                     <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Bloqueada</span>
                   </span>

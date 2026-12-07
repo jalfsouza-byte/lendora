@@ -32,13 +32,13 @@ export class CloudErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen lendora-canvas flex items-center justify-center p-4">
           <div className="collectible-card rounded-2xl max-w-md w-full p-6 parchment-surface space-y-4 text-center">
-            <div className="w-12 h-12 mx-auto rounded-xl border-2 border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-xl border-2 border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center dark:border-[#231B15]">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h1 className="font-display text-xl font-bold text-[#231915]">
+            <h1 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
               Algo interrompeu a página
             </h1>
-            <p className="text-sm text-[#554238] leading-relaxed">
+            <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
               {this.state.message ||
                 'Seu progresso continua protegido localmente. Recarregue a página para continuar sua aventura.'}
             </p>

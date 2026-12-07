@@ -77,8 +77,10 @@ function getRankMedallionStyle(row: ClubRankingRow | null): {
 } {
   if (!row) {
     return {
-      containerClass: 'border-[#231B15]/15 bg-[#FAF5E8]/80',
-      badgeClass: 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/25',
+      containerClass:
+        'border-[#231B15]/15 bg-[#FAF5E8]/80 dark:border-[#8FA396]/25 dark:bg-[#1B221E]/85',
+      badgeClass:
+        'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/25 dark:bg-[#2B3630] dark:text-[#C9C0AE] dark:border-[#8FA396]/35',
       icon: 'plain',
     };
   }
@@ -86,8 +88,8 @@ function getRankMedallionStyle(row: ClubRankingRow | null): {
   if (hasScore && row.rank === 1) {
     return {
       containerClass: row.isCurrentUser
-        ? 'border-[#145338] bg-[#FFFBEB] shadow-[0_2px_0_#231B15]'
-        : 'border-[#D9910F] bg-[#FFFBEB]',
+        ? 'border-[#145338] bg-[#FFFBEB] shadow-[0_2px_0_#231B15] dark:border-[#62D39A] dark:bg-[#312814] dark:shadow-[0_2px_0_#080B09]'
+        : 'border-[#D9910F] bg-[#FFFBEB] dark:border-[#F7D463]/70 dark:bg-[#312814]',
       badgeClass: 'bg-[#F5CE52] text-[#231B15] border-[#231B15]',
       icon: 'gold',
     };
@@ -95,8 +97,8 @@ function getRankMedallionStyle(row: ClubRankingRow | null): {
   if (hasScore && row.rank === 2) {
     return {
       containerClass: row.isCurrentUser
-        ? 'border-[#145338] bg-[#FAF5E8]'
-        : 'border-[#231B15]/35 bg-[#FAF5E8]',
+        ? 'border-[#145338] bg-[#FAF5E8] dark:border-[#62D39A] dark:bg-[#1B221E]'
+        : 'border-[#231B15]/35 bg-[#FAF5E8] dark:border-[#64766B] dark:bg-[#1B221E]',
       badgeClass: 'bg-[#E2E8F0] text-[#1E293B] border-[#231B15]',
       icon: 'silver',
     };
@@ -104,17 +106,18 @@ function getRankMedallionStyle(row: ClubRankingRow | null): {
   if (hasScore && row.rank === 3) {
     return {
       containerClass: row.isCurrentUser
-        ? 'border-[#145338] bg-[#FAF5E8]'
-        : 'border-[#C99E5C] bg-[#FAF5E8]',
+        ? 'border-[#145338] bg-[#FAF5E8] dark:border-[#62D39A] dark:bg-[#1B221E]'
+        : 'border-[#C99E5C] bg-[#FAF5E8] dark:border-[#C99E5C]/80 dark:bg-[#1B221E]',
       badgeClass: 'bg-[#F5C6A5] text-[#5B270A] border-[#231B15]',
       icon: 'bronze',
     };
   }
   return {
     containerClass: row.isCurrentUser
-      ? 'border-[#145338] bg-[#EAF5EE]/75'
-      : 'border-[#231B15]/20 bg-[#FAF5E8]',
-    badgeClass: 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/30',
+      ? 'border-[#145338] bg-[#EAF5EE]/75 dark:border-[#62D39A] dark:bg-[#163326]'
+      : 'border-[#231B15]/20 bg-[#FAF5E8] dark:border-[#8FA396]/30 dark:bg-[#1B221E]',
+    badgeClass:
+      'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/30 dark:bg-[#2B3630] dark:text-[#F5EFE1] dark:border-[#8FA396]/40',
     icon: 'plain',
   };
 }
@@ -258,8 +261,8 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
       data-active-ranking-category={category}
       className={
         embedded
-          ? 'rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] p-3.5 sm:p-4 space-y-3 shadow-[0_3px_0_#231B15]'
-          : 'p-4 sm:p-5 space-y-3.5 bg-[#FAF5E8]'
+          ? 'rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] p-3.5 sm:p-4 space-y-3 shadow-[0_3px_0_#231B15] dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]'
+          : 'p-4 sm:p-5 space-y-3.5 bg-[#FAF5E8] dark:bg-[#1B221E]'
       }
     >
       {/* Compact Header + Discreet Ranking Type Filter (Tempo | Ofensiva | Jornada) */}
@@ -267,11 +270,11 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Trophy className="w-4 h-4 text-[#D9910F] shrink-0" aria-hidden="true" />
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
+            <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
               Classificação
             </h2>
           </div>
-          <p className="text-[11px] font-semibold text-[#5C4C40] tabular-nums mt-0.5">
+          <p className="text-[11px] font-semibold text-[#5C4C40] tabular-nums mt-0.5 dark:text-[#C9C0AE]">
             {periodCaption}
             <span aria-hidden="true"> · </span>
             <span>{syncText}</span>
@@ -283,7 +286,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
           role="tablist"
           aria-label="Filtrar ranking por Tempo, Ofensiva ou Jornada"
           data-testid="club-ranking-filter"
-          className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#F2EBD9] border border-[#231B15]/20 shrink-0"
+          className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#F2EBD9] border border-[#231B15]/20 shrink-0 dark:bg-[#212A25] dark:border-[#8FA396]/25"
         >
           {RANKING_FILTER_OPTIONS.map((opt) => {
             const Icon = opt.icon;
@@ -299,7 +302,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                 className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#231B15] text-[#FAF5E8]'
-                    : 'text-[#5C4C40] hover:text-[#231B15] hover:bg-[#FAF5E8]/80'
+                    : 'text-[#5C4C40] hover:text-[#231B15] hover:bg-[#FAF5E8]/80 dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1] dark:hover:bg-[#2B3630]'
                 }`}
               >
                 <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -315,7 +318,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
         <div
           role="group"
           aria-label="Período do tempo de leitura"
-          className="flex items-center gap-1 p-0.5 rounded-lg bg-[#F2EBD9]/80 border border-[#231B15]/15"
+          className="flex items-center gap-1 p-0.5 rounded-lg bg-[#F2EBD9]/80 border border-[#231B15]/15 dark:bg-[#212A25]/80 dark:border-[#8FA396]/25"
         >
           {READING_PERIOD_OPTIONS.map((opt) => {
             const active = period === opt.id;
@@ -328,7 +331,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                 className={`flex-1 min-h-[30px] px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#145338] text-[#F5CE52]'
-                    : 'text-[#5C4C40] hover:bg-[#FAF5E8] hover:text-[#231B15]'
+                    : 'text-[#5C4C40] hover:bg-[#FAF5E8] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:bg-[#2B3630] dark:hover:text-[#F5EFE1]'
                 }`}
               >
                 {opt.label}
@@ -343,7 +346,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
         <div
           aria-label="Pódio do clube"
           data-testid="club-podium-busts-row"
-          className="rounded-2xl border-2 border-[#231B15]/20 bg-[#F2EBD9]/75 px-2.5 pt-3.5 pb-3"
+          className="rounded-2xl border-2 border-[#231B15]/20 bg-[#F2EBD9]/75 px-2.5 pt-3.5 pb-3 dark:border-[#8FA396]/25 dark:bg-[#212A25]/75"
         >
           <div
             className={`grid items-end gap-2 sm:gap-3 ${
@@ -363,12 +366,12 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
               const sharedCount = sharedBookCountByUid?.[member.uid] ?? 0;
 
               const slotCardClass = isFirst
-                ? 'border-[#231B15] bg-[#F5CE52]/35 shadow-[0_3px_0_#231B15] pt-2.5 pb-2.5 -mt-1.5'
+                ? 'border-[#231B15] bg-[#F5CE52]/35 shadow-[0_3px_0_#231B15] pt-2.5 pb-2.5 -mt-1.5 dark:border-[#F7D463]/75 dark:bg-[#312814] dark:shadow-[0_3px_0_#080B09]'
                 : isSecond
-                ? 'border-[#231B15]/45 bg-[#FAF5E8] shadow-[0_2px_0_rgba(35,27,21,0.22)] pt-2 pb-2'
+                ? 'border-[#231B15]/45 bg-[#FAF5E8] shadow-[0_2px_0_rgba(35,27,21,0.22)] pt-2 pb-2 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_2px_0_#080B09]'
                 : isThird
-                ? 'border-[#C99E5C] bg-[#FAF5E8] shadow-[0_2px_0_rgba(35,27,21,0.18)] pt-2 pb-2'
-                : 'border-[#231B15]/20 bg-[#FAF5E8]/85 pt-2 pb-2';
+                ? 'border-[#C99E5C] bg-[#FAF5E8] shadow-[0_2px_0_rgba(35,27,21,0.18)] pt-2 pb-2 dark:border-[#C99E5C]/80 dark:bg-[#1B221E] dark:shadow-[0_2px_0_#080B09]'
+                : 'border-[#231B15]/20 bg-[#FAF5E8]/85 pt-2 pb-2 dark:border-[#8FA396]/30 dark:bg-[#1B221E]/90';
 
               const medalBadgeClass = isFirst
                 ? 'bg-[#F5CE52] text-[#231B15] border-[#231B15]'
@@ -376,7 +379,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                 ? 'bg-[#E2E8F0] text-[#1E293B] border-[#231B15]'
                 : isThird
                 ? 'bg-[#F5C6A5] text-[#5B270A] border-[#231B15]'
-                : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/30';
+                : 'bg-[#F2EBD9] text-[#5C4C40] border-[#231B15]/30 dark:bg-[#2B3630] dark:text-[#C9C0AE] dark:border-[#8FA396]/40';
 
               return (
                 <button
@@ -398,7 +401,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                     className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border font-mono text-[10px] font-extrabold leading-none ${medalBadgeClass}`}
                   >
                     {isFirst ? (
-                      <Crown className="w-3 h-3 text-[#92400E]" aria-hidden="true" />
+                      <Crown className="w-3 h-3 text-[#92400E] dark:text-[#F7D463]" aria-hidden="true" />
                     ) : isSecond ? (
                       <Medal className="w-3 h-3 text-[#475569]" aria-hidden="true" />
                     ) : isThird ? (
@@ -420,18 +423,18 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                   </div>
 
                   {/* Member Name Directly Below Mascot */}
-                  <span className="text-xs font-extrabold text-[#231B15] truncate max-w-full leading-tight">
+                  <span className="text-xs font-extrabold text-[#231B15] truncate max-w-full leading-tight dark:text-[#F5EFE1]">
                     {member.nickname}
                   </span>
 
                   {/* Primary Metric Value */}
                   {row ? (
-                    <span className="inline-flex items-center justify-center gap-0.5 font-mono text-[11px] font-extrabold text-[#145338] tabular-nums leading-none">
+                    <span className="inline-flex items-center justify-center gap-0.5 font-mono text-[11px] font-extrabold text-[#145338] tabular-nums leading-none dark:text-[#62D39A]">
                       {category === 'streaks' && (
                         <Flame
                           className={`w-3 h-3 shrink-0 ${
                             row.primaryValue > 0
-                              ? 'fill-[#F5CE52] text-[#D63B27]'
+                              ? 'fill-[#F5CE52] text-[#D63B27] dark:text-[#FF8A7A]'
                               : 'text-[#5C4C40]/60'
                           }`}
                           aria-hidden="true"
@@ -440,7 +443,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                       <span>{row.formattedPrimaryValue}</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] font-semibold text-[#5C4C40]">
+                    <span className="text-[10px] font-semibold text-[#5C4C40] dark:text-[#C9C0AE]">
                       Sincronizando
                     </span>
                   )}
@@ -449,14 +452,14 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
             })}
           </div>
 
-          <p className="mt-2.5 text-center text-[10.5px] font-medium text-[#5C4C40]">
+          <p className="mt-2.5 text-center text-[10.5px] font-medium text-[#5C4C40] dark:text-[#C9C0AE]">
             Toque no mascote para abrir perfil, trilha e estante compartilhada
           </p>
         </div>
       ) : (
-        <div className="p-5 rounded-2xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/60 text-center space-y-1.5">
-          <Trophy className="w-5 h-5 mx-auto text-[#5C4C40]" aria-hidden="true" />
-          <p className="font-display text-sm font-bold text-[#231B15]">
+        <div className="p-5 rounded-2xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/60 text-center space-y-1.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]/60">
+          <Trophy className="w-5 h-5 mx-auto text-[#5C4C40] dark:text-[#C9C0AE]" aria-hidden="true" />
+          <p className="font-display text-sm font-bold text-[#231B15] dark:text-[#F5EFE1]">
             Nenhum participante no ranking ainda
           </p>
         </div>
@@ -513,22 +516,22 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs sm:text-sm font-bold text-[#231B15] truncate">
+                          <span className="text-xs sm:text-sm font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
                             {member.nickname}
                           </span>
                           {isCurrentUser && (
-                            <span className="text-[10px] font-extrabold text-[#145338] shrink-0">
+                            <span className="text-[10px] font-extrabold text-[#145338] shrink-0 dark:text-[#62D39A]">
                               · Você
                             </span>
                           )}
                           {memberStreak > 0 && category !== 'streaks' && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-[#D63B27] tabular-nums shrink-0">
-                              <Flame className="w-3 h-3 fill-[#F5CE52] text-[#D63B27]" />
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-[#D63B27] tabular-nums shrink-0 dark:text-[#FF8A7A]">
+                              <Flame className="w-3 h-3 fill-[#F5CE52] text-[#D63B27] dark:text-[#FF8A7A]" />
                               <span>{memberStreak}d</span>
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] font-medium text-[#5C4C40] truncate">
+                        <p className="text-[11px] font-medium text-[#5C4C40] truncate dark:text-[#C9C0AE]">
                           {row ? (
                             <>
                               {row.secondaryLabel}
@@ -549,11 +552,11 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
                     </div>
 
                     <div className="text-right shrink-0 pl-1">
-                      <p className="font-mono text-xs sm:text-sm font-extrabold text-[#231B15] tabular-nums whitespace-nowrap">
+                      <p className="font-mono text-xs sm:text-sm font-extrabold text-[#231B15] tabular-nums whitespace-nowrap dark:text-[#F5EFE1]">
                         {row ? row.formattedPrimaryValue : '—'}
                       </p>
                       {gapHint && (
-                        <p className="text-[10px] font-bold text-[#145338] whitespace-nowrap tabular-nums">
+                        <p className="text-[10px] font-bold text-[#145338] whitespace-nowrap tabular-nums dark:text-[#62D39A]">
                           {gapHint}
                         </p>
                       )}
@@ -568,20 +571,20 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
 
       {/* Compact Collapsible Minimal Data Notice */}
       <div className="pt-1">
-        <div className="rounded-xl border border-[#231B15]/12 bg-[#F2EBD9]/45 overflow-hidden">
+        <div className="rounded-xl border border-[#231B15]/12 bg-[#F2EBD9]/45 overflow-hidden dark:border-[#8FA396]/25 dark:bg-[#212A25]/45">
           <button
             type="button"
             aria-expanded={rankingNoticeExpanded}
             onClick={() => setRankingNoticeExpanded((v) => !v)}
-            className="w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left text-[10.5px] font-semibold text-[#5C4C40] hover:text-[#231B15] cursor-pointer transition-colors"
+            className="w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left text-[10.5px] font-semibold text-[#5C4C40] hover:text-[#231B15] cursor-pointer transition-colors dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
           >
             <span className="flex items-center gap-1.5 min-w-0 truncate">
-              <Shield className="w-3 h-3 text-[#145338] shrink-0" />
-              <span className="truncate font-bold text-[#231B15]">
+              <Shield className="w-3 h-3 text-[#145338] shrink-0 dark:text-[#62D39A]" />
+              <span className="truncate font-bold text-[#231B15] dark:text-[#F5EFE1]">
                 Competição amigável e dados mínimos
               </span>
             </span>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#145338] shrink-0 whitespace-nowrap">
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#145338] shrink-0 whitespace-nowrap dark:text-[#62D39A]">
               <span>{rankingNoticeExpanded ? 'Ocultar' : 'Detalhes'}</span>
               {rankingNoticeExpanded ? (
                 <ChevronUp className="w-3 h-3" />
@@ -591,7 +594,7 @@ export const ClubRankingSection: React.FC<ClubRankingSectionProps> = ({
             </span>
           </button>
           {rankingNoticeExpanded && (
-            <p className="px-3 pb-2.5 pt-1.5 border-t border-[#231B15]/10 text-[11px] text-[#3F3229] leading-relaxed">
+            <p className="px-3 pb-2.5 pt-1.5 border-t border-[#231B15]/10 text-[11px] text-[#3F3229] leading-relaxed dark:border-[#8FA396]/25 dark:text-[#C9C0AE]">
               Todos os integrantes ativos participam automaticamente enquanto
               estiverem no clube, usando apenas totais resumidos de sessões
               válidas concluídas (sem Modo Demonstração nem tempo pausado). Ao

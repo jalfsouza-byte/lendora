@@ -708,13 +708,12 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
     );
 
     // Exact top-to-bottom order verification:
-    // Meus clubes -> Identidade do clube -> Pódio & Ranking -> Livro em Comum -> Meta do Clube -> Dock integrado (Clube, Ritmo, Desafios, Coleções)
+    // Meus clubes -> Identidade do clube -> Pódio & Ranking -> Livro em Comum -> Meta do Clube (shortcuts moved to ProfileView)
     const idxMyClubs = founderClubHtml.indexOf('data-testid="club-multi-switcher"');
     const idxIdentity = founderClubHtml.indexOf('data-testid="club-identity-header"');
     const idxPodiumRanking = founderClubHtml.indexOf('data-testid="club-ranking-podium-section"');
     const idxCommonBook = founderClubHtml.indexOf('data-testid="club-common-book-block"');
     const idxWeeklyGoal = founderClubHtml.indexOf('data-testid="club-weekly-goal-block"');
-    const idxIntegratedDock = founderClubHtml.indexOf('data-testid="club-section-tablist"');
 
     assert.ok(idxMyClubs > 0, 'Meus clubes section must render at top');
     assert.ok(idxIdentity > idxMyClubs, 'Club identity header must follow Meus clubes');
@@ -724,26 +723,13 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
       idxWeeklyGoal > idxCommonBook,
       'Meta do Clube must render directly below Livro em Comum'
     );
-    assert.ok(
-      idxIntegratedDock > idxWeeklyGoal,
-      'Integrated navigation & shortcuts bar must follow Meta do Clube'
-    );
 
-    // Integrated bar contains Clube, Ritmo, Desafios, and Coleções — and strictly omits Biblioteca & Metas e Membros
-    const dockBlock = founderClubHtml.match(
-      /data-testid="club-section-tablist"[\s\S]*?<\/section>/
-    );
-    assert.ok(dockBlock, 'Integrated Clube/Ritmo/Desafios/Coleções dock must render');
-    assert.match(dockBlock[0], /data-testid="club-nav-overview"/);
-    assert.match(dockBlock[0], /data-testid="club-nav-rhythm"/);
-    assert.match(dockBlock[0], /data-testid="club-nav-challenges"/);
-    assert.match(dockBlock[0], /data-testid="club-nav-collections"/);
-    assert.match(dockBlock[0], />Clube</);
-    assert.match(dockBlock[0], />Ritmo</);
-    assert.match(dockBlock[0], />Desafios</);
-    assert.match(dockBlock[0], />Coleções</);
-    assert.doesNotMatch(dockBlock[0], /Biblioteca/);
-    assert.doesNotMatch(dockBlock[0], /Meta &amp; Membros|Metas e Membros/);
+    // Relocated shortcut bar is no longer rendered inside ClubView
+    assert.doesNotMatch(founderClubHtml, /data-testid="club-section-tablist"/);
+    assert.doesNotMatch(founderClubHtml, /data-testid="club-nav-overview"/);
+    assert.doesNotMatch(founderClubHtml, /data-testid="club-nav-rhythm"/);
+    assert.doesNotMatch(founderClubHtml, /data-testid="club-nav-challenges"/);
+    assert.doesNotMatch(founderClubHtml, /data-testid="club-nav-collections"/);
     assert.doesNotMatch(founderClubHtml, /data-testid="club-challenges-collection-block"/);
     assert.equal(founderClubHtml.includes('role="switch"'), false);
     assert.equal(founderClubHtml.includes('Mostrar minha posição na trilha'), false);
@@ -1024,7 +1010,7 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
       completedBooksCount: 0,
     };
 
-    // 2. Local / signed-out mode — overview shows unified 4-button dock once with no duplicate shortcuts/rhythm stacked below
+    // 2. Local / signed-out mode — overview stays lean without the relocated shortcut dock
     const localOverviewHtml = renderToStaticMarkup(
       React.createElement(ClubView, {
         ...baseNoClubProps,
@@ -1032,11 +1018,7 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
         sectionRequest: null,
       })
     );
-    assert.match(localOverviewHtml, /data-testid="club-section-tablist"/);
-    assert.match(localOverviewHtml, /data-testid="club-nav-overview"/);
-    assert.match(localOverviewHtml, /data-testid="club-nav-rhythm"/);
-    assert.match(localOverviewHtml, /data-testid="club-nav-challenges"/);
-    assert.match(localOverviewHtml, /data-testid="club-nav-collections"/);
+    assert.doesNotMatch(localOverviewHtml, /data-testid="club-section-tablist"/);
     assert.doesNotMatch(localOverviewHtml, /data-testid="club-solo-rhythm-panel"/);
     assert.doesNotMatch(localOverviewHtml, /Atalhos de Desafios e Coleção/);
 
@@ -1052,7 +1034,7 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
     assert.match(localRhythmHtml, /data-testid="club-rhythm-back-button"/);
     assert.match(localRhythmHtml, /Voltar para Clubes/);
     assert.match(localRhythmHtml, /Ritmo &amp; Calendário/);
-    assert.match(localRhythmHtml, /data-testid="club-section-tablist"/);
+    assert.doesNotMatch(localRhythmHtml, /data-testid="club-section-tablist"/);
     assert.doesNotMatch(localRhythmHtml, /Pulso da Semana/);
 
     // 4. Signed-in without club — Ritmo & Calendário also renders cleanly with solo rhythm panel and unified dock
@@ -1082,7 +1064,7 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
     );
     assert.match(signedInNoClubRhythmHtml, /data-testid="club-solo-rhythm-panel"/);
     assert.match(signedInNoClubRhythmHtml, /data-testid="club-rhythm-back-button"/);
-    assert.match(signedInNoClubRhythmHtml, /data-testid="club-section-tablist"/);
+    assert.doesNotMatch(signedInNoClubRhythmHtml, /data-testid="club-section-tablist"/);
     assert.doesNotMatch(signedInNoClubRhythmHtml, /Pulso da Semana/);
 
     // 5. Active club mode — Ritmo & Calendário integrates Pulso da Semana + ReadingStatisticsSection without duplicating Desafios/Coleções inline
@@ -1140,7 +1122,7 @@ describe('4. Collective / Duo Goal Audit & Club Entry Prioritization Guardrails'
     );
     assert.match(clubRhythmHtml, /Pulso da Semana/);
     assert.match(clubRhythmHtml, /Voltar ao clube/);
-    assert.match(clubRhythmHtml, /data-testid="club-section-tablist"/);
+    assert.doesNotMatch(clubRhythmHtml, /data-testid="club-section-tablist"/);
     assert.doesNotMatch(clubRhythmHtml, /data-testid="challenges-hub-bingo-only"/);
     assert.doesNotMatch(clubRhythmHtml, /data-testid="trophies-back-button"/);
 

@@ -27,7 +27,7 @@ export const ClubEmblemBadge: React.FC<ClubEmblemBadgeProps> = ({
 
   return (
     <div
-      className={`${SIZE_CLASSES[size]} border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center shrink-0 relative overflow-hidden ${className}`}
+      className={`${SIZE_CLASSES[size]} border-2 border-[#231915] shadow-[0_3px_0_#231915] flex items-center justify-center shrink-0 relative overflow-hidden dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09] ${className}`}
       style={{ backgroundColor: meta.bgHex }}
       aria-hidden="true"
     >

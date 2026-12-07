@@ -392,9 +392,9 @@ export const ChallengeChestConnector: React.FC<ChallengeChestConnectorProps> = (
             aria-hidden="true"
             className={`absolute inset-1 rounded-full pointer-events-none ${
               isInProgress || isReady
-                ? 'bg-[#F5CE52]/45 ring-2 ring-[#145338] shadow-[0_2px_0_#231B15]'
+                ? 'bg-[#F5CE52]/45 ring-2 ring-[#145338] shadow-[0_2px_0_#231B15] dark:shadow-[0_2px_0_#080B09]'
                 : isSkipped
-                ? 'bg-[#FAF5E8]/60 ring-1 ring-[#231B15]/30'
+                ? 'bg-[#FAF5E8]/60 ring-1 ring-[#231B15]/30 dark:bg-[#1B221E]/60'
                 : 'bg-[#F5CE52]/35 ring-2 ring-[#F5CE52]/90 shadow-[0_2px_0_rgba(35,27,21,0.35)]'
             }`}
           />
@@ -408,7 +408,7 @@ export const ChallengeChestConnector: React.FC<ChallengeChestConnectorProps> = (
         {isLocked && (
           <span
             aria-hidden="true"
-            className="absolute bottom-0.5 right-0.5 z-20 w-4 h-4 rounded-full border-[1.5px] border-[#231B15] bg-[#F2EBD9] text-[#5C4C40] flex items-center justify-center"
+            className="absolute bottom-0.5 right-0.5 z-20 w-4 h-4 rounded-full border-[1.5px] border-[#231B15] bg-[#F2EBD9] text-[#5C4C40] flex items-center justify-center dark:border-[#64766B] dark:bg-[#212A25] dark:text-[#C9C0AE]"
           >
             <Lock className="w-2.5 h-2.5" />
           </span>
@@ -465,9 +465,9 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231B15] bg-[#FAF5E8] shadow-[0_8px_0_#231B15] overflow-hidden">
+      <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border-t-[3px] sm:border-[3px] border-[#231B15] bg-[#FAF5E8] shadow-[0_8px_0_#231B15] overflow-hidden dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_8px_0_#080B09]">
         {/* Editorial Header */}
-        <div className="px-5 py-3.5 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-[#145338] text-[#FAF5E8] border-b-2 border-[#231B15] flex items-center justify-between gap-3 dark:border-[#64766B]">
           <div className="min-w-0">
             <p className="text-[11px] font-bold text-[#F5CE52] tracking-wide">
               Baú de Desafio · Entre Casa {chest.afterTile} e Casa{' '}
@@ -484,7 +484,7 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar baú de desafio"
-            className="w-9 h-9 rounded-xl border-2 border-[#FAF5E8]/35 bg-[#FAF5E8]/10 hover:bg-[#FAF5E8]/20 text-[#FAF5E8] flex items-center justify-center shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-xl border-2 border-[#FAF5E8]/35 bg-[#FAF5E8]/10 hover:bg-[#FAF5E8]/20 text-[#FAF5E8] flex items-center justify-center shrink-0 cursor-pointer dark:bg-[#1B221E]/10 dark:hover:bg-[#2B3630]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -493,43 +493,43 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
         <div className="p-5 space-y-4">
           {/* Artwork & Location */}
           <div className="flex items-center gap-3.5">
-            <div className="w-16 h-16 rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] flex items-center justify-center shrink-0 shadow-[0_3px_0_#231B15]">
+            <div className="w-16 h-16 rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] flex items-center justify-center shrink-0 shadow-[0_3px_0_#231B15] dark:border-[#64766B] dark:bg-[#212A25] dark:shadow-[0_3px_0_#080B09]">
               <ChallengeChestArtwork status={evaluation.status} className="w-14 h-12" />
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-xs font-bold text-[#5C4C40]">
+              <p className="text-xs font-bold text-[#5C4C40] dark:text-[#C9C0AE]">
                 {chest.subtitle}
               </p>
-              <p className="text-[11px] text-[#5C4C40] leading-snug">
+              <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                 Liberado após alcançar a <strong>Casa {chest.afterTile}</strong>. Este baú é 100% opcional e não conta como casa da trilha.
               </p>
             </div>
           </div>
 
           {/* Challenge Spec Card */}
-          <div className="rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] p-3.5 space-y-2.5">
+          <div className="rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] p-3.5 space-y-2.5 dark:border-[#64766B] dark:bg-[#212A25]">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-[#231B15] inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#145338] shrink-0" />
+              <span className="font-bold text-[#231B15] inline-flex items-center gap-1.5 dark:text-[#F5EFE1]">
+                <Clock className="w-4 h-4 text-[#145338] shrink-0 dark:text-[#62D39A]" />
                 <span>Desafio de leitura</span>
               </span>
-              <span className="font-mono font-extrabold text-[#145338] tabular-nums">
+              <span className="font-mono font-extrabold text-[#145338] tabular-nums dark:text-[#62D39A]">
                 +{chest.minSessionMinutes} min
               </span>
             </div>
-            <p className="text-xs text-[#5C4C40] leading-relaxed">
+            <p className="text-xs text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
               Conclua 1 sessão válida de leitura com pelo menos{' '}
-              <strong className="text-[#231B15]">
+              <strong className="text-[#231B15] dark:text-[#F5EFE1]">
                 {chest.minSessionMinutes} minutos
               </strong>{' '}
               (Roleta ou Leitura Livre, fora do Modo Demo) para abrir o baú.
             </p>
-            <div className="pt-2 border-t border-[#231B15]/15 flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-[#231B15] inline-flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#B47608] shrink-0" />
+            <div className="pt-2 border-t border-[#231B15]/15 flex items-center justify-between gap-2 text-xs dark:border-[#8FA396]/25">
+              <span className="font-bold text-[#231B15] inline-flex items-center gap-1.5 dark:text-[#F5EFE1]">
+                <Sparkles className="w-4 h-4 text-[#B47608] shrink-0 dark:text-[#F7D463]" />
                 <span>Recompensa extra</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono font-extrabold inline-flex items-center gap-1 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-lg border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] font-mono font-extrabold inline-flex items-center gap-1 tabular-nums dark:border-[#231B15]">
                 <CoinIcon className="w-3.5 h-3.5" />
                 <span>+{chest.rewardCoins} moedas</span>
               </span>
@@ -539,7 +539,7 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
           {/* Contextual State Feedback & Actions */}
           {isOpened ? (
             <div className="space-y-3">
-              <div className="rounded-xl border-2 border-[#145338] bg-[#EFF7F1] px-3.5 py-2.5 text-xs font-semibold text-[#145338] flex items-center gap-2">
+              <div className="rounded-xl border-2 border-[#145338] bg-[#EFF7F1] px-3.5 py-2.5 text-xs font-semibold text-[#145338] flex items-center gap-2 dark:border-[#62D39A] dark:text-[#62D39A]">
                 <Check className="w-4 h-4 shrink-0" strokeWidth={3} />
                 <span>
                   Baú já aberto! Suas +{chest.rewardCoins} moedas extras foram creditadas uma única vez.
@@ -548,14 +548,14 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full board-button bg-[#F2EBD9] text-[#231B15] min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                className="w-full board-button bg-[#F2EBD9] text-[#231B15] min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer dark:bg-[#212A25] dark:text-[#F5EFE1]"
               >
                 Fechar
               </button>
             </div>
           ) : isReady ? (
             <div className="space-y-2.5">
-              <p className="text-xs font-bold text-[#145338]">
+              <p className="text-xs font-bold text-[#145338] dark:text-[#62D39A]">
                 Desafio cumprido! Seu baú está pronto para ser aberto.
               </p>
               <button
@@ -570,7 +570,7 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
             </div>
           ) : isInProgress ? (
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#145338]">
+              <p className="text-xs font-semibold text-[#145338] dark:text-[#62D39A]">
                 Desafio em andamento! Assim que você concluir uma sessão válida de +{chest.minSessionMinutes} min, o baú abrirá automaticamente e creditará +{chest.rewardCoins} moedas extras.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -587,7 +587,7 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
                   type="button"
                   data-testid="challenge-chest-skip-btn"
                   onClick={() => onSkip(chest.id)}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] text-[#231B15] hover:bg-[#E7DCC4] text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] text-[#231B15] hover:bg-[#E7DCC4] text-xs font-bold cursor-pointer dark:border-[#64766B] dark:bg-[#212A25] dark:text-[#F5EFE1]"
                 >
                   Pular por agora
                 </button>
@@ -610,7 +610,7 @@ export const ChallengeChestModal: React.FC<ChallengeChestModalProps> = ({
                 type="button"
                 data-testid="challenge-chest-skip-btn"
                 onClick={() => onSkip(chest.id)}
-                className="w-full min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231B15]/40 bg-[#F2EBD9] text-[#5C4C40] hover:text-[#231B15] hover:border-[#231B15] text-xs font-bold cursor-pointer transition-colors"
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231B15]/40 bg-[#F2EBD9] text-[#5C4C40] hover:text-[#231B15] hover:border-[#231B15] text-xs font-bold cursor-pointer transition-colors dark:border-[#8FA396]/50 dark:bg-[#212A25] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
               >
                 Pular (opcional) · continuar na trilha
               </button>

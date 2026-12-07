@@ -28,6 +28,10 @@ import {
   PawnFramePedestal,
   resolveTrailPawnCosmetics,
 } from '@/src/components/coins/CoinCollectorVisuals';
+import {
+  MASCOT_MOOD_META,
+  type MascotMood,
+} from '@/src/components/mascotExpressionHelpers';
 
 const EMPTY_COLOR_VARIANTS: readonly PawnColorCosmeticId[] = [];
 
@@ -35,23 +39,27 @@ interface MascotCosmeticContextValue {
   equippedPawnColors: EquippedPawnColorsMap;
   equippedFrameId: CoinCosmeticId | null;
   equippedAccessoryId: CoinCosmeticId | null;
+  mascotMood: MascotMood;
 }
 
 const MascotColorContext = createContext<MascotCosmeticContextValue>({
   equippedPawnColors: {},
   equippedFrameId: null,
   equippedAccessoryId: null,
+  mascotMood: 'neutral',
 });
 
 export const MascotColorProvider: React.FC<{
   equippedPawnColors?: EquippedPawnColorsMap;
   equippedFrameId?: CoinCosmeticId | null;
   equippedAccessoryId?: CoinCosmeticId | null;
+  mascotMood?: MascotMood;
   children: React.ReactNode;
 }> = ({
   equippedPawnColors,
   equippedFrameId = null,
   equippedAccessoryId = null,
+  mascotMood = 'neutral',
   children,
 }) => (
   <MascotColorContext.Provider
@@ -59,11 +67,16 @@ export const MascotColorProvider: React.FC<{
       equippedPawnColors: equippedPawnColors ?? {},
       equippedFrameId: equippedFrameId ?? null,
       equippedAccessoryId: equippedAccessoryId ?? null,
+      mascotMood,
     }}
   >
     {children}
   </MascotColorContext.Provider>
 );
+
+export function useMascotMoodContext(): MascotMood {
+  return useContext(MascotColorContext).mascotMood;
+}
 
 function useResolvedPawnColorVariants(
   pawnId: PawnId,
@@ -389,6 +402,169 @@ const MascotImage: React.FC<{
 };
 
 /**
+ * Subtle editorial storybook expression emblem rendered near the upper-right
+ * contour of the mascot when an active dynamic mood is present. Keeps the
+ * mascot's face and any equipped coinWallet accessory 100% unobstructed.
+ */
+export const MascotMoodExpressionOverlay: React.FC<{
+  mood: MascotMood;
+  compact?: boolean;
+}> = ({ mood, compact = false }) => {
+  if (mood === 'neutral') return null;
+
+  const sizeClass = compact
+    ? 'w-[42%] h-[42%] -top-[6%] -right-[8%]'
+    : 'w-[36%] h-[36%] -top-[4%] -right-[6%]';
+
+  if (mood === 'reading_focus') {
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="mascot-mood-expression"
+        data-mascot-mood={mood}
+        title={MASCOT_MOOD_META[mood].label}
+        className={`pointer-events-none absolute z-30 ${sizeClass} animate-mascot-mood-float`}
+      >
+        <svg viewBox="0 0 32 32" className="w-full h-full overflow-visible">
+          <circle
+            cx="16"
+            cy="16"
+            r="13"
+            fill="#FAF5E8"
+            stroke="#231B15"
+            strokeWidth="2.4"
+          />
+          {/* Tiny open book pages in forest green & warm gold */}
+          <path
+            d="M8.5 13.5 C11.5 12 14.2 12.6 16 14.3 C17.8 12.6 20.5 12 23.5 13.5 L23.5 21.5 C20.5 20.2 17.8 20.8 16 22.3 C14.2 20.8 11.5 20.2 8.5 21.5 Z"
+            fill="#145338"
+            stroke="#231B15"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="16"
+            y1="14.2"
+            x2="16"
+            y2="22"
+            stroke="#F5CE52"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          {/* Subtle focus spark above book */}
+          <path
+            d="M16 6.2 L17.1 8.9 L19.8 10 L17.1 11.1 L16 13.8 L14.9 11.1 L12.2 10 L14.9 8.9 Z"
+            fill="#F5CE52"
+            stroke="#231B15"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  if (mood === 'streak_fire') {
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="mascot-mood-expression"
+        data-mascot-mood={mood}
+        title={MASCOT_MOOD_META[mood].label}
+        className={`pointer-events-none absolute z-30 ${sizeClass} animate-mascot-mood-float`}
+      >
+        <svg viewBox="0 0 32 32" className="w-full h-full overflow-visible">
+          <circle
+            cx="16"
+            cy="16"
+            r="13"
+            fill="#FFF7DF"
+            stroke="#231B15"
+            strokeWidth="2.4"
+          />
+          {/* Editorial flame crest */}
+          <path
+            d="M16.5 6.5 C19.5 10.2 23 12.6 22.6 17.6 C22.3 21.5 19.5 24.4 16 24.4 C12.4 24.4 9.6 21.6 9.5 17.8 C9.4 15 10.9 12.6 12.4 11 C12.3 12.7 13.1 13.7 14 14.1 C13.7 11.3 14.7 8.6 16.5 6.5 Z"
+            fill="#D63B27"
+            stroke="#231B15"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M16 13.8 C17.8 15.8 19.2 17.4 18.9 19.8 C18.7 21.6 17.5 22.8 16 22.8 C14.5 22.8 13.3 21.6 13.2 19.9 C13.1 17.9 14.4 15.8 16 13.8 Z"
+            fill="#F5CE52"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  if (mood === 'celebrating') {
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="mascot-mood-expression"
+        data-mascot-mood={mood}
+        title={MASCOT_MOOD_META[mood].label}
+        className={`pointer-events-none absolute z-30 ${sizeClass} animate-mascot-mood-float`}
+      >
+        <svg viewBox="0 0 32 32" className="w-full h-full overflow-visible">
+          {/* Primary golden starburst */}
+          <path
+            d="M16 4.5 L18.9 12.1 L26.5 15 L18.9 17.9 L16 25.5 L13.1 17.9 L5.5 15 L13.1 12.1 Z"
+            fill="#F5CE52"
+            stroke="#231B15"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Secondary emerald and coral celebratory sparks */}
+          <circle cx="25.5" cy="7.5" r="2.6" fill="#145338" stroke="#231B15" strokeWidth="1.5" />
+          <circle cx="7.5" cy="24.5" r="2.2" fill="#D63B27" stroke="#231B15" strokeWidth="1.4" />
+        </svg>
+      </span>
+    );
+  }
+
+  // sleepy_nudge
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="mascot-mood-expression"
+      data-mascot-mood={mood}
+      title={MASCOT_MOOD_META[mood].label}
+      className={`pointer-events-none absolute z-30 ${sizeClass} animate-mascot-mood-sleepy`}
+    >
+      <svg viewBox="0 0 32 32" className="w-full h-full overflow-visible">
+        <circle
+          cx="16"
+          cy="16"
+          r="13"
+          fill="#EEF2F7"
+          stroke="#231B15"
+          strokeWidth="2.3"
+        />
+        {/* Warm crescent + gentle Z drift */}
+        <path
+          d="M18.6 9.8 A6.6 6.6 0 1 0 22.8 19.6 A5.2 5.2 0 1 1 18.6 9.8 Z"
+          fill="#F5CE52"
+          stroke="#231B15"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18.8 11.2 H23.2 L19.2 15.6 H23.4"
+          fill="none"
+          stroke="#231B15"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+};
+
+/**
  * Core free-silhouette sticker mascot renderer.
  * Renders the animal with zero square/circular backing box and zero automatic
  * free pins attached to the artwork, wrapped in a die-cut colored sticker
@@ -405,10 +581,12 @@ export interface MascotStickerSilhouetteProps {
   compactPins?: boolean;
   /** Optional explicit selective color variants (overrides player's equipped variants for live shop previews) */
   colorVariants?: readonly PawnColorCosmeticId[];
-  /** When false, ignores the current player's equipped colors & accessory (used for other club members) */
+  /** When false, ignores the current player's equipped colors, accessory & mood (used for other club members) */
   usePlayerColorVariants?: boolean;
   /** Optional explicit bust accessory override (`null` hides accessory; `undefined` inherits player's equipped accessory when allowed) */
   accessoryId?: CoinCosmeticId | null;
+  /** Optional explicit dynamic expression mood (`undefined` inherits current player's in-memory mood when usePlayerColorVariants is true) */
+  mood?: MascotMood;
   className?: string;
 }
 
@@ -422,10 +600,14 @@ export const MascotStickerSilhouette: React.FC<
   colorVariants,
   usePlayerColorVariants = true,
   accessoryId,
+  mood,
   className = '',
 }) => {
   const pawn = getPawnDefinition(pawnId);
-  const { equippedAccessoryId: contextAccessoryId } = useContext(MascotColorContext);
+  const {
+    equippedAccessoryId: contextAccessoryId,
+    mascotMood: contextMood,
+  } = useContext(MascotColorContext);
   const resolvedVariants = useResolvedPawnColorVariants(
     pawn.id,
     colorVariants,
@@ -437,6 +619,12 @@ export const MascotStickerSilhouette: React.FC<
       : usePlayerColorVariants
       ? contextAccessoryId
       : null;
+  const resolvedMood: MascotMood =
+    mood !== undefined
+      ? mood
+      : usePlayerColorVariants
+      ? contextMood
+      : 'neutral';
   const { innerFilter, outerFilter } = buildStickerSilhouetteFilters(
     contourColor,
     filterSize
@@ -447,6 +635,7 @@ export const MascotStickerSilhouette: React.FC<
       role="img"
       aria-label={pawn.name}
       data-mascot-framing="bust"
+      data-mascot-mood={resolvedMood}
       className={`relative shrink-0 select-none flex items-end justify-center ${sizeClassName} ${className}`}
     >
       <div
@@ -468,6 +657,12 @@ export const MascotStickerSilhouette: React.FC<
           compact={filterSize === 'xs' || filterSize === 'sm'}
         />
       )}
+      {resolvedMood !== 'neutral' && (
+        <MascotMoodExpressionOverlay
+          mood={resolvedMood}
+          compact={filterSize === 'xs' || filterSize === 'sm'}
+        />
+      )}
     </div>
   );
 };
@@ -480,6 +675,7 @@ interface MascotIllustrationProps {
   contourColor?: string;
   badges?: PawnBadgeSummary;
   colorVariants?: readonly PawnColorCosmeticId[];
+  mood?: MascotMood;
 }
 
 /**
@@ -493,6 +689,7 @@ export const CharacterFullArtwork: React.FC<MascotIllustrationProps> = ({
   contourColor = '#FAF5E8',
   badges,
   colorVariants,
+  mood,
 }) => {
   const pawn = getPawnDefinition(pawnId);
   const resolvedVariants = useResolvedPawnColorVariants(
@@ -525,6 +722,7 @@ export const CharacterFullArtwork: React.FC<MascotIllustrationProps> = ({
       filterSize="lg"
       badges={badges}
       colorVariants={resolvedVariants}
+      mood={mood}
     />
   );
 };
@@ -541,6 +739,7 @@ export const CharacterBustAvatar: React.FC<{
   isCurrentUser?: boolean;
   badges?: PawnBadgeSummary;
   colorVariants?: readonly PawnColorCosmeticId[];
+  mood?: MascotMood;
   className?: string;
 }> = ({
   pawnId,
@@ -549,6 +748,7 @@ export const CharacterBustAvatar: React.FC<{
   isCurrentUser = false,
   badges,
   colorVariants,
+  mood,
   className = '',
 }) => {
   const resolvedContour =
@@ -571,6 +771,7 @@ export const CharacterBustAvatar: React.FC<{
       compactPins={size !== 'xl'}
       colorVariants={colorVariants}
       usePlayerColorVariants={isCurrentUser}
+      mood={mood}
       className={className}
     />
   );
@@ -710,6 +911,7 @@ export const BoardPawnStandee: React.FC<BoardPawnStandeeProps> = ({
           compactPins={isMulti}
           usePlayerColorVariants={isCurrentUser}
           accessoryId={trailCosmetics.accessoryId}
+          mood={isCelebrating ? 'celebrating' : isCurrentUser ? undefined : 'neutral'}
         />
       </div>
 
@@ -892,12 +1094,12 @@ export const CharacterSelectionGrid: React.FC<{
                 }
                 onSelect(pawn.id);
               }}
-              className={`group relative flex flex-col text-left rounded-2xl border-2 border-[#231B15] overflow-hidden transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52] ${
+              className={`group relative flex flex-col text-left rounded-2xl border-2 border-[#231B15] dark:border-[#64766B] overflow-hidden transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F5CE52] ${
                 isSelected
-                  ? 'bg-[#FAF5E8] shadow-[0_3px_0_#231B15] ring-2 ring-[#F5CE52] -translate-y-0.5'
+                  ? 'bg-[#FAF5E8] dark:bg-[#1E2621] shadow-[0_3px_0_#231B15] dark:shadow-[0_3px_0_#080B09] ring-2 ring-[#F5CE52] -translate-y-0.5'
                   : isPremiumChar
-                  ? 'bg-[#FAF3DE] shadow-[0_3px_0_#231B15] ring-1 ring-[#D9A726]/70 hover:bg-[#FFFBF0] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#231B15]'
-                  : 'bg-[#F2EBD9] shadow-[0_2px_0_#231B15] hover:bg-[#FAF5E8] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#231B15]'
+                  ? 'bg-[#FAF3DE] dark:bg-[#2A2416] shadow-[0_3px_0_#231B15] dark:shadow-[0_3px_0_#080B09] ring-1 ring-[#D9A726]/70 hover:bg-[#FFFBF0] dark:hover:bg-[#332B1B] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#231B15]'
+                  : 'bg-[#F2EBD9] dark:bg-[#212A25] shadow-[0_2px_0_#231B15] dark:shadow-[0_2px_0_#080B09] hover:bg-[#FAF5E8] dark:hover:bg-[#28332D] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#231B15]'
               }`}
             >
               {/* Top accent: crisp hairline in compact 3-col mode (zero squeezed text) or full archetype banner in onboarding */}
@@ -958,12 +1160,12 @@ export const CharacterSelectionGrid: React.FC<{
 
               {/* Open Parchment Tabletop Stage — Mascot in Free Sticker Silhouette */}
               <div
-                className={`relative w-full flex flex-col items-center justify-center border-b border-[#231B15]/14 ${
+                className={`relative w-full flex flex-col items-center justify-center border-b border-[#231B15]/14 dark:border-[#8FA396]/25 ${
                   isPremiumChar
-                    ? 'bg-gradient-to-b from-[#FFFDF4] via-[#FAF2DA] to-[#F2E4BE]'
+                    ? 'bg-gradient-to-b from-[#FFFDF4] via-[#FAF2DA] to-[#F2E4BE] dark:from-[#2F2818] dark:via-[#262115] dark:to-[#1E1A11]'
                     : isSelected
-                    ? 'bg-[#FAF5E8]'
-                    : 'bg-[#F7F1E2]'
+                    ? 'bg-[#FAF5E8] dark:bg-[#1E2621]'
+                    : 'bg-[#F7F1E2] dark:bg-[#1B221E]'
                 } ${compact ? 'h-20 sm:h-24 p-2' : 'h-32 sm:h-40 p-2.5 sm:p-3'}`}
                 style={{
                   backgroundImage: isPremiumChar
@@ -1023,6 +1225,7 @@ export const CharacterSelectionGrid: React.FC<{
                     }
                     filterSize="lg"
                     accessoryId={isSelected ? undefined : null}
+                    mood="neutral"
                   />
                 </div>
                 <span
@@ -1043,22 +1246,22 @@ export const CharacterSelectionGrid: React.FC<{
                     : 'px-2.5 sm:px-3 py-2 text-left'
                 } ${
                   isSelected
-                    ? 'bg-[#FAF5E8]'
+                    ? 'bg-[#FAF5E8] dark:bg-[#1E2621]'
                     : isPremiumChar
-                    ? 'bg-[#F7ECD1]'
-                    : 'bg-[#F2EBD9]'
+                    ? 'bg-[#F7ECD1] dark:bg-[#2A2416]'
+                    : 'bg-[#F2EBD9] dark:bg-[#212A25]'
                 }`}
               >
                 <div className="w-full">
                   <h3
-                    className={`font-display font-bold text-[#231B15] leading-tight break-words ${
+                    className={`font-display font-bold text-[#231B15] dark:text-[#F5EFE1] leading-tight break-words ${
                       compact ? 'text-[11px] sm:text-xs' : 'text-sm'
                     }`}
                   >
                     {pawn.name}
                   </h3>
                   {!compact && (
-                    <p className="text-[11px] sm:text-xs text-[#5C4C40] mt-1 leading-snug line-clamp-3">
+                    <p className="text-[11px] sm:text-xs text-[#5C4C40] dark:text-[#C9C0AE] mt-1 leading-snug line-clamp-3">
                       {pawn.trait}
                     </p>
                   )}

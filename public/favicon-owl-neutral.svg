@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Warm parchment medallion with forest green border -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#FAF5E8" stroke="#145338" stroke-width="8"/>
+  <!-- Ear tufts -->
+  <path d="M27 52 L22 22 L50 35 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M101 52 L106 22 L78 35 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M28 43 L26 28 L42 35 Z" fill="#A66B43"/>
+  <path d="M100 43 L102 28 L86 35 Z" fill="#A66B43"/>
+  <!-- Head base -->
+  <ellipse cx="64" cy="69" rx="42" ry="39" fill="#824E2E" stroke="#231B15" stroke-width="6"/>
+  <!-- Warm crown highlight -->
+  <path d="M36 47 C47 36 81 36 92 47 C81 42 47 42 36 47 Z" fill="#A66B43"/>
+  <!-- Parchment facial disc -->
+  <path d="M31 68 C31 49 48 44 64 52 C80 44 97 49 97 68 C97 86 82 98 64 98 C46 98 31 86 31 68 Z" fill="#F7E3B4"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="38" cy="80" rx="6.5" ry="4" fill="#E58A6E" opacity="0.65"/>
+  <ellipse cx="90" cy="80" rx="6.5" ry="4" fill="#E58A6E" opacity="0.65"/>
+  <!-- Spectacles bridge & temples -->
+  <line x1="25" y1="67" x2="33" y2="67" stroke="#231B15" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="95" y1="67" x2="103" y2="67" stroke="#231B15" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Expressive bright eyes -->
+  <circle cx="48" cy="67" r="15.5" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <circle cx="80" cy="67" r="15.5" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <!-- Lively pupils with dual catchlights -->
+  <circle cx="50" cy="67" r="7.5" fill="#231B15"/>
+  <circle cx="78" cy="67" r="7.5" fill="#231B15"/>
+  <circle cx="52.5" cy="64" r="3" fill="#FFFFFF"/>
+  <circle cx="80.5" cy="64" r="3" fill="#FFFFFF"/>
+  <circle cx="47.5" cy="70" r="1.4" fill="#F5CE52"/>
+  <circle cx="75.5" cy="70" r="1.4" fill="#F5CE52"/>
+  <!-- Friendly arched brows -->
+  <path d="M35 49 Q47 42 58 49" fill="none" stroke="#231B15" stroke-width="4" stroke-linecap="round"/>
+  <path d="M70 49 Q81 42 93 49" fill="none" stroke="#231B15" stroke-width="4" stroke-linecap="round"/>
+  <!-- Golden diamond beak -->
+  <path d="M64 73 L74 82 L64 91 L54 82 Z" fill="#F5CE52" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 73 L74 82 L64 82 Z" fill="#FFE27A"/>
+  <!-- Small emerald reading ribbon accent at bottom -->
+  <path d="M51 103 L64 108 L77 103 L74 114 L64 110 L54 114 Z" fill="#145338" stroke="#231B15" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

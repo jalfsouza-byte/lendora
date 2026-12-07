@@ -440,12 +440,13 @@ describe('Etapa B1 — Navigation & Focused Reading Mode Structural Safeguards',
     assert.equal(journeySrc.includes('Bingo e Épicas'), false);
 
     const profileSrc = readSrc('src/components/ProfileView.tsx');
+    assert.match(profileSrc, /Bingo Literário 4×4/);
+    assert.match(profileSrc, /Troféus e Relíquias/);
     assert.equal(profileSrc.includes('Bingo e Épicas'), false);
-    assert.equal(profileSrc.includes('Troféus e Relíquias'), false);
 
     const clubSrc = readSrc('src/components/ClubView.tsx');
-    assert.match(clubSrc, /Bingo Literário 4×4/);
-    assert.match(clubSrc, /Troféus e Relíquias/);
+    assert.equal(clubSrc.includes('Bingo Literário 4×4'), false);
+    assert.equal(clubSrc.includes('Troféus e Relíquias'), false);
     assert.equal(clubSrc.includes('Bingo e Épicas'), false);
   });
 });

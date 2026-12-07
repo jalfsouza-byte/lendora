@@ -988,8 +988,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         data-testid="friends-view-signed-out"
         className="space-y-4 max-w-3xl mx-auto"
       >
-        <div className="collectible-card rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_5px_0_#231B15] overflow-hidden">
-          <div className="px-5 py-4 bg-[#1A4D38] text-[#FAF5E8] border-b-2 border-[#231B15]">
+        <div className="collectible-card rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_5px_0_#231B15] overflow-hidden dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_5px_0_#080B09]">
+          <div className="px-5 py-4 bg-[#1A4D38] text-[#FAF5E8] border-b-2 border-[#231B15] dark:border-[#64766B]">
             <p className="text-[11px] font-bold tracking-wide text-[#F5CE52]">
               Conexões de Leitura · Privacidade Opt-in
             </p>
@@ -999,37 +999,37 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           </div>
 
           <div className="p-5 sm:p-6 space-y-4">
-            <p className="text-sm text-[#231B15] leading-relaxed">
+            <p className="text-sm text-[#231B15] leading-relaxed dark:text-[#F5EFE1]">
               Adicione amigos por nome, apelido ou código para visitar a{' '}
               <strong>estante compartilhada</strong> de cada um e acompanhar a{' '}
               <strong>posição na jornada</strong> — mesmo quando vocês não estiverem no mesmo clube.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1">
-                <Search className="w-4 h-4 text-[#1A4D38]" aria-hidden="true" />
-                <p className="text-xs font-bold text-[#231B15]">
+              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                <Search className="w-4 h-4 text-[#1A4D38] dark:text-[#62D39A]" aria-hidden="true" />
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Busca por apelido ou código
                 </p>
-                <p className="text-[11px] text-[#5C4C40] leading-relaxed">
+                <p className="text-[11px] text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                   Sem exibir e-mail nem dados privados da sua conta.
                 </p>
               </div>
-              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1">
-                <BookOpen className="w-4 h-4 text-[#1A4D38]" aria-hidden="true" />
-                <p className="text-xs font-bold text-[#231B15]">
+              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                <BookOpen className="w-4 h-4 text-[#1A4D38] dark:text-[#62D39A]" aria-hidden="true" />
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Estante livro a livro
                 </p>
-                <p className="text-[11px] text-[#5C4C40] leading-relaxed">
+                <p className="text-[11px] text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                   Só os livros marcados como compartilhados ficam visíveis.
                 </p>
               </div>
-              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1">
-                <Compass className="w-4 h-4 text-[#1A4D38]" aria-hidden="true" />
-                <p className="text-xs font-bold text-[#231B15]">
+              <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3.5 space-y-1 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                <Compass className="w-4 h-4 text-[#1A4D38] dark:text-[#62D39A]" aria-hidden="true" />
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Posição na trilha fora do clube
                 </p>
-                <p className="text-[11px] text-[#5C4C40] leading-relaxed">
+                <p className="text-[11px] text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                   Veja onde seus amigos estão nas 160 casas quando compartilharem.
                 </p>
               </div>
@@ -1048,7 +1048,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenClubs}
-                className="px-4 py-2.5 min-h-[44px] rounded-xl border-2 border-[#231B15]/30 bg-[#FAF5E8] text-[#231B15] text-xs font-bold hover:border-[#231B15] cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl border-2 border-[#231B15]/30 bg-[#FAF5E8] text-[#231B15] text-xs font-bold hover:border-[#231B15] cursor-pointer dark:border-[#8FA396]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
               >
                 Ver Clubes (Livro em Comum)
               </button>
@@ -1067,13 +1067,13 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       {/* Topo Minimalista Editorial — Adicionar + Atalho rápido de link + Privacidade (sem caixas abertas por padrão) */}
       <header
         data-testid="friends-header-bar"
-        className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#231B15]/14"
+        className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#231B15]/14 dark:border-[#8FA396]/25"
       >
         <div className="flex items-baseline gap-2 min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-[#231B15] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
             Amigos
           </h1>
-          <span className="text-xs font-semibold text-[#5C4C40] tabular-nums whitespace-nowrap">
+          <span className="text-xs font-semibold text-[#5C4C40] tabular-nums whitespace-nowrap dark:text-[#C9C0AE]">
             · {friendsList.length}{' '}
             {friendsList.length === 1 ? 'conectado' : 'conectados'}
           </span>
@@ -1090,8 +1090,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             onClick={() => togglePanel('search')}
             className={`min-h-[40px] min-w-[40px] px-2.5 rounded-xl border-2 text-xs font-extrabold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
               showSearchPanel
-                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15]'
-                : 'bg-[#F5CE52] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15] hover:bg-[#f2c43a]'
+                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] shadow-[0_2px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
+                : 'bg-[#F5CE52] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15] hover:bg-[#f2c43a] dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]'
             }`}
           >
             {showSearchPanel ? (
@@ -1106,12 +1106,12 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             aria-label="Copiar link de convite de amizade"
             title={ownFriendCode ? `Copiar link (${ownFriendCode})` : 'Copiar link de convite'}
             onClick={() => handleCopy('link')}
-            className="min-h-[40px] min-w-[40px] px-2.5 rounded-xl border border-[#231B15]/25 bg-[#F2EBD9] hover:border-[#231B15] text-[#231B15] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38]"
+            className="min-h-[40px] min-w-[40px] px-2.5 rounded-xl border border-[#231B15]/25 bg-[#F2EBD9] hover:border-[#231B15] text-[#231B15] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#F5EFE1]"
           >
             {copiedMode === 'link' ? (
-              <Check className="w-4 h-4 text-[#1A4D38] shrink-0" aria-hidden="true" />
+              <Check className="w-4 h-4 text-[#1A4D38] shrink-0 dark:text-[#62D39A]" aria-hidden="true" />
             ) : (
-              <Link2 className="w-4 h-4 text-[#1A4D38] shrink-0" aria-hidden="true" />
+              <Link2 className="w-4 h-4 text-[#1A4D38] shrink-0 dark:text-[#62D39A]" aria-hidden="true" />
             )}
             <span className="hidden md:inline">
               {copiedMode === 'link' ? 'Copiado' : 'Link'}
@@ -1128,8 +1128,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             onClick={() => togglePanel('privacy')}
             className={`min-h-[40px] min-w-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
               showPrivacyPanel
-                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15]'
-                : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15]'
+                ? 'bg-[#1A4D38] text-[#FAF5E8] border-[#231B15] dark:border-[#64766B]'
+                : 'bg-[#F2EBD9] text-[#231B15] border-[#231B15]/25 hover:border-[#231B15] dark:bg-[#212A25] dark:text-[#F5EFE1] dark:border-[#8FA396]/35'
             }`}
           >
             <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1143,7 +1143,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         data-testid="friends-view-tabs"
         role="tablist"
         aria-label="Alternar visualização da tela de Amigos"
-        className="inline-flex items-center gap-1 rounded-xl border border-[#231B15]/18 bg-[#F2EBD9] p-1"
+        className="inline-flex items-center gap-1 rounded-xl border border-[#231B15]/18 bg-[#F2EBD9] p-1 dark:border-[#8FA396]/25 dark:bg-[#212A25]"
       >
         {(
           [
@@ -1162,15 +1162,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               onClick={() => setActiveViewTab(tab.key)}
               className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
                 isActive
-                  ? 'bg-[#1A4D38] text-[#FAF5E8] shadow-[0_1px_0_#231B15]'
-                  : 'text-[#5C4C40] hover:text-[#231B15]'
+                  ? 'bg-[#1A4D38] text-[#FAF5E8] shadow-[0_1px_0_#231B15] dark:shadow-[0_1px_0_#080B09]'
+                  : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
               }`}
             >
               <span>{tab.label}</span>
               {tab.count !== null && tab.count > 0 && (
                 <span
                   className={`font-mono text-[10.5px] tabular-nums ${
-                    isActive ? 'text-[#F5CE52]' : 'text-[#7A6A5B]'
+                    isActive ? 'text-[#F5CE52]' : 'text-[#7A6A5B] dark:text-[#C9C0AE]'
                   }`}
                 >
                   {tab.count}
@@ -1186,7 +1186,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         <div
           id="friends-search-panel"
           data-testid="friends-search-panel"
-          className="rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] shadow-[0_3px_0_#231B15] p-3.5 space-y-3"
+          className="rounded-2xl border-2 border-[#231B15] bg-[#F2EBD9] shadow-[0_3px_0_#231B15] p-3.5 space-y-3 dark:border-[#64766B] dark:bg-[#212A25] dark:shadow-[0_3px_0_#080B09]"
         >
           <form
             onSubmit={handleSearchSubmit}
@@ -1195,14 +1195,14 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           >
             <label
               htmlFor="friends-search-input"
-              className="block text-xs font-bold text-[#231B15]"
+              className="block text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]"
             >
               Buscar por nome, apelido ou código de amigo
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search
-                  className="w-4 h-4 text-[#5C4C40] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#5C4C40] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#C9C0AE]"
                   aria-hidden="true"
                 />
                 <input
@@ -1213,7 +1213,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Ex.: Clara, Leo ou LD-XXXX-XXXX"
                   maxLength={120}
-                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-sm text-[#231B15] placeholder:text-[#5C4C40]/70 focus:outline-none focus:ring-2 focus:ring-[#1A4D38]"
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-sm text-[#231B15] placeholder:text-[#5C4C40]/70 focus:outline-none focus:ring-2 focus:ring-[#1A4D38] dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:placeholder:text-[#9F9584]"
                 />
               </div>
 
@@ -1235,7 +1235,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             {searchNotice && (
               <p
                 data-testid="friends-search-notice"
-                className="text-xs font-semibold text-[#5C4C40]"
+                className="text-xs font-semibold text-[#5C4C40] dark:text-[#C9C0AE]"
               >
                 {searchNotice}
               </p>
@@ -1245,9 +1245,9 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             {hasSearched && enrichedSearchResults.length > 0 && (
               <div
                 data-testid="friends-search-results"
-                className="pt-2 space-y-2 border-t border-[#231B15]/15"
+                className="pt-2 space-y-2 border-t border-[#231B15]/15 dark:border-[#8FA396]/25"
               >
-                <p className="text-[11px] font-bold text-[#5C4C40]">
+                <p className="text-[11px] font-bold text-[#5C4C40] dark:text-[#C9C0AE]">
                   Resultados ({enrichedSearchResults.length})
                 </p>
                 <div className="space-y-1.5">
@@ -1261,15 +1261,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       <div
                         key={result.uid}
                         data-testid={`friends-search-result-${result.uid}`}
-                        className="rounded-xl border border-[#231B15]/25 bg-[#FAF5E8] px-3 py-2 flex items-center justify-between gap-2.5"
+                        className="rounded-xl border border-[#231B15]/25 bg-[#FAF5E8] px-3 py-2 flex items-center justify-between gap-2.5 dark:border-[#8FA396]/35 dark:bg-[#1B221E]"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <PawnAvatar pawnId={result.pawnId} size="sm" />
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#231B15] truncate">
+                            <p className="text-sm font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
                               {result.nickname}
                             </p>
-                            <p className="text-[11px] text-[#5C4C40]">
+                            <p className="text-[11px] text-[#5C4C40] dark:text-[#C9C0AE]">
                               {result.matchedBy === 'friend_code'
                                 ? 'Encontrado pelo código'
                                 : 'Leitor no Lendora'}
@@ -1282,13 +1282,13 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setSelectedFriendUid(result.uid)}
-                              className="px-3 py-1.5 min-h-[38px] rounded-xl border-2 border-[#1A4D38] bg-[#FAF5E8] text-[#1A4D38] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                              className="px-3 py-1.5 min-h-[38px] rounded-xl border-2 border-[#1A4D38] bg-[#FAF5E8] text-[#1A4D38] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer dark:border-[#62D39A] dark:bg-[#1B221E] dark:text-[#62D39A]"
                             >
                               <UserCheck className="w-3.5 h-3.5" />
                               <span>Ver estante</span>
                             </button>
                           ) : result.relationStatus === 'outgoing_pending' ? (
-                            <span className="px-2.5 py-1 text-[#5C4C40] text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className="px-2.5 py-1 text-[#5C4C40] text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap dark:text-[#C9C0AE]">
                               <Clock className="w-3.5 h-3.5" />
                               <span>Pendente</span>
                             </span>
@@ -1331,15 +1331,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         <div
           id="friends-privacy-panel"
           data-testid="friends-privacy-panel"
-          className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] p-3.5 space-y-3"
+          className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] p-3.5 space-y-3 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-3 flex items-start justify-between gap-3 cursor-pointer">
+            <label className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-3 flex items-start justify-between gap-3 cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#212A25]/75">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#231B15]">
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Aparecer na busca por apelido
                 </p>
-                <p className="text-[11px] text-[#5C4C40] leading-relaxed mt-0.5">
+                <p className="text-[11px] text-[#5C4C40] leading-relaxed mt-0.5 dark:text-[#C9C0AE]">
                   Exibe apenas apelido e mascote. Se desativar, amigos ainda podem usar seu código direto.
                 </p>
               </div>
@@ -1357,12 +1357,12 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               />
             </label>
 
-            <label className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-3 flex items-start justify-between gap-3 cursor-pointer">
+            <label className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 p-3 flex items-start justify-between gap-3 cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#212A25]/75">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#231B15]">
+                <p className="text-xs font-bold text-[#231B15] dark:text-[#F5EFE1]">
                   Compartilhar posição na trilha
                 </p>
-                <p className="text-[11px] text-[#5C4C40] leading-relaxed mt-0.5">
+                <p className="text-[11px] text-[#5C4C40] leading-relaxed mt-0.5 dark:text-[#C9C0AE]">
                   Permite que amigos aceitos vejam sua casa atual no mapa mesmo fora de clubes.
                 </p>
               </div>
@@ -1381,10 +1381,10 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-[#5C4C40]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
             <span>
               Livros compartilhados com amigos e clubes:{' '}
-              <strong className="text-[#231B15] tabular-nums">
+              <strong className="text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                 {sharedBooksCount}
               </strong>{' '}
               (opt-in por livro).
@@ -1392,7 +1392,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             <button
               type="button"
               onClick={onOpenLibrary}
-              className="font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 cursor-pointer dark:text-[#62D39A]"
             >
               <Library className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Gerenciar na Estante</span>
@@ -1405,13 +1405,13 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       {incomingRequests.length > 0 && (
         <section
           data-testid="friends-incoming-requests"
-          className="rounded-2xl border-2 border-[#231B15] bg-[#FFF8E3] shadow-[0_3px_0_#231B15] p-3 sm:p-3.5 space-y-2"
+          className="rounded-2xl border-2 border-[#231B15] bg-[#FFF8E3] shadow-[0_3px_0_#231B15] p-3 sm:p-3.5 space-y-2 dark:border-[#64766B] dark:bg-[#312814] dark:shadow-[0_3px_0_#080B09]"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15]">
+            <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] dark:text-[#F5EFE1]">
               Convites recebidos ({incomingRequests.length})
             </h2>
-            <span className="text-[11px] font-medium text-[#5C4C40]">
+            <span className="text-[11px] font-medium text-[#5C4C40] dark:text-[#C9C0AE]">
               Aceite para conectar estantes e jornada
             </span>
           </div>
@@ -1425,15 +1425,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 <div
                   key={req.id}
                   data-testid={`friends-incoming-row-${req.id}`}
-                  className="rounded-xl border border-[#231B15]/30 bg-[#FAF5E8] px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="rounded-xl border border-[#231B15]/30 bg-[#FAF5E8] px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:border-[#8FA396]/35 dark:bg-[#1B221E]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <PawnAvatar pawnId={req.senderPawnId} size="sm" />
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#231B15] truncate">
+                      <p className="text-sm font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
                         {req.senderNickname}
                       </p>
-                      <p className="text-[11px] text-[#5C4C40]">
+                      <p className="text-[11px] text-[#5C4C40] dark:text-[#C9C0AE]">
                         Quer adicionar você no Lendora
                       </p>
                     </div>
@@ -1455,7 +1455,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       data-testid={`friends-reject-${req.id}`}
                       disabled={busy}
                       onClick={() => handleRejectRequest(req)}
-                      className="flex-1 sm:flex-initial px-3 py-1.5 min-h-[38px] rounded-xl border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[#231B15] text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-55"
+                      className="flex-1 sm:flex-initial px-3 py-1.5 min-h-[38px] rounded-xl border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[#231B15] text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-55 dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#F5EFE1]"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Recusar</span>
@@ -1472,7 +1472,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       {activeViewTab === 'friends' && (
       <section
         data-testid="friends-list-section"
-        className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] p-3.5 sm:p-4"
+        className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] p-3.5 sm:p-4 dark:border-[#64766B] dark:bg-[#1B221E] dark:shadow-[0_3px_0_#080B09]"
       >
         <button
           type="button"
@@ -1481,19 +1481,19 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           aria-controls="friends-list-content"
           onClick={() => setFriendsListExpanded((prev) => !prev)}
           className={`w-full flex items-center justify-between gap-2 text-left cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D38] ${
-            friendsListExpanded ? 'pb-2.5 border-b border-[#231B15]/12' : ''
+            friendsListExpanded ? 'pb-2.5 border-b border-[#231B15]/12 dark:border-[#8FA396]/25' : ''
           }`}
         >
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#231B15]">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#231B15] dark:text-[#F5EFE1]">
               Meus amigos ({friendsList.length})
             </h2>
-            <span className="text-[11px] text-[#5C4C40]">
+            <span className="text-[11px] text-[#5C4C40] dark:text-[#C9C0AE]">
               Estante compartilhada e trilha
             </span>
           </div>
           <span
-            className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center shrink-0"
+            className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center shrink-0 dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#62D39A]"
             aria-hidden="true"
           >
             {friendsListExpanded ? (
@@ -1509,17 +1509,17 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
         {friendsList.length === 0 ? (
           <div
             data-testid="friends-empty-state"
-            className="rounded-xl border border-dashed border-[#231B15]/25 bg-[#F2EBD9]/55 p-5 text-center space-y-2.5"
+            className="rounded-xl border border-dashed border-[#231B15]/25 bg-[#F2EBD9]/55 p-5 text-center space-y-2.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]/55"
           >
             <Users
-              className="w-6 h-6 text-[#1A4D38] mx-auto"
+              className="w-6 h-6 text-[#1A4D38] mx-auto dark:text-[#62D39A]"
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <p className="font-display text-sm sm:text-base font-bold text-[#231B15]">
+              <p className="font-display text-sm sm:text-base font-bold text-[#231B15] dark:text-[#F5EFE1]">
                 Sua roda de amigos ainda está começando
               </p>
-              <p className="text-xs text-[#5C4C40] max-w-md mx-auto leading-relaxed">
+              <p className="text-xs text-[#5C4C40] max-w-md mx-auto leading-relaxed dark:text-[#C9C0AE]">
                 Encontre leitores pelo apelido ou compartilhe seu link para visitar estantes e acompanhar a jornada juntos.
               </p>
             </div>
@@ -1535,7 +1535,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopy('link')}
-                className="px-3.5 py-2 min-h-[40px] rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 min-h-[40px] rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer dark:border-[#231B15]"
               >
                 <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Copiar link</span>
@@ -1556,7 +1556,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 <article
                   key={friend.pairId}
                   data-testid={`friend-card-${friend.friendUid}`}
-                  className="rounded-xl border border-[#231B15]/25 bg-[#F2EBD9]/70 px-3 py-2.5 flex items-center justify-between gap-2.5"
+                  className="rounded-xl border border-[#231B15]/25 bg-[#F2EBD9]/70 px-3 py-2.5 flex items-center justify-between gap-2.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]/70"
                 >
                   <button
                     type="button"
@@ -1565,15 +1565,15 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   >
                     <PawnAvatar pawnId={friend.pawnId} size="sm" />
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate group-hover:text-[#1A4D38] transition-colors leading-tight">
+                      <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#231B15] truncate group-hover:text-[#1A4D38] transition-colors leading-tight dark:text-[#F5EFE1]">
                         {friend.nickname}
                       </h3>
                       {sharedPos && territory ? (
-                        <p className="text-[11px] text-[#1A4D38] font-semibold truncate mt-0.5 tabular-nums">
+                        <p className="text-[11px] text-[#1A4D38] font-semibold truncate mt-0.5 tabular-nums dark:text-[#62D39A]">
                           Casa {sharedPos.currentTile} · {territory.name}
                         </p>
                       ) : (
-                        <p className="text-[11px] text-[#5C4C40] truncate mt-0.5">
+                        <p className="text-[11px] text-[#5C4C40] truncate mt-0.5 dark:text-[#C9C0AE]">
                           Trilha privada
                         </p>
                       )}
@@ -1587,7 +1587,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       aria-label={`Ver estante de ${friend.nickname}`}
                       title={`Ver estante de ${friend.nickname}`}
                       onClick={() => setSelectedFriendUid(friend.friendUid)}
-                      className="min-h-[36px] min-w-[36px] px-2 rounded-xl bg-[#1A4D38] hover:bg-[#143d2c] text-[#FAF5E8] border border-[#231B15] inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors"
+                      className="min-h-[36px] min-w-[36px] px-2 rounded-xl bg-[#1A4D38] hover:bg-[#143d2c] text-[#FAF5E8] border border-[#231B15] inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors dark:border-[#64766B]"
                     >
                       <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </button>
@@ -1600,7 +1600,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                         onClick={() =>
                           onViewFriendOnBoard(sharedPos.currentTile)
                         }
-                        className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] border border-[#231B15] text-[11.5px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+                        className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] border border-[#231B15] text-[11.5px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors dark:border-[#231B15]"
                       >
                         <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span className="hidden sm:inline">Ver na trilha</span>
@@ -1627,7 +1627,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           {visibleReactionNotifications.length > 0 && (
             <div
               data-testid="friends-received-reactions"
-              className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3 space-y-2"
+              className="rounded-2xl border-2 border-[#231B15] bg-[#FFFDF6] shadow-[0_3px_0_#231B15] p-3 space-y-2 dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09]"
             >
               <div className="flex items-center justify-between gap-2">
                 <button
@@ -1637,16 +1637,16 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
                   className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
                 >
-                  <span className="w-6 h-6 rounded-lg border border-[#231B15]/25 bg-[#FEE2E2] text-[#B91C1C] inline-flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg border border-[#231B15]/25 bg-[#FEE2E2] text-[#B91C1C] inline-flex items-center justify-center shrink-0 dark:border-[#8FA396]/35 dark:bg-[#381B1B] dark:text-[#FF8A7A]">
                     <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   </span>
                   <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                    <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight">
+                    <h2 className="font-display text-sm sm:text-base font-bold text-[#231B15] leading-tight dark:text-[#F5EFE1]">
                       Reações
                     </h2>
                     <span
                       data-testid="friends-received-reactions-unread"
-                      className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums"
+                      className="px-1.5 py-0.5 rounded-md bg-[#F5CE52] border border-[#231B15] text-[10px] font-extrabold text-[#231B15] tabular-nums dark:border-[#231B15]"
                     >
                       {effectiveUnreadReactionsCount}{' '}
                       {effectiveUnreadReactionsCount === 1 ? 'nova' : 'novas'}
@@ -1661,7 +1661,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       data-testid="friends-mark-reactions-seen"
                       aria-label="Marcar todas as reações como vistas"
                       onClick={onMarkReactionsSeen}
-                      className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                      className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[#231B15]/30 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#62D39A]"
                     >
                       Vistas
                     </button>
@@ -1674,7 +1674,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                         : 'Expandir reações'
                     }
                     onClick={() => setReceivedReactionsExpanded((prev) => !prev)}
-                    className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer"
+                    className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#62D39A]"
                   >
                     {receivedReactionsExpanded ? (
                       <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -1686,7 +1686,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               </div>
 
               {receivedReactionsExpanded && (
-                <div className="space-y-1.5 pt-1.5 border-t border-[#231B15]/10">
+                <div className="space-y-1.5 pt-1.5 border-t border-[#231B15]/10 dark:border-[#8FA396]/25">
                   {(showAllReceivedReactions
                     ? visibleReactionNotifications
                     : visibleReactionNotifications.slice(0, 4)
@@ -1710,7 +1710,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       <div
                         key={reaction.id}
                         data-testid={`received-reaction-row-${reaction.id}`}
-                        className="rounded-xl border border-[#231B15]/14 bg-[#FAF5E8] px-2.5 py-1.5 flex items-center justify-between gap-2"
+                        className="rounded-xl border border-[#231B15]/14 bg-[#FAF5E8] px-2.5 py-1.5 flex items-center justify-between gap-2 dark:border-[#8FA396]/25 dark:bg-[#1B221E]"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <PawnAvatar
@@ -1718,16 +1718,16 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                             outlineColor={reaction.reactorColorHex ?? undefined}
                             size="sm"
                           />
-                          <p className="text-xs sm:text-[13px] text-[#231B15] leading-snug min-w-0 flex-1">
+                          <p className="text-xs sm:text-[13px] text-[#231B15] leading-snug min-w-0 flex-1 dark:text-[#F5EFE1]">
                             <strong className="font-bold">
                               {reaction.reactorNickname}
                             </strong>{' '}
                             {actionText}{' '}
-                            <span className="font-semibold text-[#1A4D38]">
+                            <span className="font-semibold text-[#1A4D38] dark:text-[#62D39A]">
                               &ldquo;{shortTargetTitle}&rdquo;
                             </span>
                             {relTime && (
-                              <span className="text-[11px] font-medium text-[#7A6A5B] tabular-nums">
+                              <span className="text-[11px] font-medium text-[#7A6A5B] tabular-nums dark:text-[#C9C0AE]">
                                 {' '}· {relTime}
                               </span>
                             )}
@@ -1745,7 +1745,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                                   onOpenLibrary();
                                 }
                               }}
-                              className="min-h-[30px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer"
+                              className="min-h-[30px] px-2 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#231B15] text-[11px] font-bold text-[#1A4D38] whitespace-nowrap cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#62D39A]"
                             >
                               Ver livro
                             </button>
@@ -1757,7 +1757,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                               aria-label="Marcar reação como vista"
                               title="Marcar como vista"
                               onClick={() => onDismissReaction(reaction.id)}
-                              className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#1A4D38] hover:bg-[#1A4D38] hover:text-[#FAF5E8] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer transition-colors"
+                              className="w-7 h-7 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:border-[#1A4D38] hover:bg-[#1A4D38] hover:text-[#FAF5E8] text-[#1A4D38] inline-flex items-center justify-center cursor-pointer transition-colors dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#62D39A]"
                             >
                               <Check className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -1773,7 +1773,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                       onClick={() =>
                         setShowAllReceivedReactions((prev) => !prev)
                       }
-                      className="w-full py-1 text-center text-[11.5px] font-bold text-[#1A4D38] hover:underline cursor-pointer"
+                      className="w-full py-1 text-center text-[11.5px] font-bold text-[#1A4D38] hover:underline cursor-pointer dark:text-[#62D39A]"
                     >
                       {showAllReceivedReactions
                         ? 'Mostrar menos'
@@ -1785,14 +1785,14 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             </div>
           )}
 
-          <div className="flex items-baseline justify-between gap-2 pb-1.5 border-b border-[#231B15]/14">
+          <div className="flex items-baseline justify-between gap-2 pb-1.5 border-b border-[#231B15]/14 dark:border-[#8FA396]/25">
             <div className="flex items-center gap-1.5 min-w-0">
-              <Activity className="w-4 h-4 text-[#1A4D38] shrink-0" aria-hidden="true" />
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#231B15]">
+              <Activity className="w-4 h-4 text-[#1A4D38] shrink-0 dark:text-[#62D39A]" aria-hidden="true" />
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#231B15] dark:text-[#F5EFE1]">
                 Feed de Amigos
               </h2>
             </div>
-            <span className="text-[11px] font-medium text-[#5C4C40] tabular-nums">
+            <span className="text-[11px] font-medium text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
               {activityFeed.length > 0
                 ? `${activityFeed.length} ${activityFeed.length === 1 ? 'novidade' : 'novidades'}`
                 : 'Atividades recentes'}
@@ -1802,9 +1802,9 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           {activityFeed.length === 0 ? (
             <div
               data-testid="friends-feed-empty"
-              className="rounded-2xl border border-dashed border-[#231B15]/22 bg-[#F2EBD9]/55 px-4 py-5 text-center"
+              className="rounded-2xl border border-dashed border-[#231B15]/22 bg-[#F2EBD9]/55 px-4 py-5 text-center dark:border-[#8FA396]/35 dark:bg-[#212A25]/55"
             >
-              <p className="text-xs font-medium text-[#5C4C40]">
+              <p className="text-xs font-medium text-[#5C4C40] dark:text-[#C9C0AE]">
                 Avanços na trilha, livros compartilhados com amigos e clubes e novas conexões aparecerão aqui.
               </p>
             </div>
@@ -1843,10 +1843,10 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       {activeViewTab !== 'feed' && outgoingRequests.length > 0 && (
         <section
           data-testid="friends-outgoing-requests"
-          className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 px-3.5 py-2.5 space-y-2"
+          className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/75 px-3.5 py-2.5 space-y-2 dark:border-[#8FA396]/25 dark:bg-[#212A25]/75"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-bold text-[#5C4C40] tabular-nums">
+            <h2 className="text-xs font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
               Convites enviados ({outgoingRequests.length})
             </h2>
             {hiddenOutgoingCount > 0 && (
@@ -1855,7 +1855,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                 data-testid="friends-outgoing-toggle"
                 aria-expanded={outgoingExpanded}
                 onClick={() => setOutgoingExpanded((prev) => !prev)}
-                className="min-h-[30px] px-2 text-[11px] font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                className="min-h-[30px] px-2 text-[11px] font-bold text-[#1A4D38] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer dark:text-[#62D39A]"
               >
                 {outgoingExpanded ? (
                   <>
@@ -1872,7 +1872,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
             )}
           </div>
 
-          <div className="divide-y divide-[#231B15]/10">
+          <div className="divide-y divide-[#231B15]/10 dark:divide-[#8FA396]/25">
             {visibleOutgoingRequests.map((req) => (
               <div
                 key={req.id}
@@ -1880,9 +1880,9 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <PawnAvatar pawnId={req.recipientPawnId} size="sm" />
-                  <p className="text-xs font-bold text-[#231B15] truncate">
+                  <p className="text-xs font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
                     {req.recipientNickname}
-                    <span className="font-medium text-[#5C4C40]">
+                    <span className="font-medium text-[#5C4C40] dark:text-[#C9C0AE]">
                       {' '}· Aguardando
                     </span>
                   </p>
@@ -1893,7 +1893,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   data-testid={`friends-cancel-${req.id}`}
                   disabled={busyActionId === `cancel:${req.id}`}
                   onClick={() => handleCancelRequest(req)}
-                  className="px-2.5 py-1 min-h-[32px] rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] hover:border-[#231B15] text-[#231B15] text-[11px] font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 min-h-[32px] rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] hover:border-[#231B15] text-[#231B15] text-[11px] font-bold whitespace-nowrap cursor-pointer disabled:opacity-50 dark:border-[#8FA396]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                 >
                   Cancelar
                 </button>

@@ -76,13 +76,13 @@ export const BookStarRating: React.FC<BookStarRatingProps> = ({
                   compact ? 'min-w-[38px] min-h-[38px]' : 'min-w-[42px] min-h-[42px]'
                 } rounded-lg border-2 flex items-center justify-center transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] disabled:opacity-50 disabled:cursor-not-allowed ${
                   filled
-                    ? 'bg-[#fff4cc] border-[#231915] text-[#d98a00] hover:-translate-y-0.5'
-                    : 'bg-[#fdf9ef] border-[#231915]/30 text-[#8b735f] hover:border-[#231915] hover:text-[#d98a00]'
+                    ? 'bg-[#fff4cc] border-[#231915] text-[#d98a00] hover:-translate-y-0.5 dark:bg-[#312814] dark:border-[#64766B]'
+                    : 'bg-[#fdf9ef] border-[#231915]/30 text-[#8b735f] hover:border-[#231915] hover:text-[#d98a00] dark:bg-[#1E2621] dark:border-[#8FA396]/35'
                 }`}
               >
                 <Star
                   className={`${compact ? 'w-4 h-4' : 'w-5 h-5'} ${
-                    filled ? 'fill-[#e5a00d] text-[#231915]' : 'text-current'
+                    filled ? 'fill-[#e5a00d] text-[#231915] dark:text-[#F5EFE1]' : 'text-current'
                   }`}
                   aria-hidden="true"
                 />
@@ -95,7 +95,7 @@ export const BookStarRating: React.FC<BookStarRatingProps> = ({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="min-h-[38px] px-2.5 py-1 rounded-lg border border-[#231915]/35 bg-[#fdf9ef] hover:bg-[#ebdcb9] text-xs font-bold text-[#554238] hover:text-[#231915] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628]"
+            className="min-h-[38px] px-2.5 py-1 rounded-lg border border-[#231915]/35 bg-[#fdf9ef] hover:bg-[#ebdcb9] text-xs font-bold text-[#554238] hover:text-[#231915] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] dark:border-[#8FA396]/35 dark:bg-[#1E2621] dark:hover:bg-[#324038] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Limpar</span>
@@ -103,10 +103,10 @@ export const BookStarRating: React.FC<BookStarRatingProps> = ({
         )}
       </div>
 
-      <p className="text-xs text-[#554238]">
+      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
         {value !== null ? (
           <>
-            <strong className="text-[#231915] tabular-nums">{value} de 5 estrelas</strong>
+            <strong className="text-[#231915] tabular-nums dark:text-[#F5EFE1]">{value} de 5 estrelas</strong>
             <span aria-hidden="true"> · </span>
             <span>Registro pessoal (não gera casas ou troféus)</span>
           </>

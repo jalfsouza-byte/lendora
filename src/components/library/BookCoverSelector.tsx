@@ -148,11 +148,11 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
     : null;
 
   return (
-    <div className="rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] p-3.5 sm:p-4 space-y-3">
+    <div className="rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] p-3.5 sm:p-4 space-y-3 dark:border-[#8FA396]/35 dark:bg-[#1E2621]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#231915]">
-          <ImageIcon className="w-4 h-4 text-[#1f56d6]" aria-hidden="true" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#231915] dark:text-[#F5EFE1]">
+          <ImageIcon className="w-4 h-4 text-[#1f56d6] dark:text-[#82B7FF]" aria-hidden="true" />
           <span>Capa do livro (opcional)</span>
         </div>
 
@@ -161,7 +161,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
             type="button"
             disabled={disabled}
             onClick={handleClearCover}
-            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#231915]/30 bg-white hover:bg-[#ebdcb9] text-xs font-bold text-[#554238] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50"
+            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#231915]/30 bg-white hover:bg-[#ebdcb9] text-xs font-bold text-[#554238] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50 dark:border-[#8FA396]/35 dark:bg-[#232C27] dark:hover:bg-[#324038] dark:text-[#C9C0AE]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Usar capa padrão</span>
@@ -174,7 +174,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1 min-w-0">
             <Search
-              className="w-4 h-4 text-[#7a6452] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#7a6452] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#C9C0AE]"
               aria-hidden="true"
             />
             <input
@@ -195,14 +195,14 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
                   : 'Buscar por título, autor ou ISBN...'
               }
               aria-label="Buscar capa por título, autor ou ISBN"
-              className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-xl bg-white border-2 border-[#231915]/25 focus:border-[#231915] focus:outline-none text-xs sm:text-sm text-[#231915] placeholder:text-[#8a7560]"
+              className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-xl bg-white border-2 border-[#231915]/25 focus:border-[#231915] focus:outline-none text-xs sm:text-sm text-[#231915] placeholder:text-[#8a7560] dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1] dark:placeholder:text-[#9F9584]"
             />
             {quickQuery && (
               <button
                 type="button"
                 onClick={() => setQuickQuery('')}
                 aria-label="Limpar termo de busca de capa"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#6b5645] hover:text-[#231915] hover:bg-[#efe1c2] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#6b5645] hover:text-[#231915] hover:bg-[#efe1c2] cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -213,7 +213,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
             type="button"
             disabled={disabled || searching}
             onClick={() => void handleRunCoverSearch()}
-            className="min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231915] bg-[#f8d35c] hover:bg-[#f2c438] text-[#231915] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_2px_0_#231915] cursor-pointer whitespace-nowrap disabled:opacity-60"
+            className="min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#231915] bg-[#f8d35c] hover:bg-[#f2c438] text-[#231915] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_2px_0_#231915] cursor-pointer whitespace-nowrap disabled:opacity-60 dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]"
           >
             {searching ? (
               <>
@@ -240,13 +240,13 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
           role={searchNotice.tone === 'error' ? 'alert' : 'status'}
           className={`p-2.5 rounded-lg border text-xs font-semibold flex items-start gap-2 ${
             searchNotice.tone === 'error'
-              ? 'border-[#d63628]/45 bg-[#fef2f2] text-[#991b1b]'
-              : 'border-[#231915]/20 bg-[#f9f1de] text-[#554238]'
+              ? 'border-[#d63628]/45 bg-[#fef2f2] text-[#991b1b] dark:bg-[#381B1B] dark:text-[#FF8A7A]'
+              : 'border-[#231915]/20 bg-[#f9f1de] text-[#554238] dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#C9C0AE]'
           }`}
         >
           <AlertTriangle
             className={`w-4 h-4 shrink-0 mt-0.5 ${
-              searchNotice.tone === 'error' ? 'text-[#d63628]' : 'text-[#b45309]'
+              searchNotice.tone === 'error' ? 'text-[#d63628] dark:text-[#FF8A7A]' : 'text-[#b45309] dark:text-[#F7D463]'
             }`}
             aria-hidden="true"
           />
@@ -267,7 +267,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
                 setSuggestions([]);
                 setSearchNotice(null);
               }}
-              className="text-[11px] font-bold text-[#6b5645] hover:text-[#231915] cursor-pointer"
+              className="text-[11px] font-bold text-[#6b5645] hover:text-[#231915] cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
             >
               Ocultar sugestões
             </button>
@@ -285,11 +285,11 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
                   aria-pressed={isSelected}
                   className={`group text-left p-2 rounded-xl border-2 transition-all cursor-pointer flex flex-col gap-1.5 ${
                     isSelected
-                      ? 'border-[#187a4e] bg-[#ecfdf5] shadow-[0_2px_0_#187a4e]'
-                      : 'border-[#231915]/20 bg-white hover:border-[#231915] hover:bg-[#f9f1de]/60'
+                      ? 'border-[#187a4e] bg-[#ecfdf5] shadow-[0_2px_0_#187a4e] dark:border-[#62D39A] dark:bg-[#163326]'
+                      : 'border-[#231915]/20 bg-white hover:border-[#231915] hover:bg-[#f9f1de]/60 dark:border-[#8FA396]/25 dark:bg-[#232C27] dark:hover:bg-[#2B3630]'
                   }`}
                 >
-                  <div className="relative w-full aspect-[2/3] rounded-md overflow-hidden border border-[#231915]/30 bg-[#3b2016]">
+                  <div className="relative w-full aspect-[2/3] rounded-md overflow-hidden border border-[#231915]/30 bg-[#3b2016] dark:border-[#8FA396]/35">
                     <img
                       src={item.coverUrl}
                       alt={`Sugestão de capa: ${item.title}`}
@@ -311,13 +311,13 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
                   </div>
 
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-[11px] font-bold text-[#231915] line-clamp-2 leading-tight">
+                    <p className="text-[11px] font-bold text-[#231915] line-clamp-2 leading-tight dark:text-[#F5EFE1]">
                       {item.title}
                     </p>
                     <p className="text-[10px] font-medium text-[#5b483a] truncate">
                       {item.author}
                     </p>
-                    <p className="text-[9px] font-semibold text-[#7a6452] truncate">
+                    <p className="text-[9px] font-semibold text-[#7a6452] truncate dark:text-[#C9C0AE]">
                       {SOURCE_LABELS[item.source]}
                       {item.publishedYear ? ` · ${item.publishedYear}` : ''}
                     </p>
@@ -330,7 +330,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
       )}
 
       {/* Manual HTTPS URL Fallback */}
-      <div className="pt-2 border-t border-[#231915]/15 space-y-2">
+      <div className="pt-2 border-t border-[#231915]/15 space-y-2 dark:border-[#8FA396]/25">
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={inputId}
@@ -342,7 +342,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
             <button
               type="button"
               onClick={() => setShowManualUrl((v) => !v)}
-              className="text-[11px] font-bold text-[#1f56d6] hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-[#1f56d6] hover:underline cursor-pointer dark:text-[#82B7FF]"
             >
               {showManualUrl ? 'Recolher campo manual' : 'Colar URL manualmente'}
             </button>
@@ -361,7 +361,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
               onResetPreviewStatus?.();
             }}
             placeholder="https://exemplo.com/capa-do-livro.jpg"
-            className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white border-2 border-[#231915]/25 focus:border-[#231915] focus:outline-none text-xs sm:text-sm text-[#231915]"
+            className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white border-2 border-[#231915]/25 focus:border-[#231915] focus:outline-none text-xs sm:text-sm text-[#231915] dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
           />
         )}
 
@@ -386,7 +386,7 @@ export const BookCoverSelector: React.FC<BookCoverSelectorProps> = ({
             </p>
           )}
 
-        <p className="text-[11px] text-[#6b5645] leading-snug">
+        <p className="text-[11px] text-[#6b5645] leading-snug dark:text-[#C9C0AE]">
           Aceita apenas links <strong>https://</strong> (até {MAX_BOOK_COVER_URL_LENGTH} caracteres, sem Base64). Deixe vazio para usar a encadernação ilustrada de Lendora.
         </p>
       </div>

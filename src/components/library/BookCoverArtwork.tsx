@@ -135,7 +135,7 @@ export const BookCoverArtwork: React.FC<BookCoverArtworkProps> = ({
     <div className={`relative aspect-[2/3] select-none ${className}`}>
       {/* Main Book Cover Body */}
       <div
-        className={`relative w-full h-full overflow-hidden ${sizeConfig.radius} ${sizeConfig.border} border-[#231B15] ${
+        className={`relative w-full h-full overflow-hidden ${sizeConfig.radius} ${sizeConfig.border} border-[#231B15] dark:border-[#64766B] ${
           hasCustomImage
             ? 'bg-[#E9E0CC] shadow-[0_3px_0_rgba(35,27,21,0.22),0_8px_16px_rgba(35,27,21,0.10)]'
             : 'bg-[#145338] shadow-[0_3px_0_rgba(35,27,21,0.24),0_8px_16px_rgba(35,27,21,0.12)]'
@@ -178,7 +178,7 @@ export const BookCoverArtwork: React.FC<BookCoverArtworkProps> = ({
             {/* Hardcover spine ridge */}
             <div
               aria-hidden="true"
-              className={`absolute inset-y-0 left-0 ${sizeConfig.spineWidth} border-r border-[#231B15]/35`}
+              className={`absolute inset-y-0 left-0 ${sizeConfig.spineWidth} border-r border-[#231B15]/35 dark:border-[#8FA396]/35`}
               style={{
                 background: `linear-gradient(90deg, ${palette.spineHex} 0%, rgba(255,255,255,0.16) 65%, rgba(0,0,0,0.18) 100%)`,
               }}
@@ -257,7 +257,7 @@ export const BookCoverArtwork: React.FC<BookCoverArtworkProps> = ({
             {book.status === 'reading' && (
               <div
                 title="Lendo agora"
-                className="absolute top-0 right-2.5 w-5 h-6 bg-[#D63B27] border-x border-b border-[#231B15]/70 rounded-b-sm flex items-center justify-center text-[#FAF5E8] shadow-sm"
+                className="absolute top-0 right-2.5 w-5 h-6 bg-[#D63B27] border-x border-b border-[#231B15]/70 rounded-b-sm flex items-center justify-center text-[#FAF5E8] shadow-sm dark:border-[#8FA396]/50"
               >
                 <Bookmark className="w-3 h-3 fill-current" aria-hidden="true" />
               </div>
@@ -273,7 +273,7 @@ export const BookCoverArtwork: React.FC<BookCoverArtworkProps> = ({
             {book.status === 'paused' && (
               <div
                 title="Leitura pausada"
-                className="absolute top-2 right-2 w-5 h-5 rounded-md bg-[#FAF5E8]/92 border border-[#231B15]/30 flex items-center justify-center text-[#5C4C40] shadow-sm"
+                className="absolute top-2 right-2 w-5 h-5 rounded-md bg-[#FAF5E8]/92 border border-[#231B15]/30 flex items-center justify-center text-[#5C4C40] shadow-sm dark:bg-[#1B221E]/92 dark:border-[#8FA396]/35 dark:text-[#C9C0AE]"
               >
                 <Pause className="w-3 h-3" aria-hidden="true" />
               </div>

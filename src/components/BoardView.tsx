@@ -543,12 +543,12 @@ export const BoardView: React.FC<BoardViewProps> = ({
       <div
         role="region"
         aria-label="Modo Leitura ativo"
-        className={`collectible-card rounded-2xl overflow-hidden bg-[#fdf9ef] border-[3px] border-[#231915] shadow-[0_8px_0_#231915] ${
+        className={`collectible-card rounded-2xl overflow-hidden bg-[#fdf9ef] border-[3px] border-[#231915] shadow-[0_8px_0_#231915] dark:bg-[#1E2621] dark:border-[#64766B] dark:shadow-[0_8px_0_#080B09] ${
           compactMobile ? 'w-full' : 'w-[300px] xl:w-[325px]'
         }`}
       >
         <div
-          className="px-4 py-2 border-b-2 border-[#231915] flex items-center justify-between gap-2 text-[#fdf9ef]"
+          className="px-4 py-2 border-b-2 border-[#231915] flex items-center justify-between gap-2 text-[#fdf9ef] dark:border-[#64766B]"
           style={{ backgroundColor: categoryMeta?.color ?? '#1f56d6' }}
         >
           <span className="flex items-center gap-1.5 text-[11px] font-bold truncate">
@@ -566,25 +566,25 @@ export const BoardView: React.FC<BoardViewProps> = ({
 
         <div className="p-4 text-center space-y-2.5">
           <div>
-            <h2 className="font-display font-bold text-base sm:text-lg text-[#231915] leading-tight">
+            <h2 className="font-display font-bold text-base sm:text-lg text-[#231915] leading-tight dark:text-[#F5EFE1]">
               {activeMission.title}
             </h2>
-            <p className="text-xs font-semibold text-[#1f56d6] truncate mt-0.5">
+            <p className="text-xs font-semibold text-[#1f56d6] truncate mt-0.5 dark:text-[#82B7FF]">
               {missionBook ? `Livro: ${missionBook.title}` : 'Leitura avulsa'}
             </p>
           </div>
 
-          <div className="py-2 px-3 rounded-xl border-2 border-[#231915] bg-[#f9f1de] shadow-inner">
+          <div className="py-2 px-3 rounded-xl border-2 border-[#231915] bg-[#f9f1de] shadow-inner dark:border-[#64766B] dark:bg-[#212A25]">
             <p
               className={`font-mono font-bold tabular-nums tracking-tight leading-none ${
                 compactMobile ? 'text-4xl' : 'text-3xl xl:text-4xl'
-              } ${isMissionTimerFinished ? 'text-[#187a4e]' : 'text-[#231915]'}`}
+              } ${isMissionTimerFinished ? 'text-[#187a4e] dark:text-[#62D39A]' : 'text-[#231915] dark:text-[#F5EFE1]'}`}
             >
               {formattedTimer ?? '00:00'}
             </p>
           </div>
 
-          <p className="text-[11px] font-semibold text-[#554238] leading-snug">
+          <p className="text-[11px] font-semibold text-[#554238] leading-snug dark:text-[#C9C0AE]">
             Modo Leitura ativo — sua aventura continua quando a sessão terminar ou for pausada
           </p>
 
@@ -618,7 +618,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmEarlyStop(true)}
-                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#d63628] bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#d63628] bg-[#fdf9ef] text-[#d63628] hover:bg-[#d63628] hover:text-[#fdf9ef] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer dark:border-[#FF8A7A] dark:bg-[#1E2621] dark:text-[#FF8A7A]"
                 >
                   <StopCircle className="w-3.5 h-3.5" />
                   <span>Interromper</span>
@@ -634,7 +634,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 aria-label={
                   profile.soundEnabled ? 'Silenciar efeitos' : 'Ativar sons'
                 }
-                className="min-w-[40px] min-h-[42px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[42px] rounded-xl border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 {profile.soundEnabled ? (
                   <Volume2 className="w-4 h-4" />
@@ -660,12 +660,12 @@ export const BoardView: React.FC<BoardViewProps> = ({
           )}
 
           {/* Mobile / Tablet Zoom, Focus & Quick Roulette Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden bg-[#fdf9ef] border-2 border-[#231915] rounded-xl px-3 py-2 shadow-[0_3px_0_#231915]">
-            <div className="text-xs font-bold text-[#231915] tabular-nums min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden bg-[#fdf9ef] border-2 border-[#231915] rounded-xl px-3 py-2 shadow-[0_3px_0_#231915] dark:bg-[#1E2621] dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09]">
+            <div className="text-xs font-bold text-[#231915] tabular-nums min-w-0 dark:text-[#F5EFE1]">
               <span>
                 Casa {displayedTile}/40 · Volta {board.lapsCompleted + 1}
               </span>
-              <span className="block text-[11px] font-semibold text-[#554238] truncate">
+              <span className="block text-[11px] font-semibold text-[#554238] truncate dark:text-[#C9C0AE]">
                 {currentTerritory.name}
               </span>
             </div>
@@ -676,7 +676,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   setZoom((z) => Math.max(0.45, Number((z - 0.15).toFixed(2))))
                 }
                 aria-label="Diminuir zoom do tabuleiro"
-                className="min-w-[40px] min-h-[40px] rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
@@ -686,14 +686,14 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   setZoom((z) => Math.min(1.2, Number((z + 0.15).toFixed(2))))
                 }
                 aria-label="Aumentar zoom do tabuleiro"
-                className="min-w-[40px] min-h-[40px] rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-[#231915] flex items-center justify-center cursor-pointer dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => centerOnPawn()}
-                className="min-h-[40px] px-2.5 py-1.5 rounded-lg border-2 border-[#231915] bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="min-h-[40px] px-2.5 py-1.5 rounded-lg border-2 border-[#231915] bg-[#f8d35c] text-[#231915] text-xs font-bold flex items-center gap-1 cursor-pointer dark:border-[#231B15]"
               >
                 <Crosshair className="w-3.5 h-3.5" />
                 <span>Focar</span>
@@ -704,7 +704,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   onClick={() =>
                     onNavigate(activeMission ? 'timer' : 'roulette')
                   }
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] text-xs font-bold flex items-center gap-1 cursor-pointer dark:border-[#64766B]"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
                   <span>{activeMission ? 'Timer' : 'Roleta'}</span>
@@ -718,7 +718,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
             {/* Scrollable & Zoomable Board Surface */}
             <div
               ref={scrollContainerRef}
-              className="relative overflow-auto rounded-xl border-2 border-[#231915] bg-[#f9f1de] max-h-[70vh] lg:max-h-none lg:overflow-visible"
+              className="relative overflow-auto rounded-xl border-2 border-[#231915] bg-[#f9f1de] max-h-[70vh] lg:max-h-none lg:overflow-visible dark:border-[#64766B] dark:bg-[#212A25]"
             >
               {/* Responsive scaling wrapper */}
               <div
@@ -1085,10 +1085,10 @@ export const BoardView: React.FC<BoardViewProps> = ({
                         <circle cx="42" cy="12" r="2.8" fill="#d63628" stroke="#231915" strokeWidth="1.2" />
                       </svg>
                       <span
-                        className={`absolute -top-1 -right-2 px-1.5 py-0.5 rounded-full border-2 border-[#231915] font-mono text-[10px] font-bold tabular-nums shadow-[0_2px_0_#231915] ${
+                        className={`absolute -top-1 -right-2 px-1.5 py-0.5 rounded-full border-2 border-[#231915] font-mono text-[10px] font-bold tabular-nums shadow-[0_2px_0_#231915] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09] ${
                           poiStats.readyBingoCount > 0
                             ? 'bg-[#d63628] text-[#fdf9ef]'
-                            : 'bg-[#fdf9ef] text-[#231915]'
+                            : 'bg-[#fdf9ef] text-[#231915] dark:bg-[#1E2621] dark:text-[#F5EFE1]'
                         }`}
                       >
                         {poiStats.markedBingoCount}/16
@@ -1097,7 +1097,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                           : ''}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md border-[1.5px] border-[#231915] bg-[#fdf9ef] text-[10px] font-bold text-[#231915] shadow-[0_2px_0_#231915] whitespace-nowrap">
+                    <span className="px-2 py-0.5 rounded-md border-[1.5px] border-[#231915] bg-[#fdf9ef] text-[10px] font-bold text-[#231915] shadow-[0_2px_0_#231915] whitespace-nowrap dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1] dark:shadow-[0_2px_0_#080B09]">
                       Mural do Bingo
                     </span>
                   </button>
@@ -1132,16 +1132,16 @@ export const BoardView: React.FC<BoardViewProps> = ({
                         <rect x="34" y="47" width="12" height="3" fill="#e5a00d" stroke="#231915" strokeWidth="1.5" />
                       </svg>
                       <span
-                        className={`absolute -top-1 -right-2 px-1.5 py-0.5 rounded-full border-2 border-[#231915] font-mono text-[10px] font-bold tabular-nums shadow-[0_2px_0_#231915] ${
+                        className={`absolute -top-1 -right-2 px-1.5 py-0.5 rounded-full border-2 border-[#231915] font-mono text-[10px] font-bold tabular-nums shadow-[0_2px_0_#231915] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09] ${
                           poiStats.unclaimedRewardsCount > 0
                             ? 'bg-[#e5a00d] text-[#231915]'
-                            : 'bg-[#fdf9ef] text-[#231915]'
+                            : 'bg-[#fdf9ef] text-[#231915] dark:bg-[#1E2621] dark:text-[#F5EFE1]'
                         }`}
                       >
                         {poiStats.trophiesCount}/{poiStats.totalTrophies}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md border-[1.5px] border-[#231915] bg-[#fdf9ef] text-[10px] font-bold text-[#231915] shadow-[0_2px_0_#231915] whitespace-nowrap">
+                    <span className="px-2 py-0.5 rounded-md border-[1.5px] border-[#231915] bg-[#fdf9ef] text-[10px] font-bold text-[#231915] shadow-[0_2px_0_#231915] whitespace-nowrap dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1] dark:shadow-[0_2px_0_#080B09]">
                       Galeria de Troféus
                     </span>
                   </button>
@@ -1185,17 +1185,17 @@ export const BoardView: React.FC<BoardViewProps> = ({
                       top: '67.4%',
                       height: '6.4%',
                     }}
-                    className={`absolute z-20 rounded-xl border-2 border-[#231915] bg-[#f9f1de] shadow-[0_3px_0_#231915] px-2.5 py-1 flex items-center justify-between gap-2.5 transition-opacity ${
+                    className={`absolute z-20 rounded-xl border-2 border-[#231915] bg-[#f9f1de] shadow-[0_3px_0_#231915] px-2.5 py-1 flex items-center justify-between gap-2.5 transition-opacity dark:border-[#64766B] dark:bg-[#212A25] dark:shadow-[0_3px_0_#080B09] ${
                       isReadingMode ? 'opacity-45 pointer-events-none' : 'opacity-100'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <div className="w-6 h-6 rounded-md border-[1.5px] border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-md border-[1.5px] border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0 dark:border-[#231B15]">
                         <ScrollText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         {recentChronicle.length === 0 ? (
-                          <p className="text-[11px] font-semibold text-[#554238] truncate">
+                          <p className="text-[11px] font-semibold text-[#554238] truncate dark:text-[#C9C0AE]">
                             Crônica da Jornada · Gire a roleta para registrar seus primeiros passos.
                           </p>
                         ) : (() => {
@@ -1205,7 +1205,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                           return (
                             <div className="flex items-center gap-1.5 text-[11px] leading-tight min-w-0">
                               <span
-                                className="w-4 h-4 rounded border border-[#231915] flex items-center justify-center shrink-0"
+                                className="w-4 h-4 rounded border border-[#231915] flex items-center justify-center shrink-0 dark:border-[#64766B]"
                                 style={{
                                   backgroundColor: meta.bg,
                                   color: meta.fg,
@@ -1213,11 +1213,11 @@ export const BoardView: React.FC<BoardViewProps> = ({
                               >
                                 <EntryIcon className="w-2.5 h-2.5" />
                               </span>
-                              <span className="font-bold text-[#231915] truncate">
+                              <span className="font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                                 {latestEntry.title}
                               </span>
                               {latestEntry.stepsDelta > 0 && (
-                                <span className="font-mono font-bold text-[#187a4e] shrink-0 tabular-nums">
+                                <span className="font-mono font-bold text-[#187a4e] shrink-0 tabular-nums dark:text-[#62D39A]">
                                   +{latestEntry.stepsDelta}
                                 </span>
                               )}
@@ -1231,7 +1231,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                       type="button"
                       disabled={isReadingMode}
                       onClick={() => setChronicleExpanded(true)}
-                      className="shrink-0 px-2 py-1 rounded-lg border-[1.5px] border-[#231915] bg-[#ebdcb9] hover:bg-[#f8d35c] text-[10px] font-bold text-[#231915] flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628]"
+                      className="shrink-0 px-2 py-1 rounded-lg border-[1.5px] border-[#231915] bg-[#ebdcb9] hover:bg-[#f8d35c] text-[10px] font-bold text-[#231915] flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] dark:border-[#64766B] dark:bg-[#2B3630] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:text-[#F5EFE1]"
                     >
                       <Expand className="w-3 h-3" />
                       <span>Expandir Crônica</span>
@@ -1333,11 +1333,11 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 type="button"
                 disabled={isReadingMode}
                 onClick={() => handleOpenPoi('bingo')}
-                className={`min-h-[48px] px-2.5 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-center justify-center gap-1.5 text-xs font-bold text-[#231915] ${
+                className={`min-h-[48px] px-2.5 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-center justify-center gap-1.5 text-xs font-bold text-[#231915] dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09] dark:text-[#F5EFE1] ${
                   isReadingMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
-                <Grid2x2 className="w-4 h-4 text-[#1f56d6] shrink-0" />
+                <Grid2x2 className="w-4 h-4 text-[#1f56d6] shrink-0 dark:text-[#82B7FF]" />
                 <span className="truncate">
                   Bingo ({poiStats.markedBingoCount}/16)
                 </span>
@@ -1347,7 +1347,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 type="button"
                 disabled={isReadingMode}
                 onClick={() => handleOpenPoi('trophies')}
-                className={`min-h-[48px] px-2.5 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-center justify-center gap-1.5 text-xs font-bold text-[#231915] ${
+                className={`min-h-[48px] px-2.5 py-2 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] shadow-[0_3px_0_#231915] flex items-center justify-center gap-1.5 text-xs font-bold text-[#231915] dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09] dark:text-[#F5EFE1] ${
                   isReadingMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
@@ -1360,11 +1360,11 @@ export const BoardView: React.FC<BoardViewProps> = ({
 
             <div className="collectible-card rounded-xl px-3.5 py-2.5 parchment-surface flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="text-[11px] font-bold text-[#d63628] flex items-center gap-1">
+                <p className="text-[11px] font-bold text-[#d63628] flex items-center gap-1 dark:text-[#FF8A7A]">
                   <ScrollText className="w-3.5 h-3.5" />
                   <span>Crônica da Jornada</span>
                 </p>
-                <p className="text-xs font-semibold text-[#231915] truncate">
+                <p className="text-xs font-semibold text-[#231915] truncate dark:text-[#F5EFE1]">
                   {recentChronicle[0]?.title ??
                     'Gire a roleta para registrar seus primeiros passos.'}
                 </p>
@@ -1373,7 +1373,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 type="button"
                 disabled={isReadingMode}
                 onClick={() => setChronicleExpanded(true)}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-xs font-bold text-[#231915] shrink-0 ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg border-2 border-[#231915] bg-[#ebdcb9] text-xs font-bold text-[#231915] shrink-0 dark:border-[#64766B] dark:bg-[#2B3630] dark:text-[#F5EFE1] ${
                   isReadingMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
@@ -1386,11 +1386,11 @@ export const BoardView: React.FC<BoardViewProps> = ({
           {selectedTile && !isReadingMode && (
             <div className="collectible-card rounded-xl px-4 py-3 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full border-2 border-[#231915] bg-[#f8d35c] flex items-center justify-center font-mono text-xs font-bold shrink-0 tabular-nums shadow-[0_2px_0_#231915]">
+                <div className="w-10 h-10 rounded-full border-2 border-[#231915] bg-[#f8d35c] flex items-center justify-center font-mono text-xs font-bold shrink-0 tabular-nums shadow-[0_2px_0_#231915] dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]">
                   {String(selectedTile.index).padStart(2, '0')}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-[#187a4e] truncate">
+                  <p className="text-[11px] font-bold text-[#187a4e] truncate dark:text-[#62D39A]">
                     {getTerritoryTheme(selectedTile.index).name}
                     {selectedTile.bonusSteps > 0
                       ? ` · Bônus +${selectedTile.bonusSteps} ${
@@ -1398,10 +1398,10 @@ export const BoardView: React.FC<BoardViewProps> = ({
                         }`
                       : ''}
                   </p>
-                  <p className="font-display font-bold text-sm text-[#231915] truncate">
+                  <p className="font-display font-bold text-sm text-[#231915] truncate dark:text-[#F5EFE1]">
                     {selectedTile.title}
                   </p>
-                  <p className="text-xs text-[#554238] truncate">
+                  <p className="text-xs text-[#554238] truncate dark:text-[#C9C0AE]">
                     {selectedTile.description}
                   </p>
                 </div>
@@ -1409,7 +1409,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedTile(null)}
-                className="text-xs font-bold text-[#554238] hover:text-[#231915] px-2.5 py-1.5 rounded-lg border border-[#231915]/25 shrink-0 cursor-pointer"
+                className="text-xs font-bold text-[#554238] hover:text-[#231915] px-2.5 py-1.5 rounded-lg border border-[#231915]/25 shrink-0 cursor-pointer dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1] dark:border-[#8FA396]/35"
               >
                 Fechar
               </button>
@@ -1424,39 +1424,39 @@ export const BoardView: React.FC<BoardViewProps> = ({
             <div className="flex items-center gap-3.5">
               <PawnAvatar pawnId={profile.pawnId} size="lg" />
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-xl font-bold text-[#231915] truncate">
+                <h2 className="font-display text-xl font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                   {profile.name}
                 </h2>
-                <p className="text-xs font-semibold text-[#187a4e] mt-0.5 truncate">
+                <p className="text-xs font-semibold text-[#187a4e] mt-0.5 truncate dark:text-[#62D39A]">
                   {pawnDef.name} · {currentTerritory.name}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#231915]/15 text-center">
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#231915]/15 text-center dark:border-[#8FA396]/25">
               <div>
-                <p className="text-[11px] font-semibold text-[#554238]">Casa</p>
-                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums">
+                <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">Casa</p>
+                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                   {displayedTile}/40
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-[#554238]">Passos</p>
-                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums">
+                <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">Passos</p>
+                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                   {board.totalSteps}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-[#554238]">Voltas</p>
-                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums">
+                <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">Voltas</p>
+                <p className="font-mono text-lg font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                   {board.lapsCompleted}
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#231915]/15 flex items-center justify-between text-xs font-semibold text-[#554238]">
+            <div className="pt-2 border-t border-[#231915]/15 flex items-center justify-between text-xs font-semibold text-[#554238] dark:border-[#8FA396]/25 dark:text-[#C9C0AE]">
               <span>Missões rápidas hoje</span>
-              <span className="font-mono font-bold text-[#231915] tabular-nums">
+              <span className="font-mono font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                 {dailyProgress.rewardedQuickMissionsCount} /{' '}
                 {profile.dailyQuickMissionLimit}
               </span>
@@ -1468,8 +1468,8 @@ export const BoardView: React.FC<BoardViewProps> = ({
               onClick={() => onNavigate('profile')}
               className={`w-full board-button py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 ${
                 isReadingMode
-                  ? 'bg-[#ebdcb9]/60 text-[#554238] cursor-not-allowed'
-                  : 'bg-[#ebdcb9] text-[#231915] cursor-pointer'
+                  ? 'bg-[#ebdcb9]/60 text-[#554238] cursor-not-allowed dark:bg-[#2B3630]/60 dark:text-[#C9C0AE]'
+                  : 'bg-[#ebdcb9] text-[#231915] cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]'
               }`}
             >
               {isReadingMode ? (
@@ -1507,17 +1507,17 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 : 'Pausar Modo Leitura';
 
             return (
-              <div className="collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3">
+              <div className="collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3 dark:bg-[#1E2621]">
                 <div className={`flex items-center justify-between text-xs font-bold ${statusColorClass}`}>
                   <span>Missão · {statusLabel}</span>
                   <span className="font-mono tabular-nums">
                     {formattedTimer ?? `${activeMission.durationMinutes}:00`}
                   </span>
                 </div>
-                <h3 className="font-display font-bold text-lg text-[#231915]">
+                <h3 className="font-display font-bold text-lg text-[#231915] dark:text-[#F5EFE1]">
                   {activeMission.title}
                 </h3>
-                <p className="text-xs text-[#554238] leading-relaxed">
+                <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {activeMission.prompt}
                 </p>
                 {isReadingMode ? (
@@ -1560,8 +1560,8 @@ export const BoardView: React.FC<BoardViewProps> = ({
               </div>
             );
           })() : (
-            <div className="collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#187a4e]">
+            <div className="collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3 dark:bg-[#1E2621]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#187a4e] dark:text-[#62D39A]">
                 {currentReadingBook?.format === 'audiobook' ? (
                   <Headphones className="w-4 h-4" />
                 ) : (
@@ -1571,20 +1571,20 @@ export const BoardView: React.FC<BoardViewProps> = ({
               </div>
               {currentReadingBook ? (
                 <>
-                  <h3 className="font-display font-bold text-base text-[#231915] truncate">
+                  <h3 className="font-display font-bold text-base text-[#231915] truncate dark:text-[#F5EFE1]">
                     {currentReadingBook.title}
                   </h3>
                   {currentReadingBook.format === 'audiobook' ? (
-                    <p className="text-xs text-[#554238] truncate">
+                    <p className="text-xs text-[#554238] truncate dark:text-[#C9C0AE]">
                       {currentReadingBook.author} · Audiolivro em andamento
                     </p>
                   ) : (
                     <>
-                      <p className="text-xs text-[#554238] truncate">
+                      <p className="text-xs text-[#554238] truncate dark:text-[#C9C0AE]">
                         {currentReadingBook.author} · {currentReadingBook.currentPage} /{' '}
                         {currentReadingBook.totalPages} págs.
                       </p>
-                      <div className="w-full h-2.5 rounded-full bg-[#ebdcb9] border border-[#231915] overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-[#ebdcb9] border border-[#231915] overflow-hidden dark:bg-[#2B3630] dark:border-[#64766B]">
                         <div
                           className="h-full bg-[#187a4e]"
                           style={{
@@ -1603,7 +1603,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   )}
                 </>
               ) : (
-                <p className="text-xs text-[#554238]">
+                <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                   Nenhum livro marcado como "Lendo" na sua biblioteca.
                 </p>
               )}
@@ -1611,7 +1611,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 type="button"
                 disabled={isReadingMode}
                 onClick={() => onNavigate('library')}
-                className="w-full board-button bg-[#f9f1de] text-[#231915] py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer"
+                className="w-full board-button bg-[#f9f1de] text-[#231915] py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer dark:bg-[#212A25] dark:text-[#F5EFE1]"
               >
                 {currentReadingBook ? 'Atualizar Progresso' : 'Abrir Biblioteca'}
               </button>
@@ -1632,20 +1632,20 @@ export const BoardView: React.FC<BoardViewProps> = ({
             ).length;
 
             return (
-              <div className="hidden lg:block collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3">
-                <p className="text-xs font-bold text-[#231915] flex items-center gap-1.5">
-                  <Compass className="w-4 h-4 text-[#d63628]" />
+              <div className="hidden lg:block collectible-card rounded-2xl p-5 bg-[#fdf9ef] space-y-3 dark:bg-[#1E2621]">
+                <p className="text-xs font-bold text-[#231915] flex items-center gap-1.5 dark:text-[#F5EFE1]">
+                  <Compass className="w-4 h-4 text-[#d63628] dark:text-[#FF8A7A]" />
                   <span>Bússola da Jornada</span>
                 </p>
 
-                <div className="p-3 rounded-xl border border-[#231915]/20 bg-[#f9f1de] space-y-1">
-                  <p className="text-[11px] font-bold text-[#187a4e]">
+                <div className="p-3 rounded-xl border border-[#231915]/20 bg-[#f9f1de] space-y-1 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                  <p className="text-[11px] font-bold text-[#187a4e] dark:text-[#62D39A]">
                     Próximo Marco · Casa {String(nextSpecialTile.index).padStart(2, '0')}
                   </p>
-                  <p className="font-display font-bold text-sm text-[#231915] truncate">
+                  <p className="font-display font-bold text-sm text-[#231915] truncate dark:text-[#F5EFE1]">
                     {nextSpecialTile.title}
                   </p>
-                  <p className="text-[11px] text-[#554238]">
+                  <p className="text-[11px] text-[#554238] dark:text-[#C9C0AE]">
                     {distanceToNext === 0
                       ? 'Você está na Grande Biblioteca Real!'
                       : `Faltam ${distanceToNext} ${
@@ -1655,30 +1655,30 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl border border-[#231915]/15 bg-[#f9f1de]">
-                    <p className="text-[11px] font-semibold text-[#554238]">
+                  <div className="p-2.5 rounded-xl border border-[#231915]/15 bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                    <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">
                       Livros Lidos
                     </p>
-                    <p className="font-mono text-base font-bold text-[#231915] tabular-nums">
+                    <p className="font-mono text-base font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                       {completedBooksCount}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-[#231915]/15 bg-[#f9f1de]">
-                    <p className="text-[11px] font-semibold text-[#554238]">
+                  <div className="p-2.5 rounded-xl border border-[#231915]/15 bg-[#f9f1de] dark:border-[#8FA396]/25 dark:bg-[#212A25]">
+                    <p className="text-[11px] font-semibold text-[#554238] dark:text-[#C9C0AE]">
                       Em Leitura
                     </p>
-                    <p className="font-mono text-base font-bold text-[#231915] tabular-nums">
+                    <p className="font-mono text-base font-bold text-[#231915] tabular-nums dark:text-[#F5EFE1]">
                       {activeBooksCount}
                     </p>
                   </div>
                 </div>
 
                 {activeMission && currentReadingBook && (
-                  <div className="pt-2 border-t border-[#231915]/15 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#554238] truncate">
-                      Livro atual: <strong className="text-[#231915]">{currentReadingBook.title}</strong>
+                  <div className="pt-2 border-t border-[#231915]/15 flex items-center justify-between gap-2 text-xs dark:border-[#8FA396]/25">
+                    <span className="font-semibold text-[#554238] truncate dark:text-[#C9C0AE]">
+                      Livro atual: <strong className="text-[#231915] dark:text-[#F5EFE1]">{currentReadingBook.title}</strong>
                     </span>
-                    <span className="font-mono font-bold text-[#187a4e] shrink-0 tabular-nums">
+                    <span className="font-mono font-bold text-[#187a4e] shrink-0 tabular-nums dark:text-[#62D39A]">
                       {currentReadingBook.format === 'audiobook'
                         ? 'Áudio'
                         : `${currentReadingBook.currentPage}/${currentReadingBook.totalPages}`}
@@ -1701,7 +1701,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
           <div className="collectible-card rounded-2xl max-w-lg w-full overflow-hidden parchment-surface max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div
-              className="px-5 py-3.5 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef]"
+              className="px-5 py-3.5 border-b-2 border-[#231915] flex items-center justify-between text-[#fdf9ef] dark:border-[#64766B]"
               style={{
                 backgroundColor:
                   openPoi === 'bingo' ? '#1f56d6' : '#187a4e',
@@ -1730,12 +1730,12 @@ export const BoardView: React.FC<BoardViewProps> = ({
             <div className="p-5 overflow-y-auto space-y-4">
               {openPoi === 'bingo' && (
                 <>
-                  <div className="flex items-center justify-between text-xs font-bold text-[#231915]">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#231915] dark:text-[#F5EFE1]">
                     <span>
                       Cartela #{bingo.roundNumber} · {poiStats.markedBingoCount}/16
                       carimbadas
                     </span>
-                    <span className="text-[#187a4e]">
+                    <span className="text-[#187a4e] dark:text-[#62D39A]">
                       {poiStats.readyBingoCount} prontas para carimbar
                     </span>
                   </div>
@@ -1745,12 +1745,12 @@ export const BoardView: React.FC<BoardViewProps> = ({
                       <div
                         key={cell.id}
                         title={cell.prompt}
-                        className={`p-2 rounded-lg border-2 border-[#231915] text-[10px] font-bold leading-tight min-h-[54px] flex items-center justify-center text-center ${
+                        className={`p-2 rounded-lg border-2 border-[#231915] text-[10px] font-bold leading-tight min-h-[54px] flex items-center justify-center text-center dark:border-[#64766B] ${
                           cell.marked
                             ? 'bg-[#187a4e] text-[#fdf9ef]'
                             : cell.eligible
                             ? 'bg-[#f8d35c] text-[#231915]'
-                            : 'bg-[#fdf9ef] text-[#554238]'
+                            : 'bg-[#fdf9ef] text-[#554238] dark:bg-[#1E2621] dark:text-[#C9C0AE]'
                         }`}
                       >
                         <span className="line-clamp-3">{cell.prompt}</span>
@@ -1774,26 +1774,26 @@ export const BoardView: React.FC<BoardViewProps> = ({
               {openPoi === 'trophies' && (
                 <>
                   <div className="grid grid-cols-2 gap-3 text-center text-xs">
-                    <div className="p-3 rounded-xl border border-[#231915]/30 bg-[#fdf9ef]">
-                      <p className="text-[#554238] font-semibold">
+                    <div className="p-3 rounded-xl border border-[#231915]/30 bg-[#fdf9ef] dark:border-[#8FA396]/35 dark:bg-[#1E2621]">
+                      <p className="text-[#554238] font-semibold dark:text-[#C9C0AE]">
                         Troféus desbloqueados
                       </p>
-                      <p className="font-mono text-xl font-bold text-[#187a4e] tabular-nums">
+                      <p className="font-mono text-xl font-bold text-[#187a4e] tabular-nums dark:text-[#62D39A]">
                         {poiStats.trophiesCount}/{poiStats.totalTrophies}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl border border-[#231915]/30 bg-[#fff4cc]">
-                      <p className="text-[#554238] font-semibold">
+                    <div className="p-3 rounded-xl border border-[#231915]/30 bg-[#fff4cc] dark:border-[#8FA396]/35 dark:bg-[#312814]">
+                      <p className="text-[#554238] font-semibold dark:text-[#C9C0AE]">
                         Recompensas para resgatar
                       </p>
-                      <p className="font-mono text-xl font-bold text-[#d63628] tabular-nums">
+                      <p className="font-mono text-xl font-bold text-[#d63628] tabular-nums dark:text-[#FF8A7A]">
                         {poiStats.unclaimedRewardsCount}
                       </p>
                     </div>
                   </div>
 
                   {unlockedTrophies.length === 0 ? (
-                    <p className="text-sm text-[#554238] text-center py-2">
+                    <p className="text-sm text-[#554238] text-center py-2 dark:text-[#C9C0AE]">
                       Avance no tabuleiro para conquistar seu primeiro troféu literário!
                     </p>
                   ) : (
@@ -1808,16 +1808,16 @@ export const BoardView: React.FC<BoardViewProps> = ({
                           return (
                             <li
                               key={item.trophyId}
-                              className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] flex items-center gap-3"
+                              className="p-3 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] flex items-center gap-3 dark:border-[#64766B] dark:bg-[#1E2621]"
                             >
-                              <div className="w-9 h-9 rounded-lg border border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0">
+                              <div className="w-9 h-9 rounded-lg border border-[#231915] bg-[#f8d35c] text-[#231915] flex items-center justify-center shrink-0 dark:border-[#231B15]">
                                 <Award className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-[#231915] truncate">
+                                <p className="text-xs font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                                   {def?.title ?? item.trophyId}
                                 </p>
-                                <p className="text-[11px] text-[#554238] truncate">
+                                <p className="text-[11px] text-[#554238] truncate dark:text-[#C9C0AE]">
                                   {def?.description}
                                 </p>
                               </div>
@@ -1828,7 +1828,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   )}
 
                   {poiStats.unclaimedRewardsCount > 0 && (
-                    <p className="text-xs font-semibold text-[#d63628] flex items-center gap-1.5">
+                    <p className="text-xs font-semibold text-[#d63628] flex items-center gap-1.5 dark:text-[#FF8A7A]">
                       <Gift className="w-4 h-4 shrink-0" />
                       <span>
                         Você tem {poiStats.unclaimedRewardsCount} recompensa(s) pessoal(is) aguardando resgate!
@@ -1862,7 +1862,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
           aria-labelledby="chronicle-modal-title"
         >
           <div className="collectible-card rounded-2xl max-w-xl w-full overflow-hidden parchment-surface max-h-[88vh] flex flex-col">
-            <div className="px-5 py-3.5 bg-[#231915] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-[#231915] text-[#fdf9ef] border-b-2 border-[#231915] flex items-center justify-between dark:border-[#64766B]">
               <div className="flex items-center gap-2 font-display font-bold text-lg">
                 <ScrollText className="w-5 h-5 text-[#f8d35c]" />
                 <h2 id="chronicle-modal-title">Crônica Completa da Jornada</h2>
@@ -1879,7 +1879,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
 
             <div className="p-5 overflow-y-auto space-y-2.5">
               {adventureLog.length === 0 ? (
-                <p className="text-sm text-[#554238] text-center py-4">
+                <p className="text-sm text-[#554238] text-center py-4 dark:text-[#C9C0AE]">
                   Nenhum registro na Crônica ainda. Gire a roleta ou cadastre um livro para começar!
                 </p>
               ) : (
@@ -1889,26 +1889,26 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   return (
                     <div
                       key={entry.id}
-                      className="p-3 rounded-xl border border-[#231915]/25 bg-[#fdf9ef] flex items-start gap-3"
+                      className="p-3 rounded-xl border border-[#231915]/25 bg-[#fdf9ef] flex items-start gap-3 dark:border-[#8FA396]/35 dark:bg-[#1E2621]"
                     >
                       <div
-                        className="w-8 h-8 rounded-lg border border-[#231915] flex items-center justify-center shrink-0 mt-0.5"
+                        className="w-8 h-8 rounded-lg border border-[#231915] flex items-center justify-center shrink-0 mt-0.5 dark:border-[#64766B]"
                         style={{ backgroundColor: meta.bg, color: meta.fg }}
                       >
                         <EntryIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs sm:text-sm font-bold text-[#231915]">
+                          <p className="text-xs sm:text-sm font-bold text-[#231915] dark:text-[#F5EFE1]">
                             {entry.title}
                           </p>
                           {entry.stepsDelta > 0 && (
-                            <span className="font-mono text-xs font-bold text-[#187a4e] shrink-0 tabular-nums">
+                            <span className="font-mono text-xs font-bold text-[#187a4e] shrink-0 tabular-nums dark:text-[#62D39A]">
                               +{entry.stepsDelta}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#554238] mt-0.5">
+                        <p className="text-xs text-[#554238] mt-0.5 dark:text-[#C9C0AE]">
                           {entry.details}
                         </p>
                         <p className="text-[10px] font-semibold text-[#554238]/75 mt-1">
@@ -1933,10 +1933,10 @@ export const BoardView: React.FC<BoardViewProps> = ({
           aria-modal="true"
         >
           <div className="collectible-card rounded-2xl max-w-md w-full p-6 parchment-surface space-y-4">
-            <h3 className="font-display text-xl font-bold text-[#231915]">
+            <h3 className="font-display text-xl font-bold text-[#231915] dark:text-[#F5EFE1]">
               Interromper sessão antes do tempo?
             </h3>
-            <p className="text-sm text-[#554238] leading-relaxed">
+            <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
               O tempo mínimo da missão ainda não foi completado. Se você interromper agora, a leitura será registrada no histórico com{' '}
               <strong>+0 casas</strong> e <strong>não consumirá</strong> sua cota diária de avanços.
             </p>
@@ -1944,7 +1944,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmEarlyStop(false)}
-                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[42px] rounded-lg text-sm font-bold cursor-pointer"
+                className="board-button bg-[#ebdcb9] text-[#231915] px-4 py-2 min-h-[42px] rounded-lg text-sm font-bold cursor-pointer dark:bg-[#2B3630] dark:text-[#F5EFE1]"
               >
                 Continuar Lendo
               </button>
@@ -1985,15 +1985,15 @@ export const BoardView: React.FC<BoardViewProps> = ({
               }`}
             >
               <div
-                className="px-6 py-4 border-b-2 border-[#231915] flex items-center gap-3.5"
+                className="px-6 py-4 border-b-2 border-[#231915] flex items-center gap-3.5 dark:border-[#64766B]"
                 style={{
                   backgroundColor: eventColors.bg,
                   color: eventColors.text,
                 }}
               >
-                <div className="w-12 h-12 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center shadow-[0_3px_0_#231915] shrink-0">
+                <div className="w-12 h-12 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] text-[#231915] flex items-center justify-center shadow-[0_3px_0_#231915] shrink-0 dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1] dark:shadow-[0_3px_0_#080B09]">
                   {activePendingEvent.kind === 'normal' ? (
-                    <Sparkles className="w-6 h-6 text-[#d63628]" />
+                    <Sparkles className="w-6 h-6 text-[#d63628] dark:text-[#FF8A7A]" />
                   ) : (
                     <TileSpecialIcon
                       kind={activePendingEvent.kind}
@@ -2015,21 +2015,21 @@ export const BoardView: React.FC<BoardViewProps> = ({
               </div>
 
               <div className="p-6 space-y-4">
-                <p className="text-sm text-[#554238] leading-relaxed">
+                <p className="text-sm text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                   {activePendingEvent.description}
                 </p>
 
                 {(activePendingEvent.bonusSteps > 0 ||
                   activePendingEvent.relicTitle) && (
-                  <div className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1.5 text-xs font-bold text-[#231915]">
+                  <div className="p-3.5 rounded-xl border-2 border-[#231915] bg-[#fdf9ef] space-y-1.5 text-xs font-bold text-[#231915] dark:border-[#64766B] dark:bg-[#1E2621] dark:text-[#F5EFE1]">
                     {activePendingEvent.bonusSteps > 0 && (
-                      <p className="text-[#187a4e]">
+                      <p className="text-[#187a4e] dark:text-[#62D39A]">
                         Avanço extra: +{activePendingEvent.bonusSteps}{' '}
                         {activePendingEvent.bonusSteps === 1 ? 'casa' : 'casas'}
                       </p>
                     )}
                     {activePendingEvent.relicTitle && (
-                      <p className="text-[#1f56d6]">
+                      <p className="text-[#1f56d6] dark:text-[#82B7FF]">
                         Relíquia desbloqueada na Sala de Troféus:{' '}
                         {activePendingEvent.relicTitle}
                       </p>

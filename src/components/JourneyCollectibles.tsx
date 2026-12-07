@@ -889,7 +889,7 @@ export const TileAchievementCluster: React.FC<{
           ? `Conquista: ${isRedacted ? 'Recompensa pessoal' : lead.title}`
           : `${sorted.length} conquistas registradas nesta casa`
       }
-      className="group relative min-w-[44px] min-h-[44px] rounded-2xl border-2 border-[#231915] bg-[#fdf9ef] p-1 flex items-center justify-center shadow-[0_3px_0_#231915] cursor-pointer hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d]"
+      className="group relative min-w-[44px] min-h-[44px] rounded-2xl border-2 border-[#231915] bg-[#fdf9ef] p-1 flex items-center justify-center shadow-[0_3px_0_#231915] cursor-pointer hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a00d] dark:border-[#64766B] dark:bg-[#1E2621] dark:shadow-[0_3px_0_#080B09]"
     >
       <AchievementArtwork
         achievement={lead}
@@ -898,7 +898,7 @@ export const TileAchievementCluster: React.FC<{
         size="sm"
       />
       {sorted.length > 1 && (
-        <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] font-mono text-[10px] font-bold flex items-center justify-center tabular-nums shadow-[0_2px_0_#231915]">
+        <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full border-2 border-[#231915] bg-[#d63628] text-[#fdf9ef] font-mono text-[10px] font-bold flex items-center justify-center tabular-nums shadow-[0_2px_0_#231915] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]">
           {sorted.length}
         </span>
       )}

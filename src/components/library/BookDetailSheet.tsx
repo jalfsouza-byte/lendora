@@ -351,9 +351,9 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="collectible-card w-full sm:max-w-3xl max-h-[93dvh] sm:max-h-[90vh] rounded-t-2xl sm:rounded-2xl bg-[#FAF5E8] border-2 border-[#231B15] flex flex-col overflow-hidden animate-card-reveal">
+      <div className="collectible-card w-full sm:max-w-3xl max-h-[93dvh] sm:max-h-[90vh] rounded-t-2xl sm:rounded-2xl bg-[#FAF5E8] border-2 border-[#231B15] flex flex-col overflow-hidden animate-card-reveal dark:bg-[#1B221E] dark:border-[#64766B]">
         {/* Top Folio Bar */}
-        <div className="relative z-20 px-4 sm:px-6 py-3.5 border-b-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center justify-between gap-3 shrink-0">
+        <div className="relative z-20 px-4 sm:px-6 py-3.5 border-b-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center justify-between gap-3 shrink-0 dark:border-[#64766B]">
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#F5CE52] truncate">
               Ficha do Livro · {isHistoricalArchive ? 'Lido (acervo histórico)' : BOOK_STATUS_LABELS[book.status]}
@@ -373,7 +373,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 type="button"
                 disabled={isReadingLocked}
                 onClick={openEditMode}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] hover:bg-[#e5bd3d] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50 shadow-[0_2px_0_#231B15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] text-[#231B15] hover:bg-[#e5bd3d] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50 shadow-[0_2px_0_#231B15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-[#231B15] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:shadow-[0_2px_0_#080B09]"
               >
                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Editar detalhes</span>
@@ -383,7 +383,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Fechar ficha do livro"
-              className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#231B15] hover:bg-[#F2EBD9] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5CE52]"
+              className="min-w-[40px] min-h-[40px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-[#231B15] hover:bg-[#F2EBD9] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5CE52] dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#2B3630]"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -393,7 +393,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
         {/* Scrollable Sheet Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
           {isReadingLocked && (
-            <div className="p-3 rounded-xl border-2 border-[#231B15] bg-[#F5CE52]/25 text-xs font-semibold text-[#231B15]">
+            <div className="p-3 rounded-xl border-2 border-[#231B15] bg-[#F5CE52]/25 text-xs font-semibold text-[#231B15] dark:border-[#64766B] dark:text-[#F5EFE1]">
               Modo Leitura em andamento — pause o cronômetro para alterar detalhes ou concluir este livro.
             </div>
           )}
@@ -401,12 +401,12 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
           {isEditing ? (
             /* ================= EDIT MODE ================= */
             <form onSubmit={handleSaveEditSubmit} className="space-y-5">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#231B15]/15">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#231B15]/15 dark:border-[#8FA396]/25">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[#231B15]">
+                  <h3 className="font-display text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]">
                     Editar detalhes do volume
                   </h3>
-                  <p className="text-xs text-[#5C4C40]">
+                  <p className="text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                     Todas as sessões, missões épicas e recompensas vinculadas serão preservadas.
                   </p>
                 </div>
@@ -417,7 +417,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     setPendingPagesImpactConfirm(null);
                     setFormError(null);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15]/30 bg-[#F2EBD9] text-xs font-bold text-[#231B15] hover:border-[#231B15] cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15]/30 bg-[#F2EBD9] text-xs font-bold text-[#231B15] hover:border-[#231B15] cursor-pointer whitespace-nowrap dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#F5EFE1]"
                 >
                   Cancelar
                 </button>
@@ -442,11 +442,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       onImageStatusChange={setPreviewImgStatus}
                     />
                   </div>
-                  <p className="text-[11px] font-semibold text-[#554238] text-center">
+                  <p className="text-[11px] font-semibold text-[#554238] text-center dark:text-[#C9C0AE]">
                     Prévia da capa antes de salvar
                   </p>
                   {editCoverUrl.trim() && coverValidation.valid && previewImgStatus === 'error' && (
-                    <p className="text-[11px] font-semibold text-[#b45309] text-center leading-snug">
+                    <p className="text-[11px] font-semibold text-[#b45309] text-center leading-snug dark:text-[#F7D463]">
                       Não foi possível carregar esta imagem. A estante exibirá a capa ilustrada padrão caso o link esteja indisponível.
                     </p>
                   )}
@@ -456,7 +456,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   <div>
                     <label
                       htmlFor="edit-book-title"
-                      className="block text-xs font-bold text-[#231915] mb-1"
+                      className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                     >
                       Título do livro
                     </label>
@@ -467,7 +467,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       maxLength={MAX_BOOK_TITLE_LENGTH}
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                     />
                   </div>
 
@@ -475,7 +475,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     <div>
                       <label
                         htmlFor="edit-book-author"
-                        className="block text-xs font-bold text-[#231915] mb-1"
+                        className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                       >
                         Autor(a)
                       </label>
@@ -485,13 +485,13 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         maxLength={MAX_BOOK_AUTHOR_LENGTH}
                         value={editAuthor}
                         onChange={(e) => setEditAuthor(e.target.value)}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="edit-book-genre"
-                        className="block text-xs font-bold text-[#231915] mb-1"
+                        className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                       >
                         Categoria / Gênero literário
                       </label>
@@ -499,8 +499,8 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         id="edit-book-genre"
                         value={editGenre}
                         onChange={setEditGenre}
-                        selectClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm font-medium text-[#231915] cursor-pointer"
-                        inputClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm text-[#231915]"
+                        selectClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm font-medium text-[#231915] cursor-pointer dark:border-[#64766B] dark:bg-[#232C27] dark:text-[#F5EFE1]"
+                        inputClassName="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm text-[#231915] dark:border-[#64766B] dark:bg-[#232C27] dark:text-[#F5EFE1]"
                         customPlaceholder="Ex.: Poesia, Teatro, Ensaio..."
                       />
                     </div>
@@ -510,7 +510,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     <div>
                       <label
                         htmlFor="edit-book-format"
-                        className="block text-xs font-bold text-[#231915] mb-1"
+                        className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                       >
                         Tipo de leitura
                       </label>
@@ -518,7 +518,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         id="edit-book-format"
                         value={editFormat}
                         onChange={(e) => setEditFormat(e.target.value as BookFormat)}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                       >
                         <option value="book">Livro físico ou e-book</option>
                         <option value="audiobook">Audiolivro</option>
@@ -527,7 +527,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     <div>
                       <label
                         htmlFor="edit-book-pages"
-                        className="block text-xs font-bold text-[#231915] mb-1"
+                        className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                       >
                         Total de páginas
                       </label>
@@ -539,7 +539,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         required
                         value={editTotalPages}
                         onChange={(e) => setEditTotalPages(e.target.value)}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm font-mono tabular-nums"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm font-mono tabular-nums dark:border-[#64766B] dark:bg-[#232C27]"
                       />
                     </div>
                   </div>
@@ -547,7 +547,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   <div>
                     <label
                       htmlFor="edit-book-reward"
-                      className="block text-xs font-bold text-[#231915] mb-1"
+                      className="block text-xs font-bold text-[#231915] mb-1 dark:text-[#F5EFE1]"
                     >
                       Recompensa pessoal ao concluir (opcional)
                     </label>
@@ -558,7 +558,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       value={editPersonalReward}
                       onChange={(e) => setEditPersonalReward(e.target.value)}
                       placeholder="Ex.: Café especial, edição ilustrada..."
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg border-2 border-[#231915] bg-white text-sm dark:border-[#64766B] dark:bg-[#232C27]"
                     />
                   </div>
                 </div>
@@ -581,16 +581,16 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               />
 
               {/* Opt-in Friends & Clubs Library Sharing (privado por padrão) */}
-              <div className="p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] flex items-start justify-between gap-3 dark:border-[#8FA396]/25 dark:bg-[#212A25]">
                 <div className="space-y-0.5 min-w-0">
                   <label
                     htmlFor="edit-book-share-club"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#231B15] cursor-pointer dark:text-[#F5EFE1]"
                   >
-                    <Users className="w-4 h-4 text-[#145338]" aria-hidden="true" />
+                    <Users className="w-4 h-4 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                     <span>Compartilhar este livro com amigos e clubes</span>
                   </label>
-                  <p className="text-[11px] text-[#5C4C40] leading-relaxed">
+                  <p className="text-[11px] text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                     {hasActiveClub
                       ? `Quando ativado, seus amigos conectados e integrantes ativos de "${activeClubName || 'seu clube'}" veem capa, título, autor, gênero, status, progresso e avaliação. Desative a qualquer momento para remover imediatamente.`
                       : 'Quando ativado, este livro fica visível na sua estante compartilhada para amigos conectados e também nos clubes de que você participar. Desative a qualquer momento.'}
@@ -608,20 +608,20 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               {formError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl border-2 border-[#D63B27] bg-[#D63B27]/10 text-xs font-bold text-[#991b1b]"
+                  className="p-3 rounded-xl border-2 border-[#D63B27] bg-[#D63B27]/10 text-xs font-bold text-[#991b1b] dark:border-[#FF8A7A] dark:text-[#FF8A7A]"
                 >
                   {formError}
                 </div>
               )}
 
               {pendingPagesImpactConfirm && (
-                <div className="p-4 rounded-xl border-2 border-[#231B15] bg-[#F5CE52]/25 space-y-3">
+                <div className="p-4 rounded-xl border-2 border-[#231B15] bg-[#F5CE52]/25 space-y-3 dark:border-[#64766B]">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle
-                      className="w-5 h-5 text-[#92400E] shrink-0 mt-0.5"
+                      className="w-5 h-5 text-[#92400E] shrink-0 mt-0.5 dark:text-[#F7D463]"
                       aria-hidden="true"
                     />
-                    <p className="text-xs sm:text-sm text-[#231B15] leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-[#231B15] leading-relaxed font-medium dark:text-[#F5EFE1]">
                       {pendingPagesImpactConfirm}
                     </p>
                   </div>
@@ -629,7 +629,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     <button
                       type="button"
                       onClick={() => setPendingPagesImpactConfirm(null)}
-                      className="board-button bg-[#FAF5E8] text-[#231B15] px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer"
+                      className="board-button bg-[#FAF5E8] text-[#231B15] px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                     >
                       Voltar e revisar
                     </button>
@@ -649,7 +649,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer"
+                    className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer dark:bg-[#212A25] dark:text-[#F5EFE1]"
                   >
                     Cancelar
                   </button>
@@ -683,8 +683,8 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
                 <div className="sm:col-span-8 space-y-4">
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[#5C4C40]">
-                      <span className="text-[#145338]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[#5C4C40] dark:text-[#C9C0AE]">
+                      <span className="text-[#145338] dark:text-[#62D39A]">
                         {BOOK_STATUS_LABELS[book.status]}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -693,7 +693,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       <span className="inline-flex items-center gap-1">
                         {book.format === 'audiobook' ? (
                           <>
-                            <Headphones className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                            <Headphones className="w-3.5 h-3.5 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                             <span>Audiolivro</span>
                           </>
                         ) : (
@@ -705,16 +705,16 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       </span>
                     </div>
 
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] leading-tight [text-wrap:balance]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#231B15] leading-tight [text-wrap:balance] dark:text-[#F5EFE1]">
                       {book.title}
                     </h3>
-                    <p className="text-sm sm:text-base font-medium text-[#5C4C40]">
-                      por <strong className="text-[#231B15]">{book.author}</strong>
+                    <p className="text-sm sm:text-base font-medium text-[#5C4C40] dark:text-[#C9C0AE]">
+                      por <strong className="text-[#231B15] dark:text-[#F5EFE1]">{book.author}</strong>
                     </p>
                   </div>
 
                   {/* Dates metadata strip (clean unboxed text) */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4C40]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                     {createdLabel && (
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
@@ -725,15 +725,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       <span>Iniciado em {startedLabel}</span>
                     )}
                     {completedLabel && (
-                      <span className="font-semibold text-[#145338]">
+                      <span className="font-semibold text-[#145338] dark:text-[#62D39A]">
                         Concluído em {completedLabel}
                       </span>
                     )}
                   </div>
 
                   {/* Personal 1-5 Star Rating */}
-                  <div className="pt-2 border-t border-[#231B15]/15">
-                    <p className="text-xs font-bold text-[#231B15] mb-2">
+                  <div className="pt-2 border-t border-[#231B15]/15 dark:border-[#8FA396]/25">
+                    <p className="text-xs font-bold text-[#231B15] mb-2 dark:text-[#F5EFE1]">
                       Sua avaliação pessoal
                     </p>
                     <BookStarRating
@@ -746,13 +746,13 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   </div>
 
                   {/* Opt-in Per-Book Friends & Clubs Sharing Switch */}
-                  <div className="pt-2.5 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="pt-2.5 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-2.5 dark:border-[#8FA396]/25">
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-xs font-bold text-[#231B15] inline-flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#145338]" aria-hidden="true" />
+                      <p className="text-xs font-bold text-[#231B15] inline-flex items-center gap-1.5 dark:text-[#F5EFE1]">
+                        <Users className="w-3.5 h-3.5 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                         <span>Compartilhar este livro com amigos e clubes</span>
                       </p>
-                      <p className="text-[11px] text-[#5C4C40] leading-snug">
+                      <p className="text-[11px] text-[#5C4C40] leading-snug dark:text-[#C9C0AE]">
                         {book.sharedWithClub
                           ? hasActiveClub
                             ? `Visível para seus amigos conectados e na Biblioteca de "${activeClubName || 'seu clube'}". Sua recompensa pessoal e sessões continuam privadas.`
@@ -771,10 +771,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                           sharedWithClub: !book.sharedWithClub,
                         })
                       }
-                      className={`min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] ${
+                      className={`min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:border-[#64766B] ${
                         book.sharedWithClub
-                          ? 'bg-[#145338] text-[#FAF5E8] shadow-[0_2px_0_#231B15]'
-                          : 'bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52]'
+                          ? 'bg-[#145338] text-[#FAF5E8] shadow-[0_2px_0_#231B15] dark:shadow-[0_2px_0_#080B09]'
+                          : 'bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]'
                       }`}
                     >
                       <Users className="w-3.5 h-3.5" aria-hidden="true" />
@@ -787,22 +787,22 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               {/* Reading Progress & Status Section */}
               <section
                 aria-label="Progresso da leitura"
-                className="p-4 sm:p-5 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] space-y-4"
+                className="p-4 sm:p-5 rounded-xl border-2 border-[#231B15] bg-[#F2EBD9] space-y-4 dark:border-[#64766B] dark:bg-[#212A25]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-display text-base font-bold text-[#231B15]">
+                  <h4 className="font-display text-base font-bold text-[#231B15] dark:text-[#F5EFE1]">
                     {book.format === 'audiobook'
                       ? 'Progresso do audiolivro (opcional)'
                       : 'Progresso de páginas'}
                   </h4>
-                  <span className="font-mono text-sm font-bold text-[#231B15] tabular-nums">
+                  <span className="font-mono text-sm font-bold text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
                     {book.format === 'audiobook'
                       ? `${pct}%`
                       : `${book.currentPage} / ${book.totalPages} págs. (${pct}%)`}
                   </span>
                 </div>
 
-                <div className="w-full h-3 rounded-full bg-[#FAF5E8] border border-[#231B15] overflow-hidden">
+                <div className="w-full h-3 rounded-full bg-[#FAF5E8] border border-[#231B15] overflow-hidden dark:bg-[#1B221E] dark:border-[#64766B]">
                   <div
                     className="h-full bg-[#145338] transition-all duration-200"
                     style={{ width: `${pct}%` }}
@@ -821,7 +821,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                             currentPage: Math.min(book.totalPages, book.currentPage + 10),
                           })
                         }
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-bold text-[#231B15] hover:bg-[#F5CE52] cursor-pointer disabled:opacity-50 transition-colors"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-bold text-[#231B15] hover:bg-[#F5CE52] cursor-pointer disabled:opacity-50 transition-colors dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                       >
                         +10 págs
                       </button>
@@ -833,14 +833,14 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                             currentPage: Math.min(book.totalPages, book.currentPage + 25),
                           })
                         }
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-bold text-[#231B15] hover:bg-[#F5CE52] cursor-pointer disabled:opacity-50 transition-colors"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-bold text-[#231B15] hover:bg-[#F5CE52] cursor-pointer disabled:opacity-50 transition-colors dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
                       >
                         +25 págs
                       </button>
                       <div className="inline-flex items-center gap-1.5">
                         <label
                           htmlFor="sheet-current-page"
-                          className="text-xs font-bold text-[#5C4C40]"
+                          className="text-xs font-bold text-[#5C4C40] dark:text-[#C9C0AE]"
                         >
                           Página atual:
                         </label>
@@ -856,14 +856,14 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               currentPage: parseInt(e.target.value, 10) || 0,
                             })
                           }
-                          className="w-24 min-h-[40px] px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-mono font-bold tabular-nums text-[#231B15]"
+                          className="w-24 min-h-[40px] px-2.5 py-1 rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] text-xs font-mono font-bold tabular-nums text-[#231B15] dark:border-[#64766B] dark:bg-[#1B221E] dark:text-[#F5EFE1]"
                         />
                       </div>
                     </div>
 
                     {/* Status Switcher */}
                     <div>
-                      <p className="text-xs font-bold text-[#231B15] mb-1.5">
+                      <p className="text-xs font-bold text-[#231B15] mb-1.5 dark:text-[#F5EFE1]">
                         Status na estante
                       </p>
                       <div className="grid grid-cols-3 gap-2">
@@ -879,10 +879,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                             type="button"
                             disabled={isReadingLocked}
                             onClick={() => onUpdateBook(book.id, { status: st as BookStatus })}
-                            className={`min-h-[40px] py-2 px-2 rounded-xl border-2 border-[#231B15] text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 ${
+                            className={`min-h-[40px] py-2 px-2 rounded-xl border-2 border-[#231B15] text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 dark:border-[#64766B] ${
                               book.status === st
                                 ? 'bg-[#145338] text-[#FAF5E8]'
-                                : 'bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52]/35'
+                                : 'bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1]'
                             }`}
                           >
                             {label}
@@ -891,8 +891,8 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       </div>
                     </div>
 
-                    <p className="text-[11px] font-medium text-[#5C4C40] flex items-center gap-1.5 pt-0.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#145338] shrink-0" aria-hidden="true" />
+                    <p className="text-[11px] font-medium text-[#5C4C40] flex items-center gap-1.5 pt-0.5 dark:text-[#C9C0AE]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#145338] shrink-0 dark:text-[#62D39A]" aria-hidden="true" />
                       <span>Páginas e status são salvos automaticamente ao alterar.</span>
                     </p>
                   </div>
@@ -904,10 +904,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 aria-label="Conclusão do livro"
                 className={
                   book.completionRewardClaimed
-                    ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center gap-3'
+                    ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15] bg-[#145338] text-[#FAF5E8] flex items-center gap-3 dark:border-[#64766B]'
                     : isHistoricalArchive
-                    ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] text-[#231B15] flex items-center gap-3'
-                    : 'p-4 sm:p-5 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] space-y-3'
+                    ? 'p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] text-[#231B15] flex items-center gap-3 dark:border-[#8FA396]/35 dark:bg-[#212A25] dark:text-[#F5EFE1]'
+                    : 'p-4 sm:p-5 rounded-xl border-2 border-[#231B15]/25 bg-[#F2EBD9] space-y-3 dark:border-[#8FA396]/35 dark:bg-[#212A25]'
                 }
               >
                 {book.completionRewardClaimed ? (
@@ -922,10 +922,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   </>
                 ) : isHistoricalArchive ? (
                   <>
-                    <CheckCircle2 className="w-6 h-6 shrink-0 text-[#145338]" aria-hidden="true" />
+                    <CheckCircle2 className="w-6 h-6 shrink-0 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                     <div className="text-xs sm:text-sm">
-                      <p className="font-bold text-[#145338]">Acervo histórico · Livro já lido</p>
-                      <p className="text-[#5C4C40]">
+                      <p className="font-bold text-[#145338] dark:text-[#62D39A]">Acervo histórico · Livro já lido</p>
+                      <p className="text-[#5C4C40] dark:text-[#C9C0AE]">
                         Cadastrado diretamente como Lido para compor sua estante, sem moedas, XP ou avanço no tabuleiro. Você pode editar detalhes, capa e avaliação livremente.
                       </p>
                     </div>
@@ -933,12 +933,12 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 ) : (
                   <>
                     <div className="flex items-start gap-2.5">
-                      <Award className="w-5 h-5 text-[#145338] shrink-0 mt-0.5" aria-hidden="true" />
+                      <Award className="w-5 h-5 text-[#145338] shrink-0 mt-0.5 dark:text-[#62D39A]" aria-hidden="true" />
                       <div className="space-y-0.5">
-                        <h4 className="font-display text-sm sm:text-base font-bold text-[#231B15]">
+                        <h4 className="font-display text-sm sm:text-base font-bold text-[#231B15] dark:text-[#F5EFE1]">
                           Terminou esta leitura?
                         </h4>
-                        <p className="text-xs text-[#554238] leading-relaxed">
+                        <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
                           Encerra o livro permanentemente na estante e credita a recompensa na trilha.
                         </p>
                       </div>
@@ -947,7 +947,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       type="button"
                       disabled={isReadingLocked}
                       onClick={() => setConfirmComplete(true)}
-                      className="w-full bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] border-2 border-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none py-3 px-4 min-h-[44px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338]"
+                      className="w-full bg-[#F5CE52] hover:bg-[#e5bd3d] text-[#231B15] border-2 border-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none py-3 px-4 min-h-[44px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F] dark:border-[#231B15] dark:shadow-[0_2px_0_#080B09]"
                     >
                       <Award className="w-5 h-5 shrink-0" aria-hidden="true" />
                       <span>
@@ -960,17 +960,17 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
               {/* Personal Reward & Linked Epics Row */}
               <div>
-                <div className="p-4 rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#d63628]">
+                <div className="p-4 rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] space-y-1.5 dark:border-[#8FA396]/35 dark:bg-[#1E2621]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#d63628] dark:text-[#FF8A7A]">
                     <Gift className="w-4 h-4" aria-hidden="true" />
                     <span>Recompensa pessoal</span>
                   </div>
                   {book.personalReward ? (
                     <>
-                      <p className="text-sm font-semibold text-[#231915]">
+                      <p className="text-sm font-semibold text-[#231915] dark:text-[#F5EFE1]">
                         {book.personalReward}
                       </p>
-                      <p className="text-xs text-[#554238]">
+                      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                         {history.personalRewardRecord?.claimed
                           ? 'Já resgatada na Sala de Troféus.'
                           : book.completionRewardClaimed
@@ -979,7 +979,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       </p>
                     </>
                   ) : (
-                    <p className="text-xs text-[#554238]">
+                    <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                       Nenhuma recompensa pessoal definida. Use "Editar detalhes" para adicionar um mimo.
                     </p>
                   )}
@@ -990,11 +990,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               <section
                 data-testid="book-detail-collections"
                 aria-label="Coleções personalizadas do livro"
-                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-2.5"
+                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-2.5 dark:border-[#8FA396]/25 dark:bg-[#1E2621]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#231B15]">
-                    <FolderHeart className="w-4 h-4 text-[#145338]" aria-hidden="true" />
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#231B15] dark:text-[#F5EFE1]">
+                    <FolderHeart className="w-4 h-4 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                     <span>Coleções na estante</span>
                   </div>
                   {isCollectionsUnlocked ? (
@@ -1005,7 +1005,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         setShowQuickCollectionInput((prev) => !prev);
                         setQuickCollectionError(null);
                       }}
-                      className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-dashed border-[#145338]/55 bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-dashed border-[#145338]/55 bg-[#FAF5E8] hover:border-[#145338] text-[#145338] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer dark:border-[#62D39A]/55 dark:bg-[#1B221E] dark:text-[#62D39A]"
                     >
                       <Plus className="w-3 h-3" aria-hidden="true" />
                       <span>Nova lista</span>
@@ -1033,14 +1033,14 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               onClick={() => onToggleBookCollection?.(col.id, book.id)}
                               className={`min-h-[32px] px-2.5 py-1 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                                 isInCollection
-                                  ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15]'
-                                  : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338]'
+                                  ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_1px_0_#231B15] dark:border-[#64766B] dark:shadow-[0_1px_0_#080B09]'
+                                  : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/20 hover:border-[#145338] dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/25'
                               }`}
                             >
                               {isInCollection ? (
                                 <Check className="w-3.5 h-3.5 text-[#F5CE52]" aria-hidden="true" />
                               ) : (
-                                <Plus className="w-3 h-3 text-[#6B5B4E]" aria-hidden="true" />
+                                <Plus className="w-3 h-3 text-[#6B5B4E] dark:text-[#C9C0AE]" aria-hidden="true" />
                               )}
                               <span>{col.name}</span>
                             </button>
@@ -1048,7 +1048,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         })}
                       </div>
                     ) : (
-                      <p className="text-xs text-[#5C4C40]">
+                      <p className="text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                         Você ainda não criou nenhuma coleção personalizada. Crie uma lista para organizar este livro sem duplicá-lo na estante.
                       </p>
                     )}
@@ -1082,7 +1082,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                           maxLength={MAX_COLLECTION_NAME_LENGTH}
                           placeholder="Ex.: Clássicos de 2026"
                           aria-label="Nome da nova coleção para este livro"
-                          className="flex-1 min-w-[160px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15]"
+                          className="flex-1 min-w-[160px] min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-medium text-[#231B15] dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                         />
                         <button
                           type="submit"
@@ -1091,7 +1091,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                           Criar e incluir
                         </button>
                         {quickCollectionError && (
-                          <p className="w-full text-[11px] font-bold text-[#B83220]">
+                          <p className="w-full text-[11px] font-bold text-[#B83220] dark:text-[#FF8A7A]">
                             {quickCollectionError}
                           </p>
                         )}
@@ -1103,13 +1103,13 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     data-testid="book-detail-collections-premium-lock"
                     className="flex flex-wrap items-center justify-between gap-2"
                   >
-                    <p className="text-xs text-[#5C4C40]">
+                    <p className="text-xs text-[#5C4C40] dark:text-[#C9C0AE]">
                       Associe este livro a uma ou mais coleções temáticas na sua estante.
                     </p>
                     <button
                       type="button"
                       onClick={() => onRequestPremium?.('library_collections', book.title)}
-                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 dark:border-[#231B15]"
                     >
                       <Crown className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ver no Premium</span>
@@ -1122,16 +1122,16 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               <section
                 data-testid="book-detail-reading-notes"
                 aria-label="Notas de leitura"
-                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-3"
+                className="p-3.5 sm:p-4 rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] space-y-3 dark:border-[#8FA396]/25 dark:bg-[#1E2621]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5">
-                    <Quote className="w-4 h-4 text-[#145338]" aria-hidden="true" />
-                    <h4 className="font-display text-sm sm:text-base font-extrabold text-[#231B15]">
+                    <Quote className="w-4 h-4 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
+                    <h4 className="font-display text-sm sm:text-base font-extrabold text-[#231B15] dark:text-[#F5EFE1]">
                       Notas de leitura
                     </h4>
                     {isReadingNotesUnlocked && bookNotes.length > 0 && (
-                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#F2EBD9] border border-[#231B15]/15 font-mono text-[11px] font-bold text-[#231B15] tabular-nums">
+                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#F2EBD9] border border-[#231B15]/15 font-mono text-[11px] font-bold text-[#231B15] tabular-nums dark:bg-[#212A25] dark:border-[#8FA396]/25 dark:text-[#F5EFE1]">
                         {bookNotes.length}
                       </span>
                     )}
@@ -1154,7 +1154,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                         setNoteFormError(null);
                         setShowNoteForm(true);
                       }}
-                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors"
+                      className="min-h-[32px] px-3 py-1 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors dark:border-[#231B15]"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Nova nota</span>
@@ -1199,10 +1199,10 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                           setNotePage('');
                           setNoteFormError(null);
                         }}
-                        className="rounded-xl border-2 border-[#145338]/35 bg-[#FAF5E8] p-3 space-y-2.5"
+                        className="rounded-xl border-2 border-[#145338]/35 bg-[#FAF5E8] p-3 space-y-2.5 dark:border-[#62D39A]/35 dark:bg-[#1B221E]"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="inline-flex rounded-xl border border-[#231B15]/25 bg-[#F2EBD9] p-0.5">
+                          <div className="inline-flex rounded-xl border border-[#231B15]/25 bg-[#F2EBD9] p-0.5 dark:border-[#8FA396]/35 dark:bg-[#212A25]">
                             <button
                               type="button"
                               aria-pressed={noteKind === 'quote'}
@@ -1210,7 +1210,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               className={`min-h-[30px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                                 noteKind === 'quote'
                                   ? 'bg-[#145338] text-[#FAF5E8]'
-                                  : 'text-[#5C4C40] hover:text-[#231B15]'
+                                  : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                               }`}
                             >
                               <Quote className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1223,7 +1223,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               className={`min-h-[30px] px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                                 noteKind === 'impression'
                                   ? 'bg-[#145338] text-[#FAF5E8]'
-                                  : 'text-[#5C4C40] hover:text-[#231B15]'
+                                  : 'text-[#5C4C40] hover:text-[#231B15] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]'
                               }`}
                             >
                               <Feather className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1234,7 +1234,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                           <div className="inline-flex items-center gap-1.5">
                             <label
                               htmlFor="book-note-page-input"
-                              className="text-[11px] font-bold text-[#5C4C40]"
+                              className="text-[11px] font-bold text-[#5C4C40] dark:text-[#C9C0AE]"
                             >
                               Página (opcional):
                             </label>
@@ -1247,7 +1247,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               value={notePage}
                               onChange={(e) => setNotePage(e.target.value)}
                               placeholder="Ex.: 42"
-                              className="w-20 min-h-[32px] px-2 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-mono font-bold tabular-nums text-[#231B15]"
+                              className="w-20 min-h-[32px] px-2 py-1 rounded-lg bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none text-xs font-mono font-bold tabular-nums text-[#231B15] dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1]"
                             />
                           </div>
                         </div>
@@ -1266,15 +1266,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               ? 'Digite um trecho ou citação marcante deste livro...'
                               : 'Escreva suas impressões pessoais, reflexões ou comentários...'
                           }
-                          className="w-full rounded-xl bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none p-2.5 text-xs sm:text-sm text-[#231B15] placeholder:text-[#7A6A5B] resize-y"
+                          className="w-full rounded-xl bg-white border border-[#231B15]/25 focus:border-[#145338] focus:outline-none p-2.5 text-xs sm:text-sm text-[#231B15] placeholder:text-[#7A6A5B] resize-y dark:bg-[#232C27] dark:border-[#8FA396]/35 dark:text-[#F5EFE1] dark:placeholder:text-[#9F9584]"
                         />
 
                         {noteFormError && (
-                          <p className="text-[11px] font-bold text-[#B83220]">{noteFormError}</p>
+                          <p className="text-[11px] font-bold text-[#B83220] dark:text-[#FF8A7A]">{noteFormError}</p>
                         )}
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-mono text-[#6B5B4E] tabular-nums">
+                          <span className="text-[11px] font-mono text-[#6B5B4E] tabular-nums dark:text-[#C9C0AE]">
                             {noteText.length}/{MAX_READING_NOTE_LENGTH}
                           </span>
                           <div className="flex items-center gap-2">
@@ -1287,7 +1287,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                 setNotePage('');
                                 setNoteFormError(null);
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer"
+                              className="min-h-[34px] px-3 py-1 rounded-lg border border-[#231B15]/20 bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] text-xs font-bold cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#F5EFE1]"
                             >
                               Cancelar
                             </button>
@@ -1312,7 +1312,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                             <li
                               key={note.id}
                               data-testid={`book-reading-note-${note.id}`}
-                              className={`rounded-xl border border-[#231B15]/16 bg-[#FAF5E8] p-3 space-y-2 border-l-4 ${
+                              className={`rounded-xl border border-[#231B15]/16 bg-[#FAF5E8] p-3 space-y-2 border-l-4 dark:border-[#8FA396]/25 dark:bg-[#1B221E] ${
                                 isQuote ? 'border-l-[#145338]' : 'border-l-[#D9910F]'
                               }`}
                             >
@@ -1321,7 +1321,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                   <span
                                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
                                       isQuote
-                                        ? 'bg-[#145338]/12 text-[#145338]'
+                                        ? 'bg-[#145338]/12 text-[#145338] dark:text-[#62D39A]'
                                         : 'bg-[#F5CE52]/35 text-[#6E4500]'
                                     }`}
                                   >
@@ -1333,11 +1333,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                     <span>{isQuote ? 'Citação' : 'Impressão'}</span>
                                   </span>
                                   {note.page != null && (
-                                    <span className="px-2 py-0.5 rounded-md bg-[#F2EBD9] border border-[#231B15]/12 font-mono text-[10px] font-bold text-[#5C4C40] tabular-nums">
+                                    <span className="px-2 py-0.5 rounded-md bg-[#F2EBD9] border border-[#231B15]/12 font-mono text-[10px] font-bold text-[#5C4C40] tabular-nums dark:bg-[#212A25] dark:border-[#8FA396]/25 dark:text-[#C9C0AE]">
                                       pág. {note.page}
                                     </span>
                                   )}
-                                  <span className="text-[10px] font-medium text-[#7A6A5B]">
+                                  <span className="text-[10px] font-medium text-[#7A6A5B] dark:text-[#C9C0AE]">
                                     {formatBookDatePtBr(note.updatedAt || note.createdAt)}
                                   </span>
                                 </div>
@@ -1355,7 +1355,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                       setNoteFormError(null);
                                       setShowNoteForm(true);
                                     }}
-                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#231B15]/15 bg-white hover:border-[#145338] text-[11px] font-bold text-[#231B15] inline-flex items-center gap-1 cursor-pointer"
+                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#231B15]/15 bg-white hover:border-[#145338] text-[11px] font-bold text-[#231B15] inline-flex items-center gap-1 cursor-pointer dark:border-[#8FA396]/25 dark:bg-[#232C27] dark:text-[#F5EFE1]"
                                   >
                                     <Edit3 className="w-3 h-3" aria-hidden="true" />
                                     <span>Editar</span>
@@ -1371,7 +1371,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                         setShowNoteForm(false);
                                       }
                                     }}
-                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#B83220]/25 bg-white hover:border-[#B83220] text-[11px] font-bold text-[#B83220] inline-flex items-center gap-1 cursor-pointer"
+                                    className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[#B83220]/25 bg-white hover:border-[#B83220] text-[11px] font-bold text-[#B83220] inline-flex items-center gap-1 cursor-pointer dark:bg-[#232C27] dark:text-[#FF8A7A]"
                                   >
                                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                                     <span>Excluir</span>
@@ -1380,7 +1380,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               </div>
 
                               <p
-                                className={`text-xs sm:text-sm text-[#231B15] whitespace-pre-line leading-relaxed ${
+                                className={`text-xs sm:text-sm text-[#231B15] whitespace-pre-line leading-relaxed dark:text-[#F5EFE1] ${
                                   isQuote ? 'italic font-serif' : 'font-normal'
                                 }`}
                               >
@@ -1392,7 +1392,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                       </ul>
                     ) : (
                       !showNoteForm && (
-                        <p className="text-xs text-[#5C4C40] leading-relaxed">
+                        <p className="text-xs text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                           Nenhuma nota registrada ainda. Guarde citações favoritas (com número da página) e suas impressões pessoais sobre este livro.
                         </p>
                       )
@@ -1401,15 +1401,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 ) : (
                   <div
                     data-testid="book-detail-notes-premium-lock"
-                    className="rounded-xl border border-[#D9910F]/40 bg-[#FAF5E8] p-3 space-y-2.5"
+                    className="rounded-xl border border-[#D9910F]/40 bg-[#FAF5E8] p-3 space-y-2.5 dark:bg-[#1B221E]"
                   >
-                    <p className="text-xs text-[#5C4C40] leading-relaxed">
+                    <p className="text-xs text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
                       Guarde trechos e citações marcantes (com página opcional) e suas impressões pessoais em cada livro da estante — um diário literário exclusivo do Plano Premium, sem bônus de passos ou rankings.
                     </p>
                     <button
                       type="button"
                       onClick={() => onRequestPremium?.('reading_notes', book.title)}
-                      className="min-h-[36px] px-3.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors"
+                      className="min-h-[36px] px-3.5 py-1.5 rounded-xl border-2 border-[#231B15] bg-[#F5CE52] hover:bg-[#e8be3e] text-[#231B15] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_1.5px_0_#231B15] cursor-pointer transition-colors dark:border-[#231B15]"
                     >
                       <Crown className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Desbloquear no Premium</span>
@@ -1422,19 +1422,19 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               {(bookReactions.length > 0 || book.sharedWithClub) && (
                 <section
                   data-testid="book-detail-reactions"
-                  className="rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] p-3.5 sm:p-4 space-y-2.5"
+                  className="rounded-xl border-2 border-[#231B15]/20 bg-[#FFFDF6] p-3.5 sm:p-4 space-y-2.5 dark:border-[#8FA396]/25 dark:bg-[#1E2621]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-1.5">
                       <Heart
-                        className="w-4 h-4 fill-[#B83220] text-[#B83220]"
+                        className="w-4 h-4 fill-[#B83220] text-[#B83220] dark:text-[#FF8A7A]"
                         aria-hidden="true"
                       />
-                      <h4 className="font-display text-sm sm:text-base font-bold text-[#231915]">
+                      <h4 className="font-display text-sm sm:text-base font-bold text-[#231915] dark:text-[#F5EFE1]">
                         Reações
                       </h4>
                       {bookReactions.length > 0 && (
-                        <span className="font-mono text-xs font-bold text-[#5C4C40] tabular-nums">
+                        <span className="font-mono text-xs font-bold text-[#5C4C40] tabular-nums dark:text-[#C9C0AE]">
                           {bookReactions.length}
                         </span>
                       )}
@@ -1442,16 +1442,16 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     {bookReactions.length > 0 && (
                       <div className="inline-flex items-center gap-1.5 text-[11px] font-bold">
                         {bookReactions.filter((r) => r.reactionType === 'loved').length > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] tabular-nums">
-                            <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] tabular-nums dark:bg-[#381B1B] dark:text-[#FF8A7A]">
+                            <Heart className="w-3 h-3 fill-[#DC2626] text-[#DC2626] dark:text-[#FF8A7A]" aria-hidden="true" />
                             <span>
                               {bookReactions.filter((r) => r.reactionType === 'loved').length} Amei
                             </span>
                           </span>
                         )}
                         {bookReactions.filter((r) => r.reactionType === 'want_to_read').length > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5CE52]/45 text-[#231B15] tabular-nums">
-                            <BookmarkPlus className="w-3 h-3 text-[#145338]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5CE52]/45 text-[#231B15] tabular-nums dark:text-[#F5EFE1]">
+                            <BookmarkPlus className="w-3 h-3 text-[#145338] dark:text-[#62D39A]" aria-hidden="true" />
                             <span>
                               {bookReactions.filter((r) => r.reactionType === 'want_to_read').length} Quero!
                             </span>
@@ -1462,11 +1462,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   </div>
 
                   {bookReactions.length === 0 ? (
-                    <p className="text-xs text-[#554238]">
+                    <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                       Visível para amigos e clubes. As reações aparecem aqui.
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#231915]/10">
+                    <ul className="divide-y divide-[#231915]/10 dark:divide-[#8FA396]/25">
                       {bookReactions.map((reaction) => {
                         const isWant = reaction.reactionType === 'want_to_read';
                         const dateLabel = formatBookDatePtBr(reaction.createdAt);
@@ -1482,15 +1482,15 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                 outlineColor={reaction.reactorColorHex ?? undefined}
                                 size="sm"
                               />
-                              <p className="text-xs sm:text-[13px] text-[#231915] truncate">
+                              <p className="text-xs sm:text-[13px] text-[#231915] truncate dark:text-[#F5EFE1]">
                                 <strong className="font-bold">
                                   {reaction.reactorNickname}
                                 </strong>{' '}
-                                <span className="text-[#554238]">
+                                <span className="text-[#554238] dark:text-[#C9C0AE]">
                                   {isWant ? 'quer ler' : 'curtiu'}
                                 </span>
                                 {dateLabel && (
-                                  <span className="text-[11px] text-[#7A6A5B] tabular-nums">
+                                  <span className="text-[11px] text-[#7A6A5B] tabular-nums dark:text-[#C9C0AE]">
                                     {' '}· {dateLabel}
                                   </span>
                                 )}
@@ -1501,14 +1501,14 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               aria-hidden="true"
                               className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg border ${
                                 isWant
-                                  ? 'border-[#231B15]/20 bg-[#F5CE52]/40 text-[#145338]'
-                                  : 'border-[#B83220]/25 bg-[#FEE2E2] text-[#B91C1C]'
+                                  ? 'border-[#231B15]/20 bg-[#F5CE52]/40 text-[#145338] dark:border-[#8FA396]/25 dark:text-[#62D39A]'
+                                  : 'border-[#B83220]/25 bg-[#FEE2E2] text-[#B91C1C] dark:bg-[#381B1B] dark:text-[#FF8A7A]'
                               }`}
                             >
                               {isWant ? (
                                 <BookmarkPlus className="w-3.5 h-3.5" />
                               ) : (
-                                <Heart className="w-3.5 h-3.5 fill-[#DC2626] text-[#DC2626]" />
+                                <Heart className="w-3.5 h-3.5 fill-[#DC2626] text-[#DC2626] dark:text-[#FF8A7A]" />
                               )}
                             </span>
                           </li>
@@ -1522,7 +1522,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               {/* Reading History Section */}
               <section
                 aria-label="Histórico de leituras do livro"
-                className="p-4 sm:p-5 rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] space-y-3"
+                className="p-4 sm:p-5 rounded-xl border-2 border-[#231915]/25 bg-[#fdf9ef] space-y-3 dark:border-[#8FA396]/35 dark:bg-[#1E2621]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
@@ -1530,18 +1530,18 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     onClick={() => setShowFullHistory((v) => !v)}
                     className="inline-flex items-center gap-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63628] rounded"
                   >
-                    <History className="w-4 h-4 text-[#554238]" aria-hidden="true" />
-                    <h4 className="font-display text-base font-bold text-[#231915]">
+                    <History className="w-4 h-4 text-[#554238] dark:text-[#C9C0AE]" aria-hidden="true" />
+                    <h4 className="font-display text-base font-bold text-[#231915] dark:text-[#F5EFE1]">
                       Histórico de leitura vinculado
                     </h4>
                   </button>
-                  <div className="text-xs text-[#554238] font-mono tabular-nums">
+                  <div className="text-xs text-[#554238] font-mono tabular-nums dark:text-[#C9C0AE]">
                     {history.linkedSessions.length}{' '}
                     {history.linkedSessions.length === 1 ? 'sessão' : 'sessões'}
                     {history.totalEffectiveMinutes > 0 && (
                       <>
                         <span aria-hidden="true"> · </span>
-                        <strong className="text-[#231915]">
+                        <strong className="text-[#231915] dark:text-[#F5EFE1]">
                           {history.totalEffectiveMinutes} min lidos
                         </strong>
                       </>
@@ -1552,7 +1552,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                 {showFullHistory && (
                   <div className="space-y-3">
                     {history.activeLinkedSession && (
-                      <div className="p-3 rounded-lg border border-[#187a4e]/40 bg-[#ecfdf5] text-xs text-[#14532d]">
+                      <div className="p-3 rounded-lg border border-[#187a4e]/40 bg-[#ecfdf5] text-xs text-[#14532d] dark:border-[#62D39A]/40 dark:bg-[#163326]">
                         <strong>Sessão em andamento vinculada:</strong>{' '}
                         {isFreeReadingMission(history.activeLinkedSession)
                           ? 'Leitura Livre'
@@ -1562,11 +1562,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     )}
 
                     {history.linkedSessions.length === 0 ? (
-                      <p className="text-xs text-[#554238]">
+                      <p className="text-xs text-[#554238] dark:text-[#C9C0AE]">
                         Ainda não há sessões da Roleta ou de Leitura Livre vinculadas a este livro. Selecione este volume ao iniciar sua próxima leitura para registrar o tempo aqui.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-[#231915]/10">
+                      <ul className="divide-y divide-[#231915]/10 dark:divide-[#8FA396]/25">
                         {history.linkedSessions.slice(0, 8).map((sess) => {
                           const isFree = isFreeReadingMission(sess);
                           const minutes = sess.sessionIntegrity
@@ -1579,11 +1579,11 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                               className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                             >
                               <div className="min-w-0">
-                                <p className="font-bold text-[#231915] truncate">
+                                <p className="font-bold text-[#231915] truncate dark:text-[#F5EFE1]">
                                   {isFree ? 'Leitura Livre' : sess.title}
                                   {sess.isDemoMode ? ' (Demo)' : ''}
                                 </p>
-                                <p className="text-[#554238]">
+                                <p className="text-[#554238] dark:text-[#C9C0AE]">
                                   {dateText || 'Sessão registrada'}
                                   <span aria-hidden="true"> · </span>
                                   <span className="inline-flex items-center gap-0.5 font-mono tabular-nums">
@@ -1592,7 +1592,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                                   </span>
                                 </p>
                               </div>
-                              <span className="font-mono font-bold text-[#187a4e] tabular-nums">
+                              <span className="font-mono font-bold text-[#187a4e] tabular-nums dark:text-[#62D39A]">
                                 +{sess.rewardSteps} {sess.rewardSteps === 1 ? 'casa' : 'casas'}
                               </span>
                             </li>
@@ -1602,18 +1602,18 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                     )}
 
                     {history.rewardLedgerEntries.length > 0 && (
-                      <div className="pt-2 border-t border-[#231915]/10 space-y-1">
-                        <p className="text-[11px] font-bold text-[#554238]">
+                      <div className="pt-2 border-t border-[#231915]/10 space-y-1 dark:border-[#8FA396]/25">
+                        <p className="text-[11px] font-bold text-[#554238] dark:text-[#C9C0AE]">
                           Registros de conquista e avanços ligados ao volume
                         </p>
                         <ul className="space-y-1">
                           {history.rewardLedgerEntries.slice(0, 5).map((entry) => (
                             <li
                               key={entry.id}
-                              className="text-xs text-[#554238] flex items-center justify-between gap-2"
+                              className="text-xs text-[#554238] flex items-center justify-between gap-2 dark:text-[#C9C0AE]"
                             >
                               <span className="truncate">{entry.title}</span>
-                              <span className="font-mono font-bold text-[#231915] tabular-nums shrink-0">
+                              <span className="font-mono font-bold text-[#231915] tabular-nums shrink-0 dark:text-[#F5EFE1]">
                                 +{entry.stepsAwarded}
                               </span>
                             </li>
@@ -1626,19 +1626,19 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               </section>
 
               {/* Footer Actions: Edit & Delete */}
-              <div className="pt-2 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-2 border-t border-[#231B15]/15 flex flex-wrap items-center justify-between gap-3 dark:border-[#8FA396]/25">
                 {canDelete ? (
                   <button
                     type="button"
                     disabled={isReadingLocked}
                     onClick={() => setConfirmDelete(true)}
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#D63B27]/45 bg-[#FAF5E8] hover:bg-[#D63B27]/10 text-xs font-bold text-[#D63B27] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl border-2 border-[#D63B27]/45 bg-[#FAF5E8] hover:bg-[#D63B27]/10 text-xs font-bold text-[#D63B27] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors dark:bg-[#1B221E] dark:text-[#FF8A7A]"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                     <span>Remover livro</span>
                   </button>
                 ) : (
-                  <p className="text-[11px] text-[#5C4C40]">
+                  <p className="text-[11px] text-[#5C4C40] dark:text-[#C9C0AE]">
                     Livros concluídos ou com recompensa épica são preservados no histórico da expedição.
                   </p>
                 )}
@@ -1647,7 +1647,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   type="button"
                   disabled={isReadingLocked}
                   onClick={openEditMode}
-                  className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer dark:bg-[#212A25] dark:text-[#F5EFE1]"
                 >
                   <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Editar detalhes e capa</span>
@@ -1671,8 +1671,8 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
             }
           }}
         >
-          <div className="rounded-2xl max-w-md w-full p-5 sm:p-6 bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15] space-y-4">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#145338]">
+          <div className="rounded-2xl max-w-md w-full p-5 sm:p-6 bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15] space-y-4 dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_6px_0_#080B09]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#145338] dark:text-[#62D39A]">
               <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 Conclusão permanente · +{GAME_CONFIG.bookRewards.completionSteps} casas na trilha
@@ -1681,7 +1681,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
 
             <h3
               id="confirm-complete-title"
-              className="font-display text-xl font-bold text-[#231B15] leading-snug"
+              className="font-display text-xl font-bold text-[#231B15] leading-snug dark:text-[#F5EFE1]"
             >
               Confirmar conclusão de "{book.title}"?
             </h3>
@@ -1689,31 +1689,31 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
             {hasRemainingPages && (
               <div
                 role="alert"
-                className="p-3 rounded-xl border-2 border-[#D63B27]/50 bg-[#D63B27]/10 text-[#231B15] flex items-start gap-2.5 text-xs sm:text-sm"
+                className="p-3 rounded-xl border-2 border-[#D63B27]/50 bg-[#D63B27]/10 text-[#231B15] flex items-start gap-2.5 text-xs sm:text-sm dark:text-[#F5EFE1]"
               >
-                <AlertTriangle className="w-4 h-4 text-[#D63B27] shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-[#D63B27] shrink-0 mt-0.5 dark:text-[#FF8A7A]" aria-hidden="true" />
                 <div className="space-y-1 leading-relaxed">
                   <p className="font-bold">
                     {book.format === 'audiobook'
                       ? `O progresso registrado ainda está em ${pct}%.`
                       : `Ainda faltam ${remainingPages} ${remainingPages === 1 ? 'página' : 'páginas'} (${book.currentPage}/${book.totalPages} págs. · ${pct}%).`}
                   </p>
-                  <p className="text-[#554238] text-xs">
+                  <p className="text-[#554238] text-xs dark:text-[#C9C0AE]">
                     Se você só queria atualizar a página ou o status, toque em "Cancelar" — suas alterações já estão salvas.
                   </p>
                 </div>
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] space-y-2 text-xs sm:text-sm text-[#231B15]">
+            <div className="p-3.5 rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] space-y-2 text-xs sm:text-sm text-[#231B15] dark:border-[#8FA396]/25 dark:bg-[#212A25] dark:text-[#F5EFE1]">
               <div className="flex items-start gap-2">
-                <Award className="w-4 h-4 text-[#145338] shrink-0 mt-0.5" aria-hidden="true" />
+                <Award className="w-4 h-4 text-[#145338] shrink-0 mt-0.5 dark:text-[#62D39A]" aria-hidden="true" />
                 <span>
                   Avança <strong>+{GAME_CONFIG.bookRewards.completionSteps} casas</strong> na trilha da expedição.
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <Gift className="w-4 h-4 text-[#D63B27] shrink-0 mt-0.5" aria-hidden="true" />
+                <Gift className="w-4 h-4 text-[#D63B27] shrink-0 mt-0.5 dark:text-[#FF8A7A]" aria-hidden="true" />
                 <span>
                   {book.personalReward.trim()
                     ? `Desbloqueia sua recompensa pessoal: "${book.personalReward.trim()}".`
@@ -1722,7 +1722,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-[#554238] leading-relaxed">
+            <p className="text-xs text-[#554238] leading-relaxed dark:text-[#C9C0AE]">
               Esta ação marca o livro como finalizado permanentemente para proteger o histórico de avanços.
             </p>
 
@@ -1730,7 +1730,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmComplete(false)}
-                className="bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] border-2 border-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer transition-colors"
+                className="bg-[#F2EBD9] hover:bg-[#e7dec6] text-[#231B15] border-2 border-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer transition-colors dark:bg-[#212A25] dark:text-[#F5EFE1] dark:border-[#64766B]"
               >
                 Cancelar
               </button>
@@ -1740,7 +1740,7 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
                   setConfirmComplete(false);
                   onCompleteBook(book.id);
                 }}
-                className="bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] border-2 border-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none px-5 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer transition-colors"
+                className="bg-[#145338] hover:bg-[#0f422c] text-[#FAF5E8] border-2 border-[#231B15] shadow-[0_2px_0_#231B15] active:translate-y-[1px] active:shadow-none px-5 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer transition-colors dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]"
               >
                 Confirmar conclusão
               </button>
@@ -1757,22 +1757,22 @@ export const BookDetailSheet: React.FC<BookDetailSheetProps> = ({
           aria-modal="true"
           aria-labelledby="confirm-delete-title"
         >
-          <div className="rounded-2xl max-w-md w-full p-5 sm:p-6 bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15] space-y-4">
-            <p className="text-xs font-bold text-[#D63B27]">Remover da estante</p>
+          <div className="rounded-2xl max-w-md w-full p-5 sm:p-6 bg-[#FAF5E8] border-2 border-[#231B15] shadow-[0_6px_0_#231B15] space-y-4 dark:bg-[#1B221E] dark:border-[#64766B] dark:shadow-[0_6px_0_#080B09]">
+            <p className="text-xs font-bold text-[#D63B27] dark:text-[#FF8A7A]">Remover da estante</p>
             <h3
               id="confirm-delete-title"
-              className="font-display text-xl font-bold text-[#231B15]"
+              className="font-display text-xl font-bold text-[#231B15] dark:text-[#F5EFE1]"
             >
               Remover "{book.title}"?
             </h3>
-            <p className="text-sm text-[#5C4C40] leading-relaxed">
+            <p className="text-sm text-[#5C4C40] leading-relaxed dark:text-[#C9C0AE]">
               O volume será retirado da sua biblioteca e eventual carta épica ativa voltará para o estado aceito. Deseja continuar?
             </p>
             <div className="flex flex-wrap justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer"
+                className="board-button bg-[#F2EBD9] text-[#231B15] px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold cursor-pointer dark:bg-[#212A25] dark:text-[#F5EFE1]"
               >
                 Cancelar
               </button>

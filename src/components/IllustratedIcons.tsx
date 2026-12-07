@@ -31,6 +31,7 @@ import type {
 
 import type { PawnBadgeSummary } from '@/src/components/pawnVisuals';
 import type { CoinCosmeticId } from '@/src/types/coins';
+import type { MascotMood } from '@/src/components/mascotExpressionHelpers';
 
 interface PawnAvatarProps {
   pawnId: PawnId;
@@ -38,6 +39,7 @@ interface PawnAvatarProps {
   outlineColor?: string;
   isCurrentUser?: boolean;
   badges?: PawnBadgeSummary;
+  mood?: MascotMood;
   className?: string;
 }
 
@@ -47,6 +49,7 @@ export const PawnAvatar: React.FC<PawnAvatarProps> = ({
   outlineColor,
   isCurrentUser = false,
   badges,
+  mood,
   className = '',
 }) => (
   <CharacterBustAvatar
@@ -55,6 +58,7 @@ export const PawnAvatar: React.FC<PawnAvatarProps> = ({
     outlineColor={outlineColor}
     isCurrentUser={isCurrentUser}
     badges={badges}
+    mood={mood}
     className={className}
   />
 );
@@ -214,9 +218,9 @@ export const TrophyEmblem: React.FC<{
 
   return (
     <div
-      className={`w-14 h-14 rounded-xl border-2 border-[#231915] flex items-center justify-center shrink-0 transition-colors ${
+      className={`w-14 h-14 rounded-xl border-2 border-[#231915] flex items-center justify-center shrink-0 transition-colors dark:border-[#64766B] ${
         unlocked
-          ? 'bg-gradient-to-br from-[#f8d35c] via-[#e5a00d] to-[#c78008] shadow-[0_3px_0_#231915]'
+          ? 'bg-gradient-to-br from-[#f8d35c] via-[#e5a00d] to-[#c78008] shadow-[0_3px_0_#231915] dark:shadow-[0_3px_0_#080B09]'
           : 'bg-[#e6d7b4]/70 opacity-65'
       }`}
     >

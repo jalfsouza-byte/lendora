@@ -169,23 +169,23 @@ export const CurrentTileActionPopover: React.FC<CurrentTileActionPopoverProps> =
         aria-hidden="true"
         data-testid="current-tile-popover-arrow"
         style={{ left: `${arrowLeftPct}%` }}
-        className="absolute -top-[7px] -translate-x-1/2 z-20 w-3.5 h-3.5 rotate-45 bg-[#F2EBD9] border-t-2 border-l-2 border-[#231B15] pointer-events-none"
+        className="absolute -top-[7px] -translate-x-1/2 z-20 w-3.5 h-3.5 rotate-45 bg-[#F2EBD9] border-t-2 border-l-2 border-[#231B15] pointer-events-none dark:bg-[#212A25] dark:border-[#64766B]"
       />
 
       {/* Clamped Editorial Speech-Balloon Card */}
       <div
         style={{ left: cardLeftCss }}
-        className="relative -translate-x-1/2 z-10 w-[min(324px,calc(100%-24px))] pointer-events-auto rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_5px_0_#231B15,0_14px_26px_rgba(35,27,21,0.18)] overflow-hidden"
+        className="relative -translate-x-1/2 z-10 w-[min(324px,calc(100%-24px))] pointer-events-auto rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_5px_0_#231B15,0_14px_26px_rgba(35,27,21,0.18)] overflow-hidden dark:border-[#64766B] dark:bg-[#1B221E]"
       >
         {/* Compact Header: Current Territory & Tile */}
-        <div className="px-3 py-2 bg-[#F2EBD9] border-b border-[#231B15]/15 flex items-center justify-between gap-2">
+        <div className="px-3 py-2 bg-[#F2EBD9] border-b border-[#231B15]/15 flex items-center justify-between gap-2 dark:bg-[#212A25] dark:border-[#8FA396]/25">
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5C4C40] truncate tabular-nums">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5C4C40] truncate tabular-nums dark:text-[#C9C0AE]">
               Casa {tile.index}/{EXPEDITION_BOARD_LENGTH} · {territoryName}
             </p>
-            <p className="text-xs font-extrabold text-[#231B15] truncate leading-tight mt-0.5">
+            <p className="text-xs font-extrabold text-[#231B15] truncate leading-tight mt-0.5 dark:text-[#F5EFE1]">
               {tile.title}
-              <span className="font-semibold text-[#5C4C40]"> · {pawnName}</span>
+              <span className="font-semibold text-[#5C4C40] dark:text-[#C9C0AE]"> · {pawnName}</span>
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -195,7 +195,7 @@ export const CurrentTileActionPopover: React.FC<CurrentTileActionPopoverProps> =
                 onClick={handleInspectClick}
                 aria-label={`Ver detalhes da Casa ${tile.index}`}
                 title="Detalhes da casa"
-                className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] text-[#5C4C40] hover:text-[#231B15] hover:border-[#231B15] flex items-center justify-center cursor-pointer transition-colors"
+                className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] text-[#5C4C40] hover:text-[#231B15] hover:border-[#231B15] flex items-center justify-center cursor-pointer transition-colors dark:border-[#8FA396]/35 dark:bg-[#1B221E] dark:text-[#C9C0AE] dark:hover:text-[#F5EFE1]"
               >
                 <Info className="w-3.5 h-3.5" />
               </button>
@@ -204,7 +204,7 @@ export const CurrentTileActionPopover: React.FC<CurrentTileActionPopoverProps> =
               type="button"
               onClick={onClose}
               aria-label="Fechar ações da casa atual"
-              className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52] flex items-center justify-center cursor-pointer transition-colors"
+              className="w-7 h-7 rounded-lg border border-[#231B15]/25 bg-[#FAF5E8] text-[#231B15] hover:bg-[#F5CE52] flex items-center justify-center cursor-pointer transition-colors dark:border-[#8FA396]/35 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:hover:bg-[#F5CE52] dark:hover:text-[#1B140F]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -214,16 +214,16 @@ export const CurrentTileActionPopover: React.FC<CurrentTileActionPopoverProps> =
         {/* Actions Body */}
         <div className="p-2.5">
           {activeMission ? (
-            <div className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/55 p-2.5 flex items-center justify-between gap-2.5">
+            <div className="rounded-xl border border-[#231B15]/20 bg-[#F2EBD9]/55 p-2.5 flex items-center justify-between gap-2.5 dark:border-[#8FA396]/25 dark:bg-[#212A25]/55">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[#5C4C40] truncate tabular-nums">
+                <p className="text-[11px] font-bold text-[#5C4C40] truncate tabular-nums dark:text-[#C9C0AE]">
                   {isFreeReadingActive
                     ? `${activeMissionLabel} · ${formattedTimer ?? '00:00'} · +${freeReadingEligibleSteps} ${
                         freeReadingEligibleSteps === 1 ? 'casa' : 'casas'
                       }`
                     : `${activeMissionLabel} · ${activeMission.durationMinutes} min`}
                 </p>
-                <p className="text-xs font-bold text-[#231B15] truncate">
+                <p className="text-xs font-bold text-[#231B15] truncate dark:text-[#F5EFE1]">
                   {activeMission.title}
                 </p>
               </div>
@@ -256,10 +256,10 @@ export const CurrentTileActionPopover: React.FC<CurrentTileActionPopoverProps> =
                 className="board-button min-h-[48px] px-2.5 py-1.5 rounded-xl bg-[#F5CE52] text-[#231B15] flex flex-col items-center justify-center leading-tight cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338]"
               >
                 <span className="flex items-center gap-1 text-xs font-extrabold">
-                  <RotateCw className="w-3.5 h-3.5 shrink-0 text-[#D63B27]" />
+                  <RotateCw className="w-3.5 h-3.5 shrink-0 text-[#D63B27] dark:text-[#FF8A7A]" />
                   <span>Girar Roleta</span>
                 </span>
-                <span className="text-[10px] font-semibold text-[#5C4C40]">
+                <span className="text-[10px] font-semibold text-[#5C4C40] dark:text-[#C9C0AE]">
                   Missão sorteada
                 </span>
               </button>

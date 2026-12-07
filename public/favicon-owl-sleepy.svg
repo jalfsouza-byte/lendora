@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Calm evening twilight slate-parchment medallion -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#EEF2F7" stroke="#364966" stroke-width="8"/>
+  <!-- Ear tufts slightly relaxed -->
+  <path d="M27 55 L21 29 L49 40 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M101 55 L107 29 L79 40 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Head base -->
+  <ellipse cx="64" cy="72" rx="41" ry="37" fill="#824E2E" stroke="#231B15" stroke-width="6"/>
+  <!-- Facial disc -->
+  <path d="M32 70 C32 52 48 47 64 55 C80 47 96 52 96 70 C96 87 82 99 64 99 C46 99 32 87 32 70 Z" fill="#F7E3B4"/>
+  <!-- Soft cheeks -->
+  <ellipse cx="38" cy="83" rx="6" ry="3.5" fill="#E58A6E" opacity="0.5"/>
+  <ellipse cx="90" cy="83" rx="6" ry="3.5" fill="#E58A6E" opacity="0.5"/>
+  <!-- Spectacles with drowsy half-closed eyelids -->
+  <circle cx="48" cy="70" r="15" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <circle cx="80" cy="70" r="15" fill="#FFFFFF" stroke="#231B15" stroke-width="5"/>
+  <!-- Half-closed upper lids -->
+  <path d="M33 68 A15 15 0 0 1 63 68 Z" fill="#9F643E" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M65 68 A15 15 0 0 1 95 68 Z" fill="#9F643E" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Sleepy peering pupils -->
+  <circle cx="49" cy="74" r="5" fill="#231B15"/>
+  <circle cx="79" cy="74" r="5" fill="#231B15"/>
+  <!-- Beak -->
+  <path d="M64 77 L73 85 L64 93 L55 85 Z" fill="#F5CE52" stroke="#231B15" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Gentle golden Z nudge at top-right -->
+  <circle cx="101" cy="27" r="17" fill="#364966" stroke="#231B15" stroke-width="4"/>
+  <path d="M93 20 H109 L94 34 H110" fill="none" stroke="#F5CE52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

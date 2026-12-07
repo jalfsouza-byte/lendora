@@ -326,9 +326,9 @@ describe('UI Architecture: Light Ler/Estante Canvas & Streaks/Calendar in ClubVi
     assert.match(streakSrc, /Marcos de Constância/);
     assert.match(streakSrc, /grid-cols-3 gap-2/);
     assert.match(streakSrc, /aria-expanded=\{streakRulesExpanded\}/);
-    // Elevated Club section tabs & non-redundant Pulso da Semana
+    // Elevated Club active switcher & non-redundant Pulso da Semana
     assert.match(clubSrc, /weeklyPulse\.hasActiveRace && weeklyPulse\.raceSummary/);
-    assert.match(clubSrc, /bg-\[#145338\] text-\[#FAF5E8\] border-\[#231B15\] shadow-\[0_2px_0_#231B15\]/);
+    assert.match(clubSrc, /border-\[#231B15\] bg-\[#145338\] text-\[#FAF5E8\] shadow-\[0_2px_0_#231B15\]/);
 
     // ClubSharedLibrarySection: collapsible opt-in notice, chunked pagination ("Ver mais livros"), compact cards, scrollbar-free status pills
     const sharedLibrarySrc = readSrc('src/components/club/ClubSharedLibrarySection.tsx');
@@ -341,24 +341,33 @@ describe('UI Architecture: Light Ler/Estante Canvas & Streaks/Calendar in ClubVi
     assert.equal(sharedLibrarySrc.includes('overflow-x-auto pb-0.5'), false);
   });
 
-  it('moves Desafios (Bingo 4×4) and Coleção (Troféus e Relíquias) from ProfileView to ClubView while keeping JourneyView intact', () => {
+  it('relocates Clube, Ritmo, Desafios (Bingo 4×4) and Coleções (Troféus e Relíquias) shortcuts to the end of ProfileView while keeping ClubView and JourneyView intact', () => {
     const profileSrc = readSrc('src/components/ProfileView.tsx');
     const clubSrc = readSrc('src/components/ClubView.tsx');
     const journeySrc = readSrc('src/components/JourneyView.tsx');
     const challengeBlockSrc = readSrc('src/components/club/ClubChallengeBlock.tsx');
 
-    // Removed from ProfileView
+    // Relocated to the end of ProfileView (after profile-referral-section), keeping ReadingStatisticsSection in ClubView
     assert.equal(profileSrc.includes('Bingo e Épicas'), false);
-    assert.equal(profileSrc.includes('Troféus e Relíquias'), false);
-    assert.equal(profileSrc.includes("onNavigate('challenges')"), false);
-    assert.equal(profileSrc.includes("onNavigate('trophies')"), false);
+    assert.equal(profileSrc.includes('<ReadingStatisticsSection'), false);
+    assert.match(profileSrc, /data-testid="profile-shortcuts-section"/);
+    assert.match(profileSrc, /Bingo Literário 4×4/);
+    assert.match(profileSrc, /Troféus e Relíquias/);
+    assert.match(profileSrc, /onNavigate\?\.\('club'\)/);
+    assert.match(profileSrc, /onNavigate\?\.\('challenges'\)/);
+    assert.match(profileSrc, /onNavigate\?\.\('trophies'\)/);
+    assert.match(profileSrc, /onOpenClubRhythm/);
+    assert.ok(
+      profileSrc.indexOf('data-testid="profile-shortcuts-section"') >
+        profileSrc.indexOf('data-testid="profile-referral-section"'),
+      'Shortcuts section must render at the bottom of ProfileView after the referral section'
+    );
 
-    // Available inside ClubView without duplicating tab bar
-    assert.match(clubSrc, /Bingo Literário 4×4/);
+    // Removed from ClubView without disturbing ClubChallengeBlock or ReadingStatisticsSection
+    assert.equal(clubSrc.includes('data-testid="club-section-tablist"'), false);
+    assert.equal(clubSrc.includes('Bingo Literário 4×4'), false);
     assert.equal(clubSrc.includes('Bingo e Épicas'), false);
-    assert.match(clubSrc, /Troféus e Relíquias/);
-    assert.match(clubSrc, /onNavigate\('challenges'\)/);
-    assert.match(clubSrc, /onNavigate\('trophies'\)/);
+    assert.equal(clubSrc.includes('Troféus e Relíquias'), false);
     assert.match(clubSrc, /<ClubChallengeBlock/);
 
     // Preserved intact in JourneyView
@@ -404,8 +413,8 @@ describe('UI Architecture: Light Ler/Estante Canvas & Streaks/Calendar in ClubVi
     assert.match(nudgeBannerSrc, /Ler/);
     assert.match(nudgeBannerSrc, /Dispensar toque do clube/);
 
-    // Minimalist ClubView: mobile-friendly club switcher & integrated 2x2/4-col dock (no clipped horizontal strip), pinned + Novo action, collapsible privacy footer
-    assert.match(clubSrc, /grid grid-cols-2 sm:grid-cols-4 gap-2/);
+    // Minimalist ClubView & relocated 2x2/4-col shortcuts dock in ProfileView (no clipped horizontal strip), pinned + Novo action, collapsible privacy footer
+    assert.match(profileSrc, /grid grid-cols-2 sm:grid-cols-4 gap-2/);
     assert.match(clubSrc, /Criar ou entrar em novo clube/);
     assert.match(clubSrc, /aria-expanded=\{clubSwitcherExpanded\}/);
     assert.match(clubSrc, /aria-expanded=\{privacyNoticeExpanded\}/);

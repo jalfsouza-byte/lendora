@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Focused emerald green badge -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#145338" stroke="#231B15" stroke-width="7"/>
+  <!-- Warm reading glow behind owl -->
+  <circle cx="64" cy="64" r="46" fill="#FAF5E8" opacity="0.16"/>
+  <!-- Ear tufts -->
+  <path d="M29 48 L24 20 L51 33 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M99 48 L104 20 L77 33 Z" fill="#824E2E" stroke="#231B15" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Head base -->
+  <ellipse cx="64" cy="62" rx="40" ry="35" fill="#824E2E" stroke="#231B15" stroke-width="5.8"/>
+  <!-- Facial disc -->
+  <path d="M33 61 C33 44 49 40 64 47 C79 40 95 44 95 61 C95 77 81 88 64 88 C47 88 33 77 33 61 Z" fill="#F7E3B4"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="40" cy="72" rx="6" ry="3.5" fill="#E58A6E" opacity="0.6"/>
+  <ellipse cx="88" cy="72" rx="6" ry="3.5" fill="#E58A6E" opacity="0.6"/>
+  <!-- Spectacles looking down at book -->
+  <circle cx="49" cy="60" r="14.5" fill="#FFFFFF" stroke="#231B15" stroke-width="4.8"/>
+  <circle cx="79" cy="60" r="14.5" fill="#FFFFFF" stroke="#231B15" stroke-width="4.8"/>
+  <!-- Pupils angled slightly downward in focused reading -->
+  <circle cx="51" cy="63" r="7" fill="#231B15"/>
+  <circle cx="77" cy="63" r="7" fill="#231B15"/>
+  <circle cx="53.5" cy="60.5" r="2.6" fill="#FFFFFF"/>
+  <circle cx="79.5" cy="60.5" r="2.6" fill="#FFFFFF"/>
+  <!-- Focused straight-angled brows -->
+  <path d="M36 45 L58 49" fill="none" stroke="#231B15" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M92 45 L70 49" fill="none" stroke="#231B15" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Golden beak -->
+  <path d="M64 66 L73 74 L64 82 L55 74 Z" fill="#F5CE52" stroke="#231B15" stroke-width="4.2" stroke-linejoin="round"/>
+  <!-- Open golden book held in foreground -->
+  <path d="M26 93 C40 87 54 90 64 96 C74 90 88 87 102 93 L98 115 C84 110 72 112 64 117 C56 112 44 110 30 115 Z" fill="#FAF5E8" stroke="#231B15" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="64" y1="96" x2="64" y2="117" stroke="#145338" stroke-width="4" stroke-linecap="round"/>
+  <!-- Golden reading sparkle top-right -->
+  <path d="M107 18 L110 25 L117 28 L110 31 L107 38 L104 31 L97 28 L104 25 Z" fill="#F5CE52" stroke="#231B15" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

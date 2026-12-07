@@ -23,6 +23,8 @@ import { CloudSyncBadge } from '@/src/components/CloudSyncModals';
 import { LendoraLogo } from '@/src/components/LendoraLogo';
 import { getReadButtonMeta } from '@/src/components/reading/readingHubHelpers';
 import { CoinIcon } from '@/src/components/coins/CoinCollectorVisuals';
+import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
+import type { ThemeMode } from '@/src/utils/theme';
 
 interface DesktopSidebarNavProps {
   currentScreen: ScreenId;
@@ -45,6 +47,8 @@ interface DesktopSidebarNavProps {
   activeBoost?: boolean;
   freezeStock?: number;
   onOpenCoinShop?: () => void;
+  themeMode?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 interface SidebarNavItem {
@@ -77,6 +81,8 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
   activeBoost = false,
   freezeStock = 0,
   onOpenCoinShop,
+  themeMode = 'light',
+  onToggleTheme,
 }) => {
   const isReadingLocked = Boolean(
     activeMission && activeMission.status === 'running'
@@ -163,10 +169,10 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
   return (
     <aside
       aria-label="Navegação lateral"
-      className="hidden lg:flex lg:flex-col lg:w-64 xl:w-[272px] shrink-0 sticky top-0 h-screen bg-[#F2EBD9] border-r-2 border-[#231B15] z-30"
+      className="hidden lg:flex lg:flex-col lg:w-64 xl:w-[272px] shrink-0 sticky top-0 h-screen bg-[#F2EBD9] border-r-2 border-[#231B15] z-30 dark:bg-[#212A25] dark:border-[#64766B]"
     >
       {/* Brand Header + Top Mascot Avatar Profile Trigger */}
-      <div className="px-4 pt-3.5 pb-3.5 border-b-2 border-[#231B15]/15 bg-[#FAF5E8] space-y-2.5">
+      <div className="px-4 pt-3.5 pb-3.5 border-b-2 border-[#231B15]/15 bg-[#FAF5E8] space-y-2.5 dark:border-[#8FA396]/25 dark:bg-[#1B221E]">
         <button
           type="button"
           onClick={onTapReadCenter}
@@ -178,7 +184,7 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
             className="w-full justify-center"
             imgClassName="w-full h-auto max-h-20"
           />
-          <p className="text-[11px] font-bold text-[#145338] tracking-wide text-center -mt-1.5">
+          <p className="text-[11px] font-bold text-[#145338] tracking-wide text-center -mt-1.5 dark:text-[#62D39A]">
             Leitura e Expedição
           </p>
         </button>
@@ -195,19 +201,19 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
               ? 'Modo Leitura ativo — pause a sessão para abrir o perfil'
               : `Abrir Perfil e Configurações (${profile.name})`
           }
-          className={`w-full board-button p-2 rounded-xl bg-[#F2EBD9] hover:bg-[#FAF5E8] flex items-center gap-2.5 text-left cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] ${
+          className={`w-full board-button p-2 rounded-xl bg-[#F2EBD9] hover:bg-[#FAF5E8] flex items-center gap-2.5 text-left cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] dark:bg-[#212A25] dark:hover:bg-[#2B3630] ${
             currentScreen === 'profile'
-              ? 'ring-2 ring-[#145338] ring-offset-1 ring-offset-[#FAF5E8]'
+              ? 'ring-2 ring-[#145338] ring-offset-1 ring-offset-[#FAF5E8] dark:ring-offset-[#121714]'
               : ''
           }`}
         >
           <PawnAvatar pawnId={profile.pawnId} size="sm" isCurrentUser={true} />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#231B15] truncate leading-tight">
+            <p className="text-xs font-bold text-[#231B15] truncate leading-tight dark:text-[#F5EFE1]">
               {profile.name}
             </p>
             {cloudUser?.email && (
-              <p className="text-[10.5px] text-[#5C4C40] truncate leading-tight mt-0.5">
+              <p className="text-[10.5px] text-[#5C4C40] truncate leading-tight mt-0.5 dark:text-[#C9C0AE]">
                 {cloudUser.email}
               </p>
             )}
@@ -223,7 +229,7 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
       </div>
 
       {/* #1 Primary Reading Hub Action ("Ler") */}
-      <div className="px-4 py-4 border-b-2 border-[#231B15]/15 space-y-2.5">
+      <div className="px-4 py-4 border-b-2 border-[#231B15]/15 space-y-2.5 dark:border-[#8FA396]/25">
         <button
           type="button"
           onClick={onTapReadCenter}
@@ -231,15 +237,15 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
           aria-label={readMeta.ariaLabel}
           className={`w-full board-button px-4 py-3 min-h-[54px] rounded-xl text-left flex items-center gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#145338] ${primaryCtaColorClass} ${
             isReadScreenActive
-              ? 'ring-2 ring-[#145338] ring-offset-2 ring-offset-[#F2EBD9]'
+              ? 'ring-2 ring-[#145338] ring-offset-2 ring-offset-[#F2EBD9] dark:ring-offset-[#121714]'
               : ''
           }`}
         >
           <div
-            className={`w-9 h-9 rounded-xl border-2 border-[#231B15] flex items-center justify-center shrink-0 ${
+            className={`w-9 h-9 rounded-xl border-2 border-[#231B15] flex items-center justify-center shrink-0 dark:border-[#64766B] ${
               readMeta.tone === 'running' || readMeta.tone === 'ready'
                 ? 'bg-[#F5CE52] text-[#231B15]'
-                : 'bg-[#FAF5E8] text-[#231B15]'
+                : 'bg-[#FAF5E8] text-[#231B15] dark:bg-[#1B221E] dark:text-[#F5EFE1]'
             }`}
           >
             <Timer className="w-5 h-5" aria-hidden="true" />
@@ -258,9 +264,9 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
           <button
             type="button"
             onClick={onOpenRoulette}
-            className="w-full board-button px-3 py-2 min-h-[40px] rounded-xl bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full board-button px-3 py-2 min-h-[40px] rounded-xl bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer dark:bg-[#1B221E] dark:text-[#F5EFE1]"
           >
-            <RotateCw className="w-3.5 h-3.5 text-[#D63B27]" />
+            <RotateCw className="w-3.5 h-3.5 text-[#D63B27] dark:text-[#FF8A7A]" />
             <span>Girar Roleta de Missões</span>
           </button>
         )}
@@ -294,21 +300,21 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
               onClick={() => onNavigate(item.id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl border-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145338] ${
                 isLockedItem
-                  ? 'opacity-50 border-transparent text-[#5C4C40] cursor-not-allowed'
+                  ? 'opacity-50 border-transparent text-[#5C4C40] cursor-not-allowed dark:text-[#C9C0AE]'
                   : isActive
-                  ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_3px_0_#231B15] cursor-pointer'
+                  ? 'bg-[#145338] text-[#FAF5E8] border-[#231B15] shadow-[0_3px_0_#231B15] cursor-pointer dark:border-[#64766B] dark:shadow-[0_3px_0_#080B09]'
                   : hasActiveClubNudge
-                  ? 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15] hover:bg-[#FFF8E3] cursor-pointer'
-                  : 'bg-transparent text-[#231B15] border-transparent hover:bg-[#FAF5E8] hover:border-[#231B15] cursor-pointer'
+                  ? 'bg-[#FAF5E8] text-[#231B15] border-[#231B15] shadow-[0_2px_0_#231B15] hover:bg-[#FFF8E3] cursor-pointer dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#64766B] dark:shadow-[0_2px_0_#080B09]'
+                  : 'bg-transparent text-[#231B15] border-transparent hover:bg-[#FAF5E8] hover:border-[#231B15] cursor-pointer dark:text-[#F5EFE1] dark:hover:bg-[#2B3630]'
               }`}
             >
               <div
                 className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
                   isActive
-                    ? 'bg-[#F5CE52] text-[#231B15] border-[#231B15]'
+                    ? 'bg-[#F5CE52] text-[#231B15] border-[#231B15] dark:border-[#231B15]'
                     : hasActiveClubNudge
-                    ? 'bg-[#F5CE52] text-[#231B15] border-[#231B15]'
-                    : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/25'
+                    ? 'bg-[#F5CE52] text-[#231B15] border-[#231B15] dark:border-[#231B15]'
+                    : 'bg-[#FAF5E8] text-[#231B15] border-[#231B15]/25 dark:bg-[#1B221E] dark:text-[#F5EFE1] dark:border-[#8FA396]/35'
                 }`}
               >
                 <NavIcon className="w-4 h-4" />
@@ -325,8 +331,8 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
                         ? 'text-[#F5CE52] font-bold'
                         : 'text-[#FAF5E8]/85'
                       : hasActiveClubNudge
-                      ? 'text-[#145338] font-bold'
-                      : 'text-[#5C4C40]'
+                      ? 'text-[#145338] font-bold dark:text-[#62D39A]'
+                      : 'text-[#5C4C40] dark:text-[#C9C0AE]'
                   }`}
                 >
                   {item.subtitle}
@@ -338,7 +344,7 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
               ) : hasActiveClubNudge ? (
                 <span
                   data-testid="desktop-club-nudge-badge"
-                  className="min-w-[24px] h-6 px-1.5 rounded-full font-mono text-[10px] font-extrabold inline-flex items-center justify-center gap-0.5 shrink-0 tabular-nums bg-[#F5CE52] text-[#231B15] border-2 border-[#231B15]"
+                  className="min-w-[24px] h-6 px-1.5 rounded-full font-mono text-[10px] font-extrabold inline-flex items-center justify-center gap-0.5 shrink-0 tabular-nums bg-[#F5CE52] text-[#231B15] border-2 border-[#231B15] dark:border-[#231B15]"
                 >
                   <HandHeart className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>{clubAlertCount > 9 ? '9+' : clubAlertCount}</span>
@@ -346,7 +352,7 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
               ) : (
                 item.badgeCount !== undefined &&
                 item.badgeCount > 0 && (
-                  <span className="min-w-[20px] h-5 px-1.5 rounded-full font-mono text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums bg-[#D63B27] text-[#FAF5E8] border border-[#231B15]">
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full font-mono text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums bg-[#D63B27] text-[#FAF5E8] border border-[#231B15] dark:border-[#64766B]">
                     {item.badgeCount > 9 ? '9+' : item.badgeCount}
                   </span>
                 )
@@ -356,25 +362,35 @@ export const DesktopSidebarNav: React.FC<DesktopSidebarNavProps> = ({
         })}
       </nav>
 
-      {/* Coin Shop Footer */}
-      {onOpenCoinShop && (
-        <div className="p-4 border-t-2 border-[#231B15]/15 bg-[#F2EBD9]">
-          <button
-            type="button"
-            data-testid="sidebar-coin-button"
-            onClick={onOpenCoinShop}
-            disabled={isReadingLocked}
-            className="w-full board-button px-3 py-2 min-h-[42px] rounded-xl bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] flex items-center justify-between gap-2 text-left cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
-          >
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <CoinIcon className="w-4 h-4 shrink-0" />
-              <span className="text-xs font-bold truncate">Loja de Moedas</span>
-            </span>
-            <span className="font-mono text-xs font-extrabold text-[#145338] tabular-nums shrink-0">
-              {coinBalance}
-              {activeBoost ? ' · +1' : freezeStock > 0 ? ` · ${freezeStock}❄` : ''}
-            </span>
-          </button>
+      {/* Coin Shop & Appearance Footer */}
+      {(onOpenCoinShop || onToggleTheme) && (
+        <div className="p-4 border-t-2 border-[#231B15]/15 dark:border-[#64766B]/40 bg-[#F2EBD9] dark:bg-[#1B221E] space-y-2">
+          {onOpenCoinShop && (
+            <button
+              type="button"
+              data-testid="sidebar-coin-button"
+              onClick={onOpenCoinShop}
+              disabled={isReadingLocked}
+              className="w-full board-button px-3 py-2 min-h-[42px] rounded-xl bg-[#FAF5E8] dark:bg-[#232C27] hover:bg-[#F5CE52]/35 dark:hover:bg-[#2B3630] text-[#231B15] dark:text-[#F5EFE1] flex items-center justify-between gap-2 text-left cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <CoinIcon className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-bold truncate">Loja de Moedas</span>
+              </span>
+              <span className="font-mono text-xs font-extrabold text-[#145338] dark:text-[#62D39A] tabular-nums shrink-0">
+                {coinBalance}
+                {activeBoost ? ' · +1' : freezeStock > 0 ? ` · ${freezeStock}❄` : ''}
+              </span>
+            </button>
+          )}
+          {onToggleTheme && (
+            <ThemeToggleButton
+              theme={themeMode}
+              onToggle={onToggleTheme}
+              variant="compact-row"
+              testId="sidebar-theme-toggle"
+            />
+          )}
         </div>
       )}
     </aside>
