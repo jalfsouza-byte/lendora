@@ -74,6 +74,7 @@ export type CoinSourceKey =
   | 'trophy_unlock'
   | 'club_challenge'
   | 'challenge_chest'
+  | 'friend_referral'
   | 'roulette_reroll'
   | 'streak_freeze'
   | 'next_session_boost'

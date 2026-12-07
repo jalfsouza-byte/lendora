@@ -6,6 +6,9 @@ import {
   COIN_COSMETIC_CATALOG,
   COIN_REWARDS_CONFIG,
   COIN_SHOP_CONFIG,
+  FRIEND_REFERRAL_MAX_FRIENDS,
+  FRIEND_REFERRAL_MAX_TOTAL_COINS,
+  FRIEND_REFERRAL_MILESTONE_COINS,
   PAWN_DEFAULT_COLOR_METADATA,
   acceptChallengeChest,
   canUseCosmeticForPlan,
@@ -15,12 +18,18 @@ import {
   createDefaultCoinWallet,
   creditClubCollectiveChallengeCoins,
   creditCoinsIdempotent,
+  creditFriendReferralMilestone,
   evaluateChallengeChestStatus,
   evaluateStreakRescueEligibility,
+  findQualifyingReferralSessionMinutes,
   getChallengeChestOperationId,
+  getClaimedFriendReferralCoins,
+  getClaimedFriendReferralCount,
+  getClaimedFriendReferralMilestones,
   getClassicMascotAccessoryCatalog,
   getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
+  getFriendReferralOperationId,
   getMascotAccessoryCatalog,
   getMundoBruxoAccessoryCatalog,
   getPawnColorCatalog,
@@ -34,11 +43,20 @@ import {
   purchaseStreakFreeze,
   purchaseStreakRescue24h,
   reconcileCoinWalletWithSave,
+  reconcileFriendReferralMilestones,
   resetPawnDefaultColor,
   sanitizeCoinWallet,
   skipChallengeChest,
   toggleEquipCoinCosmetic,
 } from '@/src/engine/coinEconomy';
+import {
+  buildFriendReferralCreatePayload,
+  buildFriendReferralQualifyPatch,
+  buildReferralShareMessage,
+  parseFriendReferralDoc,
+  summarizeFriendReferrals,
+  validateReferralRegistrationInput,
+} from '@/src/firebase/referralHelpers';
 import {
   BOARD_CHALLENGE_CHESTS,
   BOARD_TILES,
@@ -2023,6 +2041,246 @@ test('Flash-free startup hydration & timestamp-respecting merges preserve latest
   );
   assert.match(friendsSrc, /actorPawnId:\s*playerPawnId/);
 });
+
+test('Friend referral milestones: idempotent 150 + 150 + 200 = 500 coins, exact operationIds, 3-friend cap, and GameSaveData v6 19-key preservation', () => {
+  assert.deepEqual(COIN_REWARDS_CONFIG.friendReferralMilestones, {
+    1: 150,
+    2: 150,
+    3: 200,
+  });
+  assert.deepEqual(FRIEND_REFERRAL_MILESTONE_COINS, {
+    1: 150,
+    2: 150,
+    3: 200,
+  });
+  assert.equal(FRIEND_REFERRAL_MAX_FRIENDS, 3);
+  assert.equal(FRIEND_REFERRAL_MAX_TOTAL_COINS, 500);
+  assert.equal(getFriendReferralOperationId(1), 'coin_earn:referral_friend_1');
+  assert.equal(getFriendReferralOperationId(2), 'coin_earn:referral_friend_2');
+  assert.equal(getFriendReferralOperationId(3), 'coin_earn:referral_friend_3');
+
+  let wallet = createDefaultCoinWallet('referrer_alice');
+
+  // Milestone 1 -> +150 coins
+  const m1 = creditFriendReferralMilestone(wallet, 1, {
+    friendNickname: 'Bruno',
+    nowIso: '2026-08-01T12:00:00.000Z',
+  });
+  assert.equal(m1.credited, true);
+  assert.equal(m1.amountAwarded, 150);
+  assert.equal(m1.operationId, 'coin_earn:referral_friend_1');
+  assert.equal(m1.nextWallet.balance, 150);
+  assert.equal(m1.nextWallet.ledger[0]?.source, 'friend_referral');
+
+  // Repeat milestone 1 -> strictly idempotent (0 extra coins)
+  const m1Dup = creditFriendReferralMilestone(m1.nextWallet, 1, {
+    friendNickname: 'Bruno',
+  });
+  assert.equal(m1Dup.credited, false);
+  assert.equal(m1Dup.amountAwarded, 0);
+  assert.equal(m1Dup.nextWallet.balance, 150);
+
+  // Reconcile 5 qualified friends -> credits ONLY milestones 2 (+150) and 3 (+200), capped at 500 total
+  const rec = reconcileFriendReferralMilestones(m1.nextWallet, 5, {
+    friendNicknames: ['Bruno', 'Carla', 'Diego', 'Eva', 'Fabio'],
+    nowIso: '2026-08-02T12:00:00.000Z',
+  });
+  assert.deepEqual(rec.newlyCreditedMilestones, [2, 3]);
+  assert.equal(rec.totalCoinsAwarded, 350);
+  assert.equal(rec.nextWallet.balance, 500);
+  assert.equal(rec.nextWallet.totalEarned, 500);
+  assert.equal(rec.claimedCount, 3);
+  assert.deepEqual(getClaimedFriendReferralMilestones(rec.nextWallet), [1, 2, 3]);
+  assert.equal(getClaimedFriendReferralCount(rec.nextWallet), 3);
+  assert.equal(getClaimedFriendReferralCoins(rec.nextWallet), 500);
+
+  // Reconcile again & merge across devices -> remains strictly 500
+  const recRepeat = reconcileFriendReferralMilestones(rec.nextWallet, 10);
+  assert.equal(recRepeat.totalCoinsAwarded, 0);
+  assert.equal(recRepeat.nextWallet.balance, 500);
+  const merged = mergeCoinWallets(m1.nextWallet, rec.nextWallet, 'referrer_alice');
+  assert.equal(merged.balance, 500);
+  assert.equal(getClaimedFriendReferralCount(merged), 3);
+
+  // Sanitization preserves 'friend_referral' ledger entries
+  const sanitized = sanitizeCoinWallet(merged, 'referrer_alice');
+  assert.equal(
+    sanitized.ledger.filter((e) => e.source === 'friend_referral').length,
+    3
+  );
+
+  // Exact 19-key GameSaveData v6 schema remains untouched
+  const save = createDefaultSaveData('referrer_alice');
+  assert.equal(save.version, 6);
+  assert.equal(Object.keys(save).length, 19);
+});
+
+test('Friend referral eligibility: strictly requires >= 10 min completed session outside Demo Mode and blocks self-referral', () => {
+  const demoSession = makeCompletedMission({
+    id: 'm_demo',
+    durationMinutes: 10,
+    effectiveMinutes: 30,
+    completedAt: '2026-08-01T10:30:00.000Z',
+    isDemoMode: true,
+  });
+  const shortSession = makeCompletedMission({
+    id: 'm_short',
+    durationMinutes: 10,
+    effectiveMinutes: 9.5,
+    completedAt: '2026-08-01T10:40:00.000Z',
+    isDemoMode: false,
+  });
+  const runningSession: ActiveMission = {
+    ...makeCompletedMission({
+      id: 'm_running',
+      durationMinutes: 10,
+      effectiveMinutes: 15,
+      completedAt: '2026-08-01T10:55:00.000Z',
+      isDemoMode: false,
+    }),
+    status: 'running',
+  };
+  const validSession = makeCompletedMission({
+    id: 'm_valid',
+    durationMinutes: 10,
+    effectiveMinutes: 12,
+    completedAt: '2026-08-01T11:10:00.000Z',
+    isDemoMode: false,
+  });
+
+  assert.equal(
+    findQualifyingReferralSessionMinutes([demoSession, shortSession, runningSession]),
+    null
+  );
+  assert.equal(
+    findQualifyingReferralSessionMinutes([demoSession, shortSession, validSession]),
+    12
+  );
+
+  // Anti-self-referral validation
+  const selfAttempt = validateReferralRegistrationInput({
+    referredUid: 'uid_same',
+    referrerUid: 'uid_same',
+    referralCode: 'LD-ABCD-1234',
+  });
+  assert.equal(selfAttempt.ok, false);
+
+  const invalidCodeAttempt = validateReferralRegistrationInput({
+    referredUid: 'uid_bob',
+    referrerUid: 'uid_alice',
+    referralCode: 'bad',
+  });
+  assert.equal(invalidCodeAttempt.ok, false);
+
+  // Valid create payload starts strictly 'linked' with zero premature qualification
+  const createPayload = buildFriendReferralCreatePayload({
+    referredUid: 'uid_bob',
+    referrerUid: 'uid_alice',
+    referralCode: 'ld-abcd-1234',
+    referredNickname: '  Bruno Leitor  ',
+  });
+  assert.deepEqual(createPayload, {
+    referredUid: 'uid_bob',
+    referrerUid: 'uid_alice',
+    referralCode: 'LD-ABCD-1234',
+    referredNickname: 'Bruno Leitor',
+    status: 'linked',
+    qualifyingMinutes: 0,
+    qualifiedAt: null,
+  });
+
+  // Qualify patch rejects < 10 min and clamps >= 10 min
+  assert.throws(() => buildFriendReferralQualifyPatch(9));
+  assert.deepEqual(buildFriendReferralQualifyPatch(10), {
+    status: 'qualified',
+    qualifyingMinutes: 10,
+  });
+  assert.deepEqual(buildFriendReferralQualifyPatch(2000), {
+    status: 'qualified',
+    qualifyingMinutes: 1440,
+  });
+
+  // Parsing & summarizing records filters self-referrals and separates qualified vs pending
+  const parsedQualified = parseFriendReferralDoc('uid_bob', {
+    ...createPayload,
+    status: 'qualified',
+    qualifyingMinutes: 18,
+    qualifiedAt: '2026-08-01T11:00:00.000Z',
+    createdAt: '2026-08-01T10:00:00.000Z',
+    updatedAt: '2026-08-01T11:00:00.000Z',
+  });
+  const parsedPending = parseFriendReferralDoc('uid_carla', {
+    referredUid: 'uid_carla',
+    referrerUid: 'uid_alice',
+    referralCode: 'LD-ABCD-1234',
+    referredNickname: 'Carla',
+    status: 'linked',
+    qualifyingMinutes: 0,
+    qualifiedAt: null,
+    createdAt: '2026-08-01T10:00:00.000Z',
+    updatedAt: '2026-08-01T10:00:00.000Z',
+  });
+  assert.ok(parsedQualified && parsedPending);
+  assert.equal(
+    parseFriendReferralDoc('uid_alice', {
+      ...createPayload,
+      referredUid: 'uid_alice',
+      referrerUid: 'uid_alice',
+    }),
+    null
+  );
+  const summary = summarizeFriendReferrals([parsedQualified, parsedPending]);
+  assert.equal(summary.qualifiedCount, 1);
+  assert.equal(summary.pendingCount, 1);
+  assert.deepEqual(summary.qualifiedNicknames, ['Bruno Leitor']);
+
+  const shareMsg = buildReferralShareMessage('LD-ABCD-1234', 'https://lendora.app');
+  assert.match(shareMsg, /LD-ABCD-1234/);
+  assert.match(shareMsg, /\?ref=LD-ABCD-1234/);
+});
+
+test('Friend referral architecture: strictly on-demand (zero listeners/polling), hardened firestore.rules, blueprint & CoinShopModal UI', () => {
+  const serviceSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/firebase/referralService.ts'),
+    'utf8'
+  );
+  // Zero real-time listeners or background timers
+  assert.equal(/\bonSnapshot\b/.test(serviceSrc), false);
+  assert.equal(/\bsetInterval\b/.test(serviceSrc), false);
+  assert.equal(/users\/.*saveData/.test(serviceSrc), false);
+  assert.match(serviceSrc, /limit\(FRIEND_REFERRAL_QUERY_LIMIT\)/);
+  assert.match(serviceSrc, /where\('referrerUid', '==', referrerUid\)/);
+
+  const rulesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'firestore.rules'),
+    'utf8'
+  );
+  assert.match(rulesSrc, /function isValidFriendReferralDoc\(data, referredUid\)/);
+  assert.match(rulesSrc, /match \/friendReferrals\/\{referredUid\}/);
+  assert.match(rulesSrc, /data\.referrerUid != referredUid/);
+  assert.match(rulesSrc, /request\.resource\.data\.referrerUid != request\.auth\.uid/);
+  assert.match(rulesSrc, /request\.resource\.data\.status == 'linked'/);
+  assert.match(rulesSrc, /request\.resource\.data\.qualifyingMinutes >= 10/);
+  assert.match(rulesSrc, /request\.query\.limit != null\s+&& request\.query\.limit <= 10/);
+  // users/{userId} remains strictly owner-only
+  assert.match(rulesSrc, /match \/users\/\{userId\}\s*\{\s*allow get: if isOwner\(userId\);/);
+
+  const blueprint = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'firebase-blueprint.json'), 'utf8')
+  );
+  assert.ok(blueprint.entities.FriendReferral);
+  assert.ok(blueprint.firestore['/friendReferrals/{referredUid}']);
+
+  const modalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/coins/CoinShopModal.tsx'),
+    'utf8'
+  );
+  assert.match(modalSrc, /data-testid="coin-referral-section"/);
+  assert.match(modalSrc, /data-testid="coin-referral-check-btn"/);
+  assert.match(modalSrc, /Verificar convites/);
+  assert.match(modalSrc, /150 \+ 150 \+ 200/);
+});
+
 
 
 

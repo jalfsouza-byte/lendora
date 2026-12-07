@@ -55,7 +55,26 @@ export const COIN_REWARDS_CONFIG = {
   bingoFullCardCoins: 30,
   trophyUnlockCoins: 20,
   clubChallengeCoins: 20,
+  /** Semi-automatic friend referral milestones (up to 3 active friends = 500 coins total) */
+  friendReferralMilestones: {
+    1: 150,
+    2: 150,
+    3: 200,
+  } as const,
 } as const;
+
+export type FriendReferralMilestone = 1 | 2 | 3;
+
+export const FRIEND_REFERRAL_MILESTONE_COINS: Readonly<
+  Record<FriendReferralMilestone, number>
+> = {
+  1: 150,
+  2: 150,
+  3: 200,
+} as const;
+
+export const FRIEND_REFERRAL_MAX_FRIENDS = 3;
+export const FRIEND_REFERRAL_MAX_TOTAL_COINS = 500;
 
 export const COIN_SHOP_CONFIG = {
   /** Extra Roulette spin — NO daily limit */
@@ -868,6 +887,172 @@ export function creditCoinsIdempotent(
       updatedAt: nowIso,
     },
   };
+}
+
+/**
+ * Canonical idempotent operationId for each friend referral milestone (1..3).
+ */
+export function getFriendReferralOperationId(
+  milestone: FriendReferralMilestone
+): string {
+  return `coin_earn:referral_friend_${milestone}`;
+}
+
+/**
+ * Pure & strictly idempotent credit for an active friend referral milestone:
+ * - Milestone 1 -> +150 moedas (coin_earn:referral_friend_1)
+ * - Milestone 2 -> +150 moedas (coin_earn:referral_friend_2)
+ * - Milestone 3 -> +200 moedas (coin_earn:referral_friend_3)
+ * Total cap: 3 friends / 500 coins. Zero competitive advantage (cosmetics/utility only).
+ */
+export function creditFriendReferralMilestone(
+  wallet: CoinWalletState,
+  milestone: FriendReferralMilestone,
+  options?: {
+    nowIso?: string;
+    friendNickname?: string;
+  }
+): {
+  nextWallet: CoinWalletState;
+  credited: boolean;
+  amountAwarded: number;
+  operationId: string;
+} {
+  if (milestone !== 1 && milestone !== 2 && milestone !== 3) {
+    return {
+      nextWallet: wallet,
+      credited: false,
+      amountAwarded: 0,
+      operationId: '',
+    };
+  }
+
+  const operationId = getFriendReferralOperationId(milestone);
+  const amount = FRIEND_REFERRAL_MILESTONE_COINS[milestone];
+  const safeNickname =
+    typeof options?.friendNickname === 'string'
+      ? options.friendNickname.replace(/\s+/g, ' ').trim().slice(0, 40)
+      : '';
+  const title = safeNickname
+    ? `Indicação de amigo leitor (${milestone}/3 · ${safeNickname})`
+    : `Indicação de amigo leitor (${milestone}/3)`;
+
+  const res = creditCoinsIdempotent(wallet, {
+    operationId,
+    source: 'friend_referral',
+    amount,
+    title,
+    nowIso: options?.nowIso,
+  });
+
+  return {
+    nextWallet: res.nextWallet,
+    credited: res.credited,
+    amountAwarded: res.amountAwarded,
+    operationId,
+  };
+}
+
+/**
+ * Lists which friend referral milestones (1..3) have already been credited in this wallet.
+ */
+export function getClaimedFriendReferralMilestones(
+  wallet: CoinWalletState
+): FriendReferralMilestone[] {
+  const claimed: FriendReferralMilestone[] = [];
+  for (const milestone of [1, 2, 3] as const) {
+    if (
+      wallet.processedOperationIds.includes(
+        getFriendReferralOperationId(milestone)
+      )
+    ) {
+      claimed.push(milestone);
+    }
+  }
+  return claimed;
+}
+
+export function getClaimedFriendReferralCount(wallet: CoinWalletState): number {
+  return getClaimedFriendReferralMilestones(wallet).length;
+}
+
+export function getClaimedFriendReferralCoins(wallet: CoinWalletState): number {
+  return getClaimedFriendReferralMilestones(wallet).reduce(
+    (sum, milestone) => sum + FRIEND_REFERRAL_MILESTONE_COINS[milestone],
+    0
+  );
+}
+
+/**
+ * Idempotently credits all earned friend referral milestones up to min(3, qualifiedFriendsCount).
+ */
+export function reconcileFriendReferralMilestones(
+  wallet: CoinWalletState,
+  qualifiedFriendsCount: number,
+  options?: {
+    nowIso?: string;
+    friendNicknames?: readonly string[];
+  }
+): {
+  nextWallet: CoinWalletState;
+  totalCoinsAwarded: number;
+  newlyCreditedMilestones: FriendReferralMilestone[];
+  claimedCount: number;
+} {
+  const safeTarget = Number.isFinite(qualifiedFriendsCount)
+    ? Math.max(
+        0,
+        Math.min(FRIEND_REFERRAL_MAX_FRIENDS, Math.floor(qualifiedFriendsCount))
+      )
+    : 0;
+
+  let current = wallet;
+  let totalCoinsAwarded = 0;
+  const newlyCreditedMilestones: FriendReferralMilestone[] = [];
+
+  for (let idx = 1; idx <= safeTarget; idx += 1) {
+    const milestone = idx as FriendReferralMilestone;
+    const res = creditFriendReferralMilestone(current, milestone, {
+      nowIso: options?.nowIso,
+      friendNickname: options?.friendNicknames?.[idx - 1],
+    });
+    current = res.nextWallet;
+    if (res.credited) {
+      totalCoinsAwarded += res.amountAwarded;
+      newlyCreditedMilestones.push(milestone);
+    }
+  }
+
+  return {
+    nextWallet: current,
+    totalCoinsAwarded,
+    newlyCreditedMilestones,
+    claimedCount: getClaimedFriendReferralCount(current),
+  };
+}
+
+/**
+ * Returns the qualifying minutes (>= 10, clamped to 1440) of the best valid non-demo
+ * completed reading session in missionHistory, or null if the reader has not yet
+ * completed a valid >= 10 minute session outside Demo Mode.
+ */
+export function findQualifyingReferralSessionMinutes(
+  missionHistory: readonly ActiveMission[]
+): number | null {
+  let bestMs = 0;
+  for (const mission of missionHistory) {
+    if (!mission || mission.status !== 'completed' || mission.isDemoMode) {
+      continue;
+    }
+    const effectiveMs = resolveSessionEffectiveMs(mission);
+    if (effectiveMs >= DAILY_STREAK_GOAL_MS && effectiveMs > bestMs) {
+      bestMs = effectiveMs;
+    }
+  }
+  if (bestMs < DAILY_STREAK_GOAL_MS) {
+    return null;
+  }
+  return Math.max(10, Math.min(1440, Math.floor(bestMs / 60_000)));
 }
 
 /**

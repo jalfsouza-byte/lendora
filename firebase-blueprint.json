@@ -1417,6 +1417,33 @@
         "clubId",
         "createdAt"
       ]
+    },
+    "FriendReferral": {
+      "title": "FriendReferral",
+      "description": "One-time anti-self-referral binding created by an authenticated referred reader via the inviter's Friend Code; transitions once from 'linked' to 'qualified' after >= 10 min valid non-demo reading session; queried strictly on demand by the referrer (limit <= 10).",
+      "type": "object",
+      "properties": {
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referralCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9-]+$" },
+        "referredNickname": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["linked", "qualified"] },
+        "qualifyingMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "qualifiedAt": { "type": ["string", "null"], "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referredUid",
+        "referrerUid",
+        "referralCode",
+        "referredNickname",
+        "status",
+        "qualifyingMinutes",
+        "qualifiedAt",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1467,6 +1494,10 @@
     "/friendships/{pairId}": {
       "schema": { "$ref": "#/entities/Friendship" },
       "description": "Active mutual friendships created atomically on request acceptance; deletion immediately revokes friend-scoped access."
+    },
+    "/friendReferrals/{referredUid}": {
+      "schema": { "$ref": "#/entities/FriendReferral" },
+      "description": "One-time anti-self-referral binding (starts 'linked', transitions once to 'qualified' after >= 10 min non-demo session). Queried strictly on demand by referrer (limit <= 10), zero reads of users/{uid}.saveData."
     },
     "/clubs/{clubId}": {
       "schema": { "$ref": "#/entities/AdventureClub" },

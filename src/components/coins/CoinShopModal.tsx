@@ -2,15 +2,19 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
+  Copy,
   Crown,
   Flame,
   Lock,
   Palette,
   ReceiptText,
+  RefreshCw,
   RotateCw,
+  Share2,
   Shield,
   Sparkles,
   Store,
+  UserPlus,
   X,
   Zap,
 } from 'lucide-react';
@@ -36,6 +40,11 @@ import {
   COIN_COSMETIC_CATALOG,
   COIN_REWARDS_CONFIG,
   COIN_SHOP_CONFIG,
+  FRIEND_REFERRAL_MAX_FRIENDS,
+  FRIEND_REFERRAL_MAX_TOTAL_COINS,
+  FRIEND_REFERRAL_MILESTONE_COINS,
+  getClaimedFriendReferralCoins,
+  getClaimedFriendReferralMilestones,
   getClassicMascotAccessoryCatalog,
   getEquippedAccessoryForPlan,
   getEquippedPawnColorVariants,
@@ -77,6 +86,28 @@ interface CoinShopModalProps {
   onToggleEquipCosmetic: (id: CoinCosmeticId) => void;
   onResetPawnColor?: (pawnId: PawnId) => void;
   onRequestPremium?: (feature: PremiumFeatureKey, contextLabel?: string) => void;
+  /** Semi-automatic friend referral props (strictly on-demand, optional for backwards compatibility) */
+  isCloudAuthenticated?: boolean;
+  ownReferralCode?: string | null;
+  initialReferralCode?: string | null;
+  referralCheckBusy?: boolean;
+  referralLinkBusy?: boolean;
+  referralStatusSummary?: {
+    qualifiedCount: number;
+    pendingCount: number;
+    checkedAtIso: string;
+  } | null;
+  ownReferralLink?: {
+    referralCode: string;
+    status: 'linked' | 'qualified';
+  } | null;
+  onCheckReferrals?: () => void | Promise<void>;
+  onRegisterReferralCode?: (
+    code: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  onCopyReferralCode?: () => void;
+  onShareReferralCode?: () => void;
+  onSignInGoogleForReferrals?: () => void;
 }
 
 /**
@@ -138,6 +169,18 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
   onToggleEquipCosmetic,
   onResetPawnColor,
   onRequestPremium,
+  isCloudAuthenticated = false,
+  ownReferralCode = null,
+  initialReferralCode = null,
+  referralCheckBusy = false,
+  referralLinkBusy = false,
+  referralStatusSummary = null,
+  ownReferralLink = null,
+  onCheckReferrals,
+  onRegisterReferralCode,
+  onCopyReferralCode,
+  onShareReferralCode,
+  onSignInGoogleForReferrals,
 }) => {
   const [activeTab, setActiveTab] = useState<ShopTab>('rewards');
   const [selectedColorPawnId, setSelectedColorPawnId] = useState<PawnId>(
@@ -149,6 +192,13 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     useState<PawnColorCosmeticId | 'default' | null>(null);
   const [previewAccessoryId, setPreviewAccessoryId] =
     useState<CoinCosmeticId | null>(null);
+  const [referralCodeInput, setReferralCodeInput] = useState<string>(
+    initialReferralCode ?? ''
+  );
+  const [referralFeedback, setReferralFeedback] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
   const [expandedCosmeticSections, setExpandedCosmeticSections] = useState<{
     mundoBruxo: boolean;
     classicAccessories: boolean;
@@ -158,6 +208,12 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
     classicAccessories: false,
     frames: false,
   });
+
+  useEffect(() => {
+    if (initialReferralCode && !referralCodeInput) {
+      setReferralCodeInput(initialReferralCode);
+    }
+  }, [initialReferralCode, referralCodeInput]);
 
   const toggleCosmeticSection = (
     sectionKey: 'mundoBruxo' | 'classicAccessories' | 'frames'
@@ -731,6 +787,303 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 </div>
               </article>
             </div>
+
+            {/* Semi-automatic Friend Referral Section (up to 3 active friends = 500 coins, strictly on-demand check) */}
+            {(() => {
+              const claimedMilestones = getClaimedFriendReferralMilestones(wallet);
+              const claimedSet = new Set(claimedMilestones);
+              const claimedCoins = getClaimedFriendReferralCoins(wallet);
+              const allClaimed =
+                claimedMilestones.length >= FRIEND_REFERRAL_MAX_FRIENDS;
+
+              const handleSubmitReferralCode = async (
+                event: React.FormEvent<HTMLFormElement>
+              ) => {
+                event.preventDefault();
+                if (!onRegisterReferralCode) return;
+                const trimmed = referralCodeInput.trim();
+                if (!trimmed) {
+                  setReferralFeedback({
+                    ok: false,
+                    message: 'Digite o código de indicação do seu amigo.',
+                  });
+                  return;
+                }
+                setReferralFeedback(null);
+                const result = await onRegisterReferralCode(trimmed);
+                setReferralFeedback(result);
+                if (result.ok) {
+                  setReferralCodeInput('');
+                }
+              };
+
+              return (
+                <section
+                  data-testid="coin-referral-section"
+                  className="rounded-2xl border-2 border-[#231B15] bg-[#FAF5E8] shadow-[0_3px_0_#231B15] overflow-hidden"
+                >
+                  <div className="bg-[#1A4D38] text-[#FAF5E8] px-3.5 sm:px-4 py-2.5 border-b-2 border-[#231B15] flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <UserPlus
+                        className="w-4 h-4 text-[#F5CE52] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="font-display text-sm sm:text-base font-bold leading-tight">
+                          Indique amigos leitores
+                        </h4>
+                        <p className="text-[11px] text-[#FAF5E8]/85 leading-snug">
+                          Até {FRIEND_REFERRAL_MAX_FRIENDS} amigos ativos = até{' '}
+                          {FRIEND_REFERRAL_MAX_TOTAL_COINS} moedas (150 + 150 + 200) · zero vantagem competitiva
+                        </p>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg border border-[#F5CE52]/70 bg-[#231B15] text-[#F5CE52] font-mono text-xs font-extrabold tabular-nums inline-flex items-center gap-1 shrink-0">
+                      <CoinIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {claimedCoins}/{FRIEND_REFERRAL_MAX_TOTAL_COINS}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 sm:p-4 space-y-3.5">
+                    {/* 3-milestone tracker: 150 + 150 + 200 */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {([1, 2, 3] as const).map((milestone) => {
+                        const isClaimed = claimedSet.has(milestone);
+                        const coins = FRIEND_REFERRAL_MILESTONE_COINS[milestone];
+                        return (
+                          <div
+                            key={milestone}
+                            data-testid={`coin-referral-milestone-${milestone}`}
+                            data-claimed={isClaimed ? 'true' : 'false'}
+                            className={`rounded-xl border-2 px-2.5 py-2 text-center transition-colors ${
+                              isClaimed
+                                ? 'border-[#1A4D38] bg-[#E8F3EC]'
+                                : 'border-[#231B15]/25 bg-[#F2EBD9]'
+                            }`}
+                          >
+                            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5C4C40]">
+                              {milestone}º amigo
+                            </p>
+                            <p className="font-mono text-sm sm:text-base font-extrabold text-[#231B15] inline-flex items-center justify-center gap-1 mt-0.5 tabular-nums">
+                              <CoinIcon className="w-3.5 h-3.5 shrink-0" />
+                              <span>+{coins}</span>
+                            </p>
+                            <p
+                              className={`text-[10px] font-bold mt-0.5 inline-flex items-center justify-center gap-1 ${
+                                isClaimed ? 'text-[#1A4D38]' : 'text-[#5C4C40]'
+                              }`}
+                            >
+                              {isClaimed ? (
+                                <>
+                                  <Check className="w-3 h-3 shrink-0" strokeWidth={3} />
+                                  <span>Creditado</span>
+                                </>
+                              ) : (
+                                <span>Pendente</span>
+                              )}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Own code + Explicit On-Demand Check */}
+                    {isCloudAuthenticated && ownReferralCode ? (
+                      <div className="rounded-xl border-2 border-[#231B15]/20 bg-[#F2EBD9] p-3 space-y-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C4C40]">
+                              Seu código de indicação
+                            </p>
+                            <p
+                              data-testid="coin-referral-own-code"
+                              className="font-mono text-base sm:text-lg font-extrabold text-[#231B15] tracking-wider"
+                            >
+                              {ownReferralCode}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid="coin-referral-copy-btn"
+                              onClick={() => onCopyReferralCode?.()}
+                              className="px-3 py-1.5 min-h-[36px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5 shrink-0" />
+                              <span>Copiar</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="coin-referral-share-btn"
+                              onClick={() => onShareReferralCode?.()}
+                              className="px-3 py-1.5 min-h-[36px] rounded-xl border-2 border-[#231B15] bg-[#FAF5E8] hover:bg-[#F5CE52]/35 text-[#231B15] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Share2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Compartilhar</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="coin-referral-check-btn"
+                              disabled={referralCheckBusy || !onCheckReferrals}
+                              onClick={() => onCheckReferrals?.()}
+                              className="board-button bg-[#F5CE52] text-[#231B15] px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+                            >
+                              <RefreshCw
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  referralCheckBusy ? 'animate-spin' : ''
+                                }`}
+                              />
+                              <span>
+                                {referralCheckBusy
+                                  ? 'Verificando...'
+                                  : allClaimed
+                                  ? 'Convites verificados'
+                                  : 'Verificar convites'}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <p className="text-[11px] text-[#5C4C40] leading-snug">
+                          O convite conta quando o amigo entra com Google, vincula seu código e conclui ao menos 1 sessão válida de 10+ min (fora do Modo Demo). A checagem só acontece quando você clica em <strong>Verificar convites</strong>.
+                        </p>
+
+                        {referralStatusSummary && (
+                          <div
+                            data-testid="coin-referral-check-summary"
+                            className="rounded-lg border border-[#1A4D38]/30 bg-[#FAF5E8] px-2.5 py-1.5 text-[11px] text-[#231B15] flex flex-wrap items-center justify-between gap-2 tabular-nums"
+                          >
+                            <span>
+                              <strong className="text-[#1A4D38]">
+                                {referralStatusSummary.qualifiedCount} ativo
+                                {referralStatusSummary.qualifiedCount === 1 ? '' : 's'} (10+ min)
+                              </strong>
+                              {referralStatusSummary.pendingCount > 0
+                                ? ` · ${referralStatusSummary.pendingCount} aguardando 1ª leitura`
+                                : ''}
+                            </span>
+                            <span className="text-[10px] text-[#5C4C40]">
+                              Checado às{' '}
+                              {new Date(
+                                referralStatusSummary.checkedAtIso
+                              ).toLocaleTimeString('pt-BR', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border-2 border-dashed border-[#231B15]/25 bg-[#F2EBD9]/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="space-y-0.5 min-w-0">
+                          <p className="text-xs font-bold text-[#231B15]">
+                            Entre com Google para gerar seu código e verificar convites
+                          </p>
+                          <p className="text-[11px] text-[#5C4C40] leading-snug">
+                            No modo local não há vínculo de indicação. Ao entrar com Google, seu código é criado automaticamente.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid="coin-referral-check-btn"
+                          onClick={() => onSignInGoogleForReferrals?.()}
+                          disabled={!onSignInGoogleForReferrals}
+                          className="board-button bg-[#F5CE52] text-[#231B15] px-3 py-2 min-h-[38px] rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                        >
+                          <span>Entrar com Google</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Referred friend binding form */}
+                    {isCloudAuthenticated && (
+                      <div
+                        data-testid="coin-referral-redeem-box"
+                        className="rounded-xl border border-[#231B15]/20 bg-[#FAF5E8] p-3 space-y-2"
+                      >
+                        {ownReferralLink ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-bold text-[#231B15]">
+                              Indicação vinculada:{' '}
+                              <span className="font-mono">
+                                {ownReferralLink.referralCode}
+                              </span>
+                            </span>
+                            <span
+                              className={`text-[11px] font-bold ${
+                                ownReferralLink.status === 'qualified'
+                                  ? 'text-[#1A4D38]'
+                                  : 'text-[#9A6305]'
+                              }`}
+                            >
+                              {ownReferralLink.status === 'qualified'
+                                ? 'Validada (leitura de 10+ min concluída)'
+                                : 'Aguardando 1ª sessão válida de 10+ min'}
+                            </span>
+                          </div>
+                        ) : (
+                          <form
+                            onSubmit={handleSubmitReferralCode}
+                            className="space-y-2"
+                          >
+                            <label
+                              htmlFor="coin-referral-code-input"
+                              className="block text-[11px] font-bold text-[#231B15]"
+                            >
+                              Veio por indicação? Vincule o código do seu amigo:
+                            </label>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <input
+                                id="coin-referral-code-input"
+                                data-testid="coin-referral-redeem-input"
+                                type="text"
+                                value={referralCodeInput}
+                                onChange={(e) =>
+                                  setReferralCodeInput(e.target.value.toUpperCase())
+                                }
+                                placeholder="Ex.: LD-ABCD-1234"
+                                maxLength={16}
+                                className="flex-1 min-w-0 px-3 py-2 min-h-[38px] rounded-xl border-2 border-[#231B15]/35 bg-[#F2EBD9] text-xs font-mono font-bold text-[#231B15] placeholder:text-[#5C4C40]/70 focus:outline-none focus:border-[#1A4D38]"
+                              />
+                              <button
+                                type="submit"
+                                data-testid="coin-referral-redeem-btn"
+                                disabled={
+                                  referralLinkBusy ||
+                                  !onRegisterReferralCode ||
+                                  referralCodeInput.trim().length < 6
+                                }
+                                className="px-3.5 py-2 min-h-[38px] rounded-xl border-2 border-[#231B15] bg-[#1A4D38] hover:bg-[#143C2B] text-[#FAF5E8] text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                              >
+                                {referralLinkBusy
+                                  ? 'Vinculando...'
+                                  : 'Vincular código'}
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {referralFeedback && (
+                          <p
+                            data-testid="coin-referral-feedback"
+                            className={`text-[11px] font-semibold leading-snug ${
+                              referralFeedback.ok
+                                ? 'text-[#1A4D38]'
+                                : 'text-[#B83220]'
+                            }`}
+                          >
+                            {referralFeedback.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            })()}
           </div>
         )}
 
@@ -1861,6 +2214,9 @@ export const CoinShopModal: React.FC<CoinShopModalProps> = ({
                 </li>
                 <li>
                   <strong>Baús de Desafio na trilha (opcionais):</strong> +20 a +40 moedas extras ao aceitar um baú já alcançado e concluir uma sessão válida maior (+25 a +35 min, 1× por baú, sem contar como casa).
+                </li>
+                <li>
+                  <strong>Indicação de amigos leitores (até 3 amigos):</strong> +150 (1º amigo), +150 (2º amigo) e +200 moedas (3º amigo) = até 500 moedas, após cada amigo indicado concluir 1 sessão válida de 10+ min fora do Modo Demo e você clicar em <strong>Verificar convites</strong>.
                 </li>
               </ul>
             </div>

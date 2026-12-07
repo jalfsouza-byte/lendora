@@ -1000,6 +1000,38 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidFriendReferralDoc(data, referredUid) {
+      return data is map
+        && data.size() == 9
+        && data.keys().hasAll([
+          'referredUid', 'referrerUid', 'referralCode', 'referredNickname',
+          'status', 'qualifyingMinutes', 'qualifiedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referredUid', 'referrerUid', 'referralCode', 'referredNickname',
+          'status', 'qualifyingMinutes', 'qualifiedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(referredUid)
+        && data.referredUid == referredUid
+        && isValidId(data.referrerUid)
+        && data.referrerUid != referredUid
+        && isValidFriendCode(data.referralCode)
+        && data.referredNickname is string && data.referredNickname.size() >= 1 && data.referredNickname.size() <= 40
+        && data.status in ['linked', 'qualified']
+        && data.qualifyingMinutes is int
+        && (
+          (data.status == 'linked' && data.qualifyingMinutes == 0 && data.qualifiedAt == null)
+          || (
+            data.status == 'qualified'
+            && data.qualifyingMinutes >= 10
+            && data.qualifyingMinutes <= 1440
+            && data.qualifiedAt is timestamp
+          )
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collection Match Blocks
     // =========================================================================
@@ -2273,6 +2305,53 @@ service cloud.firestore {
       allow delete: if isVerifiedAuth()
         && isValidFriendPairId(pairId)
         && request.auth.uid in resource.data.pairUids;
+    }
+
+    // Semi-automatic friend referrals (zero PII, anti-self-referral, one-way linked->qualified lock, on-demand Spark-safe list limit <= 10)
+    match /friendReferrals/{referredUid} {
+      allow get: if isVerifiedAuth()
+        && isValidId(referredUid)
+        && (
+          request.auth.uid == referredUid
+          || (resource != null && resource.data.referrerUid == request.auth.uid)
+        );
+      allow list: if isVerifiedAuth()
+        && resource.data.referrerUid == request.auth.uid
+        && request.query.limit != null
+        && request.query.limit <= 10;
+      allow delete: if false;
+
+      allow create: if isVerifiedAuth()
+        && isValidId(referredUid)
+        && request.auth.uid == referredUid
+        && isValidFriendReferralDoc(request.resource.data, referredUid)
+        && request.resource.data.referrerUid != request.auth.uid
+        && request.resource.data.status == 'linked'
+        && request.resource.data.qualifyingMinutes == 0
+        && request.resource.data.qualifiedAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/friendCodes/$(request.resource.data.referralCode))
+        && get(/databases/$(database)/documents/friendCodes/$(request.resource.data.referralCode)).data.uid == request.resource.data.referrerUid;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(referredUid)
+        && request.auth.uid == referredUid
+        && isValidFriendReferralDoc(request.resource.data, referredUid)
+        && resource.data.status == 'linked'
+        && request.resource.data.status == 'qualified'
+        && request.resource.data.referredUid == resource.data.referredUid
+        && request.resource.data.referrerUid == resource.data.referrerUid
+        && request.resource.data.referralCode == resource.data.referralCode
+        && request.resource.data.referredNickname == resource.data.referredNickname
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.qualifyingMinutes >= 10
+        && request.resource.data.qualifyingMinutes <= 1440
+        && request.resource.data.qualifiedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'qualifyingMinutes', 'qualifiedAt', 'updatedAt'
+        ]);
     }
   }
 }

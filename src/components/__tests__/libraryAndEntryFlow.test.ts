@@ -7,11 +7,21 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   addBook,
   completeBookWithDetails,
+  completeOnboarding,
   createDefaultSaveData,
   mergeLocalAndCloudSaves,
   migrateSaveData,
   updateBook,
 } from '@/src/engine/gameEngine';
+import { computeReadingStreak } from '@/src/engine/readingStreak';
+import {
+  applyPreLoginReadingDraftToSave,
+  clearPreLoginReadingDraft,
+  createPreLoginReadingDraft,
+  loadPreLoginReadingDraft,
+  PRE_LOGIN_READING_DRAFT_STORAGE_KEY,
+  savePreLoginReadingDraft,
+} from '@/src/engine/preLoginReadingDraft';
 import {
   createDefaultCoinWallet,
   reconcileCoinWalletWithSave,
@@ -303,5 +313,229 @@ describe('Library Add Book modal layering, historical Lido status & 3-path Entry
 
     // Logout in App.tsx cleanly activates the entry gate
     assert.match(appSource, /await signOutFromGoogle\(\);\s*setShowEntryGate\(true\);/);
+  });
+
+  it('shows the immediate pre-login reading timer only for fresh visitors and places Google/Local entry actions right below it', () => {
+    const freshHtml = renderToStaticMarkup(
+      React.createElement(OnboardingView, {
+        cloudUser: null,
+        hasExistingLocalSave: false,
+        hasPendingClubInvite: false,
+        onSignInGoogle: () => {},
+        onComplete: () => {},
+      })
+    );
+
+    assert.match(freshHtml, /data-testid="entry-instant-timer"/);
+    assert.match(freshHtml, /data-testid="entry-timer-mode-goal10"/);
+    assert.match(freshHtml, /data-testid="entry-timer-mode-free"/);
+    assert.match(freshHtml, /Meta de 10 min/);
+    assert.match(freshHtml, /Leitura Livre/);
+    assert.match(freshHtml, /data-testid="entry-timer-book-input"/);
+    assert.match(freshHtml, /Livro em leitura \(opcional\)/);
+    assert.match(freshHtml, /data-testid="entry-timer-start-btn"/);
+    assert.match(freshHtml, /Iniciar leitura agora/);
+    assert.match(freshHtml, /10 min por dia alimentam sua ofensiva, a trilha no mapa e clubes/);
+
+    // Timer appears above Google & Local entry actions
+    const idxTimer = freshHtml.indexOf('data-testid="entry-instant-timer"');
+    const idxGoogle = freshHtml.indexOf('data-testid="entry-action-google-signin"');
+    const idxLocal = freshHtml.indexOf('data-testid="entry-action-local-mode"');
+    assert.ok(
+      idxTimer >= 0 && idxTimer < idxGoogle && idxGoogle < idxLocal,
+      'Expected immediate timer above Google and Local entry actions'
+    );
+
+    // Hidden for returning local saves
+    const returningLocalHtml = renderToStaticMarkup(
+      React.createElement(OnboardingView, {
+        cloudUser: null,
+        hasExistingLocalSave: true,
+        existingLocalPlayerName: 'Clara',
+        onSignInGoogle: () => {},
+        onContinueLocal: () => {},
+        onComplete: () => {},
+      })
+    );
+    assert.doesNotMatch(returningLocalHtml, /data-testid="entry-instant-timer"/);
+
+    // Hidden for direct pending club invite flow
+    const pendingInviteHtml = renderToStaticMarkup(
+      React.createElement(OnboardingView, {
+        cloudUser: null,
+        hasExistingLocalSave: false,
+        hasPendingClubInvite: true,
+        onSignInGoogle: () => {},
+        onComplete: () => {},
+      })
+    );
+    assert.doesNotMatch(pendingInviteHtml, /data-testid="entry-instant-timer"/);
+
+    // Hidden for authenticated / connecting Google users
+    const cloudUserHtml = renderToStaticMarkup(
+      React.createElement(OnboardingView, {
+        cloudUser: {
+          uid: 'uid_signed_in',
+          displayName: 'Marina',
+          email: 'marina@example.com',
+          photoURL: null,
+          emailVerified: true,
+        },
+        cloudConnecting: true,
+        allowGoogleSetup: false,
+        onSignInGoogle: () => {},
+        onComplete: () => {},
+      })
+    );
+    assert.doesNotMatch(cloudUserHtml, /data-testid="entry-instant-timer"/);
+  });
+
+  it('persists pre-login reading draft in an isolated storage key and imports it idempotently on Google or Local entry while preserving 19-key GameSaveData v6', () => {
+    const memoryStore = new Map<string, string>();
+    const fakeStorage = {
+      getItem: (key: string) => memoryStore.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        memoryStore.set(key, value);
+      },
+      removeItem: (key: string) => {
+        memoryStore.delete(key);
+      },
+    };
+
+    const nowMs = Date.UTC(2026, 6, 15, 15, 0, 0);
+    const tenMinDraft = createPreLoginReadingDraft({
+      id: 'pre_test_10m',
+      mode: 'goal_10',
+      bookTitle: 'O Hobbit',
+      startedAtMs: nowMs - 10 * 60 * 1000,
+      completedAtMs: nowMs,
+      effectiveElapsedMs: 10 * 60 * 1000,
+      pauseCount: 0,
+      timeZone: 'America/Sao_Paulo',
+    });
+
+    assert.equal(savePreLoginReadingDraft(tenMinDraft, fakeStorage), true);
+    assert.ok(memoryStore.has(PRE_LOGIN_READING_DRAFT_STORAGE_KEY));
+
+    const loaded = loadPreLoginReadingDraft(fakeStorage);
+    assert.ok(loaded);
+    assert.equal(loaded.id, 'pre_test_10m');
+    assert.equal(loaded.bookTitle, 'O Hobbit');
+    assert.equal(loaded.effectiveElapsedMs, 600_000);
+
+    // Path 1: Local Mode onboarding + import
+    const localBase = completeOnboarding(createDefaultSaveData('local_reader'), {
+      name: 'Lucas',
+      readerTitle: 'Viajante de Histórias',
+      pawnId: 'owl',
+    });
+    const localImported = applyPreLoginReadingDraftToSave(localBase, loaded, {
+      nowMs,
+      timeZone: 'America/Sao_Paulo',
+    });
+    assert.equal(localImported.applied, true);
+    assert.equal(localImported.qualifiedForStreak, true);
+    assert.equal(localImported.stepsAwarded, 1);
+    assert.equal(localImported.bookAdded, true);
+    assert.equal(localImported.nextState.missionHistory.length, 1);
+    assert.equal(localImported.nextState.board.totalSteps, 1);
+    assert.equal(localImported.nextState.books.length, 1);
+    assert.equal(localImported.nextState.books[0].title, 'O Hobbit');
+
+    const localStreak = computeReadingStreak({
+      missionHistory: localImported.nextState.missionHistory,
+      nowMs,
+      timeZone: 'America/Sao_Paulo',
+    });
+    assert.equal(localStreak.currentStreak, 1);
+
+    // Exact 19-key GameSaveData v6 preserved
+    const sanitizedLocal = sanitizeGameSaveForCloud(
+      localImported.nextState,
+      'local_reader'
+    );
+    assert.equal(Object.keys(sanitizedLocal).length, 19);
+    assert.equal(sanitizedLocal.version, 6);
+
+    // Strict idempotency: re-applying the exact same draft is a no-op
+    const localReapply = applyPreLoginReadingDraftToSave(
+      localImported.nextState,
+      loaded,
+      { nowMs, timeZone: 'America/Sao_Paulo' }
+    );
+    assert.equal(localReapply.applied, false);
+    assert.equal(localReapply.stepsAwarded, 0);
+    assert.equal(localReapply.nextState.missionHistory.length, 1);
+    assert.equal(localReapply.nextState.board.totalSteps, 1);
+    assert.equal(localReapply.nextState.books.length, 1);
+
+    // Path 2: Google direct sign-in auto-onboard + import
+    const googleBase = buildInitialGoogleAccountSave({
+      uid: 'uid_google_timer_1',
+      displayName: 'Sofia',
+    });
+    const googleImported = applyPreLoginReadingDraftToSave(googleBase, loaded, {
+      nowMs,
+      timeZone: 'America/Sao_Paulo',
+    });
+    assert.equal(googleImported.applied, true);
+    assert.equal(googleImported.qualifiedForStreak, true);
+    assert.equal(googleImported.stepsAwarded, 1);
+    assert.equal(
+      Object.keys(
+        sanitizeGameSaveForCloud(googleImported.nextState, 'uid_google_timer_1')
+      ).length,
+      19
+    );
+
+    // Path 3: Sub-10-min session obeys strict 10-min rule (0 steps, 0 fake streak, still logged)
+    const shortDraft = createPreLoginReadingDraft({
+      id: 'pre_test_3m',
+      mode: 'free_reading',
+      bookTitle: 'Dom Casmurro',
+      startedAtMs: nowMs - 3 * 60 * 1000,
+      completedAtMs: nowMs,
+      effectiveElapsedMs: 3 * 60 * 1000,
+      timeZone: 'America/Sao_Paulo',
+    });
+    const shortImported = applyPreLoginReadingDraftToSave(
+      createDefaultSaveData('local_short'),
+      shortDraft,
+      { nowMs, timeZone: 'America/Sao_Paulo' }
+    );
+    assert.equal(shortImported.applied, true);
+    assert.equal(shortImported.qualifiedForStreak, false);
+    assert.equal(shortImported.stepsAwarded, 0);
+    assert.equal(shortImported.nextState.board.totalSteps, 0);
+    assert.equal(shortImported.nextState.missionHistory.length, 0);
+    assert.equal(shortImported.nextState.books[0].title, 'Dom Casmurro');
+    assert.equal(
+      shortImported.nextState.adventureLog[0].title,
+      'Leitura inicial registrada'
+    );
+    assert.equal(
+      computeReadingStreak({
+        missionHistory: shortImported.nextState.missionHistory,
+        nowMs,
+        timeZone: 'America/Sao_Paulo',
+      }).currentStreak,
+      0
+    );
+    // Idempotent for sub-10-min too
+    const shortReapply = applyPreLoginReadingDraftToSave(
+      shortImported.nextState,
+      shortDraft,
+      { nowMs, timeZone: 'America/Sao_Paulo' }
+    );
+    assert.equal(shortReapply.applied, false);
+
+    // Clear removes isolated key cleanly
+    clearPreLoginReadingDraft(fakeStorage);
+    assert.equal(loadPreLoginReadingDraft(fakeStorage), null);
+
+    // App.tsx wires pre-login draft consumption cleanly while preserving invites & conflict modal
+    assert.match(appSource, /applyPreLoginReadingDraftToSave/);
+    assert.match(appSource, /clearPreLoginReadingDraft/);
+    assert.match(appSource, /CloudConflictModal/);
   });
 });

@@ -96,6 +96,11 @@ import {
   type ArchivedReadingSession,
 } from '@/src/engine/readingStreak';
 import {
+  applyPreLoginReadingDraftToSave,
+  clearPreLoginReadingDraft,
+  loadPreLoginReadingDraft,
+} from '@/src/engine/preLoginReadingDraft';
+import {
   COIN_REWARDS_CONFIG,
   COIN_SHOP_CONFIG,
   acceptChallengeChest,
@@ -113,6 +118,7 @@ import {
   purchaseStreakFreeze,
   purchaseStreakRescue24h,
   reconcileCoinWalletWithSave,
+  reconcileFriendReferralMilestones,
   resetPawnDefaultColor,
   skipChallengeChest,
   toggleEquipCoinCosmetic,
@@ -236,8 +242,21 @@ import {
 import {
   computeMarkAllReactionsSeenMs,
   filterUnreadSocialReactions,
+  generateDeterministicFriendCode,
   groupReceivedBookReactionsByBookId,
 } from '@/src/firebase/friendsHelpers';
+import {
+  buildReferralShareMessage,
+  FRIEND_REFERRAL_URL_PARAM,
+  isValidReferralCode,
+  loadLocalReferralLinkStatus,
+  normalizeReferralCodeInput,
+} from '@/src/firebase/referralHelpers';
+import {
+  checkQualifiedFriendReferralsOnDemand,
+  markOwnReferralQualifiedIfEligible,
+  registerFriendReferralByCode,
+} from '@/src/firebase/referralService';
 import {
   extractFriendCodeFromInput,
   fetchFriendsSharedProgress,
@@ -529,6 +548,38 @@ export default function App() {
     }
   );
 
+  const [pendingReferralCode, setPendingReferralCode] = useState<string | null>(
+    () => {
+      if (typeof window === 'undefined') return null;
+      try {
+        const url = new URL(window.location.href);
+        const raw = url.searchParams.get(FRIEND_REFERRAL_URL_PARAM);
+        if (!raw) return null;
+        const normalized = normalizeReferralCodeInput(raw);
+        url.searchParams.delete(FRIEND_REFERRAL_URL_PARAM);
+        window.history.replaceState(
+          {},
+          '',
+          `${url.pathname}${url.search}${url.hash}`
+        );
+        return isValidReferralCode(normalized) ? normalized : null;
+      } catch {
+        return null;
+      }
+    }
+  );
+  const [referralCheckBusy, setReferralCheckBusy] = useState(false);
+  const [referralLinkBusy, setReferralLinkBusy] = useState(false);
+  const [referralStatusSummary, setReferralStatusSummary] = useState<{
+    qualifiedCount: number;
+    pendingCount: number;
+    checkedAtIso: string;
+  } | null>(null);
+  const [ownReferralLink, setOwnReferralLink] = useState<{
+    referralCode: string;
+    status: 'linked' | 'qualified';
+  } | null>(null);
+
   const [friendDirectoryEntry, setFriendDirectoryEntry] =
     useState<ReaderDirectoryEntry | null>(null);
   const [friendPrivacySettings, setFriendPrivacySettings] =
@@ -626,6 +677,10 @@ export default function App() {
 
   // Cloud Auth & Controlled Sync State (Etapa E1)
   const [cloudUser, setCloudUser] = useState<CloudAuthUser | null>(null);
+  useEffect(() => {
+    setReferralStatusSummary(null);
+    setOwnReferralLink(null);
+  }, [cloudUser?.uid]);
   const activeLibraryExtrasKey = cloudUser?.uid || saveData.profile.id;
   const [libraryExtras, setLibraryExtras] = useState<LibraryPremiumExtrasState>(() =>
     loadLibraryExtras(saveData.profile.id)
@@ -1226,9 +1281,25 @@ export default function App() {
               cachedUidSave,
               nextUser.uid
             );
-            const { saveData: reconciled } = wantsExplicitSetup
+            const { saveData: reconciledBase } = wantsExplicitSetup
               ? { saveData: reconciledRaw }
               : ensureAutoOnboardedGoogleSave(reconciledRaw, nextUser);
+
+            const pendingDraft = reconciledBase.onboarded
+              ? loadPreLoginReadingDraft()
+              : null;
+            const draftImport = pendingDraft
+              ? applyPreLoginReadingDraftToSave(reconciledBase, pendingDraft, {
+                  timeZone: getPersistedPlayerTimeZone(reconciledBase.profile.id),
+                })
+              : null;
+            if (pendingDraft) {
+              clearPreLoginReadingDraft();
+            }
+            const reconciled = draftImport?.applied
+              ? draftImport.nextState
+              : reconciledBase;
+
             cloudRevisionRef.current = result.revision;
             setCloudRevision(result.revision);
             setCloudMigratedFromLocal(result.migratedFromLocal);
@@ -1245,13 +1316,32 @@ export default function App() {
             cloudReadyRef.current = true;
             attachCloudListener(nextUser, epoch);
             scheduleCloudSync(reconciled, { immediate: true });
-            showToast('Progresso offline reconciliado com sua conta Google!');
+            showToast(
+              draftImport?.applied
+                ? `Progresso reconciliado e leitura inicial (${draftImport.effectiveMinutes} min) importada!`
+                : 'Progresso offline reconciliado com sua conta Google!'
+            );
             return;
           }
 
-          const { saveData: finalSave, didAutoOnboard } = wantsExplicitSetup
+          const { saveData: finalSaveBase, didAutoOnboard } = wantsExplicitSetup
             ? { saveData: result.saveData, didAutoOnboard: false }
             : ensureAutoOnboardedGoogleSave(result.saveData, nextUser);
+
+          const pendingDraft = finalSaveBase.onboarded
+            ? loadPreLoginReadingDraft()
+            : null;
+          const draftImport = pendingDraft
+            ? applyPreLoginReadingDraftToSave(finalSaveBase, pendingDraft, {
+                timeZone: getPersistedPlayerTimeZone(finalSaveBase.profile.id),
+              })
+            : null;
+          if (pendingDraft) {
+            clearPreLoginReadingDraft();
+          }
+          const finalSave = draftImport?.applied
+            ? draftImport.nextState
+            : finalSaveBase;
 
           cloudRevisionRef.current = result.revision;
           setCloudRevision(result.revision);
@@ -1271,8 +1361,15 @@ export default function App() {
           setCloudStatus('synced');
           setLastSyncedAt(new Date().toISOString());
           attachCloudListener(nextUser, epoch);
-          if (didAutoOnboard) {
+          if (didAutoOnboard || draftImport?.applied) {
             scheduleCloudSync(finalSave, { immediate: true });
+          }
+          if (draftImport?.applied) {
+            showToast(
+              draftImport.qualifiedForStreak
+                ? `Leitura inicial de ${draftImport.effectiveMinutes} min importada para sua jornada!`
+                : 'Sua leitura inicial foi registrada na sua jornada!'
+            );
           }
         })
         .catch((err) => {
@@ -2948,6 +3045,19 @@ export default function App() {
       );
       if (authSessionEpochRef.current !== epoch) return;
 
+      const pendingDraft = loadPreLoginReadingDraft();
+      const draftImport = pendingDraft
+        ? applyPreLoginReadingDraftToSave(committed.saveData, pendingDraft, {
+            timeZone: getPersistedPlayerTimeZone(committed.saveData.profile.id),
+          })
+        : null;
+      if (pendingDraft) {
+        clearPreLoginReadingDraft();
+      }
+      const nextResolvedSave = draftImport?.applied
+        ? draftImport.nextState
+        : committed.saveData;
+
       cloudRevisionRef.current = committed.revision;
       setCloudRevision(committed.revision);
       setCloudMigratedFromLocal(committed.migratedFromLocal);
@@ -2956,7 +3066,7 @@ export default function App() {
         cloudConflict.user.uid
       );
       setPendingCloudSyncFlag(cloudConflict.user.uid, false);
-      applyLocalOnlySave(committed.saveData, { clearModals: true });
+      applyLocalOnlySave(nextResolvedSave, { clearModals: true });
       setShowEntryGate(false);
       setCloudConflict(null);
       cloudReadyRef.current = true;
@@ -2965,6 +3075,9 @@ export default function App() {
       setCloudDiagnostic(null);
       setLastSyncedAt(new Date().toISOString());
       attachCloudListener(cloudConflict.user, epoch);
+      if (draftImport?.applied) {
+        scheduleCloudSync(nextResolvedSave, { immediate: true });
+      }
       soundFX.playFanfare();
       showToast(
         cloudConflict.kind === 'import_offer'
@@ -2978,7 +3091,7 @@ export default function App() {
     } finally {
       setAuthBusy(false);
     }
-  }, [applyLocalOnlySave, attachCloudListener, cloudConflict, showToast]);
+  }, [applyLocalOnlySave, attachCloudListener, cloudConflict, scheduleCloudSync, showToast]);
 
   const handleResolveUseCloudOnly = useCallback(async () => {
     if (!cloudConflict) return;
@@ -3012,6 +3125,19 @@ export default function App() {
       const committed = await confirmUseCloudOnly(cloudConflict);
       if (authSessionEpochRef.current !== epoch) return;
 
+      const pendingDraft = loadPreLoginReadingDraft();
+      const draftImport = pendingDraft
+        ? applyPreLoginReadingDraftToSave(committed.saveData, pendingDraft, {
+            timeZone: getPersistedPlayerTimeZone(committed.saveData.profile.id),
+          })
+        : null;
+      if (pendingDraft) {
+        clearPreLoginReadingDraft();
+      }
+      const nextResolvedSave = draftImport?.applied
+        ? draftImport.nextState
+        : committed.saveData;
+
       cloudRevisionRef.current = committed.revision;
       setCloudRevision(committed.revision);
       lastConfirmedCloudKeyRef.current = getCloudSyncStateKey(
@@ -3019,7 +3145,7 @@ export default function App() {
         cloudConflict.user.uid
       );
       setPendingCloudSyncFlag(cloudConflict.user.uid, false);
-      applyLocalOnlySave(committed.saveData, { clearModals: true });
+      applyLocalOnlySave(nextResolvedSave, { clearModals: true });
       setShowEntryGate(false);
       setCloudConflict(null);
       cloudReadyRef.current = true;
@@ -3028,6 +3154,9 @@ export default function App() {
       setCloudDiagnostic(null);
       setLastSyncedAt(new Date().toISOString());
       attachCloudListener(cloudConflict.user, epoch);
+      if (draftImport?.applied) {
+        scheduleCloudSync(nextResolvedSave, { immediate: true });
+      }
       showToast(
         cloudConflict.kind === 'import_offer'
           ? 'Nova aventura iniciada na conta Google (backup local preservado).'
@@ -3040,7 +3169,7 @@ export default function App() {
     } finally {
       setAuthBusy(false);
     }
-  }, [applyLocalOnlySave, attachCloudListener, cloudConflict, showToast]);
+  }, [applyLocalOnlySave, attachCloudListener, cloudConflict, scheduleCloudSync, showToast]);
 
   const handleConfirmForceReset = useCallback(async () => {
     if (!cloudConflict || cloudConflict.kind !== 'remote_reset_conflict') {
@@ -4548,6 +4677,143 @@ export default function App() {
     };
   }, [saveData.bingo.cells, saveData.personalRewards]);
 
+  const handleCreateShelfCollection = useCallback(
+    (name: string, options?: { initialBookId?: string }) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
+      }
+      const result = createShelfCollection(libraryExtrasRef.current, name, options);
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(`Coleção "${result.collection?.name ?? name}" criada!`);
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleRenameShelfCollection = useCallback(
+    (collectionId: string, nextName: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
+      }
+      const result = renameShelfCollection(
+        libraryExtrasRef.current,
+        collectionId,
+        nextName
+      );
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(`Coleção renomeada para "${result.collection?.name ?? nextName}".`);
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleDeleteShelfCollection = useCallback(
+    (collectionId: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return;
+      }
+      const next = deleteShelfCollection(libraryExtrasRef.current, collectionId);
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+        showToast('Coleção removida. Seus livros continuam na estante.');
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleToggleBookCollection = useCallback(
+    (collectionId: string, bookId: string) => {
+      if (!canUseShelfCollections(planTierRef.current)) {
+        handleOpenPremiumModal('library_collections');
+        return;
+      }
+      const next = toggleBookInCollection(
+        libraryExtrasRef.current,
+        collectionId,
+        bookId
+      );
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal]
+  );
+
+  const handleAddReadingNote = useCallback(
+    (
+      bookId: string,
+      input: { kind: ReadingNoteKind; text: string; page?: number | null }
+    ) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
+      }
+      const result = addBookReadingNote(libraryExtrasRef.current, {
+        bookId,
+        kind: input.kind,
+        text: input.text,
+        page: input.page,
+      });
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast(
+          input.kind === 'quote'
+            ? 'Citação salva nas notas do livro.'
+            : 'Impressão salva nas notas do livro.'
+        );
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleUpdateReadingNote = useCallback(
+    (
+      bookId: string,
+      noteId: string,
+      patch: { kind: ReadingNoteKind; text: string; page?: number | null }
+    ) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
+      }
+      const result = updateBookReadingNote(
+        libraryExtrasRef.current,
+        bookId,
+        noteId,
+        patch
+      );
+      if (result.ok) {
+        commitLibraryExtras(result.state);
+        showToast('Nota de leitura atualizada.');
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
+  const handleDeleteReadingNote = useCallback(
+    (bookId: string, noteId: string) => {
+      if (!canUseReadingNotes(planTierRef.current)) {
+        handleOpenPremiumModal('reading_notes');
+        return;
+      }
+      const next = deleteBookReadingNote(libraryExtrasRef.current, bookId, noteId);
+      if (next !== libraryExtrasRef.current) {
+        commitLibraryExtras(next);
+        showToast('Nota removida.');
+      }
+    },
+    [commitLibraryExtras, handleOpenPremiumModal, showToast]
+  );
+
   if (!saveData.onboarded || (showEntryGate && !cloudUser)) {
     return (
       <>
@@ -4583,11 +4849,48 @@ export default function App() {
             };
             explicitGoogleSetupRef.current = false;
             setExplicitGoogleSetup(false);
-            commitState((prev) => completeOnboarding(prev, safeInput), {
-              immediateCloudSync: true,
-            });
+            const pendingDraft = loadPreLoginReadingDraft();
+            const importedDraftBox: {
+              summary: {
+                applied: boolean;
+                qualifiedForStreak: boolean;
+                effectiveMinutes: number;
+              } | null;
+            } = { summary: null };
+            commitState(
+              (prev) => {
+                const onboarded = completeOnboarding(prev, safeInput);
+                if (!pendingDraft) return onboarded;
+                const applied = applyPreLoginReadingDraftToSave(
+                  onboarded,
+                  pendingDraft,
+                  {
+                    timeZone: getPersistedPlayerTimeZone(onboarded.profile.id),
+                  }
+                );
+                importedDraftBox.summary = {
+                  applied: applied.applied,
+                  qualifiedForStreak: applied.qualifiedForStreak,
+                  effectiveMinutes: applied.effectiveMinutes,
+                };
+                return applied.nextState;
+              },
+              {
+                immediateCloudSync: true,
+              }
+            );
+            if (pendingDraft) {
+              clearPreLoginReadingDraft();
+            }
             setShowEntryGate(false);
             soundFX.playFanfare();
+            if (importedDraftBox.summary?.applied) {
+              showToast(
+                importedDraftBox.summary.qualifiedForStreak
+                  ? `Leitura inicial de ${importedDraftBox.summary.effectiveMinutes} min importada para sua jornada!`
+                  : 'Sua leitura inicial foi registrada na sua jornada!'
+              );
+            }
             if (pendingInviteToken) {
               setCurrentScreen('club');
             } else {
@@ -4725,6 +5028,140 @@ export default function App() {
       ? ` (${formatDateKeyPtBr(res.rescuedDateKey)})`
       : '';
     showToast(`Ofensiva resgatada com sucesso${rescuedDateText}!`);
+  };
+
+  const ownReferralCode = cloudUser
+    ? friendDirectoryEntry?.friendCode ??
+      generateDeterministicFriendCode(cloudUser.uid)
+    : null;
+
+  const handleCopyReferralCode = async () => {
+    if (!ownReferralCode) return;
+    try {
+      await navigator.clipboard.writeText(ownReferralCode);
+      showToast(`Código ${ownReferralCode} copiado!`);
+    } catch {
+      showToast(`Seu código de indicação: ${ownReferralCode}`);
+    }
+  };
+
+  const handleShareReferralCode = async () => {
+    if (!ownReferralCode) return;
+    const appOrigin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : undefined;
+    const shareText = buildReferralShareMessage(ownReferralCode, appOrigin);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Convite Lendora',
+          text: shareText,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      showToast('Mensagem de convite copiada para compartilhar!');
+    } catch {
+      showToast(`Compartilhe seu código: ${ownReferralCode}`);
+    }
+  };
+
+  const handleCheckFriendReferrals = async () => {
+    if (!cloudUser) {
+      showToast('Entre com sua conta Google para verificar convites.');
+      return;
+    }
+    if (referralCheckBusy) return;
+    setReferralCheckBusy(true);
+    try {
+      const checkRes = await checkQualifiedFriendReferralsOnDemand(
+        cloudUser.uid
+      );
+      setReferralStatusSummary({
+        qualifiedCount: checkRes.qualifiedCount,
+        pendingCount: checkRes.pendingCount,
+        checkedAtIso: checkRes.checkedAtIso,
+      });
+
+      const reconciled = reconcileFriendReferralMilestones(
+        coinWalletRef.current,
+        checkRes.qualifiedCount,
+        {
+          friendNicknames: checkRes.qualifiedNicknames,
+        }
+      );
+
+      if (reconciled.totalCoinsAwarded > 0) {
+        commitCoinWallet(reconciled.nextWallet);
+        soundFX.playFanfare();
+        showToast(
+          `+${reconciled.totalCoinsAwarded} moedas creditadas por indicação de amigos leitores!`
+        );
+      } else if (checkRes.qualifiedCount > 0) {
+        showToast(
+          `Convites verificados: ${checkRes.qualifiedCount} amigo(s) ativo(s) já contabilizado(s).`
+        );
+      } else if (checkRes.pendingCount > 0) {
+        showToast(
+          `${checkRes.pendingCount} amigo(s) vinculado(s) aguardando concluir 1 sessão de 10+ min.`
+        );
+      } else {
+        showToast(
+          'Nenhum convite validado ainda. Compartilhe seu código e peça para concluírem 10+ min de leitura!'
+        );
+      }
+    } catch {
+      showToast('Não foi possível verificar convites agora. Tente novamente.');
+    } finally {
+      setReferralCheckBusy(false);
+    }
+  };
+
+  const handleRegisterFriendReferralCode = async (
+    rawCode: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!cloudUser) {
+      return {
+        ok: false,
+        message: 'Entre com sua conta Google para vincular um código.',
+      };
+    }
+    if (referralLinkBusy) {
+      return {
+        ok: false,
+        message: 'Aguarde a vinculação anterior concluir.',
+      };
+    }
+    setReferralLinkBusy(true);
+    try {
+      const result = await registerFriendReferralByCode({
+        referredUid: cloudUser.uid,
+        referredNickname: saveRef.current.profile.name,
+        referralCode: rawCode,
+        missionHistory: saveRef.current.missionHistory,
+      });
+      if (result.record) {
+        setOwnReferralLink({
+          referralCode: result.record.referralCode,
+          status: result.record.status,
+        });
+        setPendingReferralCode(null);
+      }
+      if (result.ok) {
+        soundFX.playChime();
+        showToast('Código de indicação vinculado!');
+      }
+      return { ok: result.ok, message: result.message };
+    } finally {
+      setReferralLinkBusy(false);
+    }
   };
 
   const handleAcceptChallengeChest = (chestId: string) => {
@@ -5209,6 +5646,25 @@ export default function App() {
     setNowMs(completionNow);
     setMissionReceipt(meta);
 
+    if (
+      cloudUser &&
+      !meta.isDemoMode &&
+      !meta.endedEarlyWithoutReward &&
+      loadLocalReferralLinkStatus(cloudUser.uid) === 'linked'
+    ) {
+      void markOwnReferralQualifiedIfEligible({
+        referredUid: cloudUser.uid,
+        missionHistory: nextState.missionHistory,
+      }).then((qualRes) => {
+        if (qualRes.qualifiedNow && qualRes.record) {
+          setOwnReferralLink({
+            referralCode: qualRes.record.referralCode,
+            status: 'qualified',
+          });
+        }
+      });
+    }
+
     if (meta.stepsEarned > 0) {
       soundFX.playFanfare();
     } else {
@@ -5295,143 +5751,6 @@ export default function App() {
       showToast('A recompensa deste livro já foi concedida anteriormente.');
     }
   };
-
-  const handleCreateShelfCollection = useCallback(
-    (name: string, options?: { initialBookId?: string }) => {
-      if (!canUseShelfCollections(planTierRef.current)) {
-        handleOpenPremiumModal('library_collections');
-        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
-      }
-      const result = createShelfCollection(libraryExtrasRef.current, name, options);
-      if (result.ok) {
-        commitLibraryExtras(result.state);
-        showToast(`Coleção "${result.collection?.name ?? name}" criada!`);
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
-
-  const handleRenameShelfCollection = useCallback(
-    (collectionId: string, nextName: string) => {
-      if (!canUseShelfCollections(planTierRef.current)) {
-        handleOpenPremiumModal('library_collections');
-        return { ok: false, error: 'Coleções personalizadas são exclusivas do Plano Premium.' };
-      }
-      const result = renameShelfCollection(
-        libraryExtrasRef.current,
-        collectionId,
-        nextName
-      );
-      if (result.ok) {
-        commitLibraryExtras(result.state);
-        showToast(`Coleção renomeada para "${result.collection?.name ?? nextName}".`);
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
-
-  const handleDeleteShelfCollection = useCallback(
-    (collectionId: string) => {
-      if (!canUseShelfCollections(planTierRef.current)) {
-        handleOpenPremiumModal('library_collections');
-        return;
-      }
-      const next = deleteShelfCollection(libraryExtrasRef.current, collectionId);
-      if (next !== libraryExtrasRef.current) {
-        commitLibraryExtras(next);
-        showToast('Coleção removida. Seus livros continuam na estante.');
-      }
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
-
-  const handleToggleBookCollection = useCallback(
-    (collectionId: string, bookId: string) => {
-      if (!canUseShelfCollections(planTierRef.current)) {
-        handleOpenPremiumModal('library_collections');
-        return;
-      }
-      const next = toggleBookInCollection(
-        libraryExtrasRef.current,
-        collectionId,
-        bookId
-      );
-      if (next !== libraryExtrasRef.current) {
-        commitLibraryExtras(next);
-      }
-    },
-    [commitLibraryExtras, handleOpenPremiumModal]
-  );
-
-  const handleAddReadingNote = useCallback(
-    (
-      bookId: string,
-      input: { kind: ReadingNoteKind; text: string; page?: number | null }
-    ) => {
-      if (!canUseReadingNotes(planTierRef.current)) {
-        handleOpenPremiumModal('reading_notes');
-        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
-      }
-      const result = addBookReadingNote(libraryExtrasRef.current, {
-        bookId,
-        kind: input.kind,
-        text: input.text,
-        page: input.page,
-      });
-      if (result.ok) {
-        commitLibraryExtras(result.state);
-        showToast(
-          input.kind === 'quote'
-            ? 'Citação salva nas notas do livro.'
-            : 'Impressão salva nas notas do livro.'
-        );
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
-
-  const handleUpdateReadingNote = useCallback(
-    (
-      bookId: string,
-      noteId: string,
-      patch: { kind: ReadingNoteKind; text: string; page?: number | null }
-    ) => {
-      if (!canUseReadingNotes(planTierRef.current)) {
-        handleOpenPremiumModal('reading_notes');
-        return { ok: false, error: 'Notas de leitura são exclusivas do Plano Premium.' };
-      }
-      const result = updateBookReadingNote(
-        libraryExtrasRef.current,
-        bookId,
-        noteId,
-        patch
-      );
-      if (result.ok) {
-        commitLibraryExtras(result.state);
-        showToast('Nota de leitura atualizada.');
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
-
-  const handleDeleteReadingNote = useCallback(
-    (bookId: string, noteId: string) => {
-      if (!canUseReadingNotes(planTierRef.current)) {
-        handleOpenPremiumModal('reading_notes');
-        return;
-      }
-      const next = deleteBookReadingNote(libraryExtrasRef.current, bookId, noteId);
-      if (next !== libraryExtrasRef.current) {
-        commitLibraryExtras(next);
-        showToast('Nota removida.');
-      }
-    },
-    [commitLibraryExtras, handleOpenPremiumModal, showToast]
-  );
 
   const handleDeleteBook = (bookId: string) => {
     if (isReadingModeLocked(saveRef.current)) {
@@ -5843,6 +6162,18 @@ export default function App() {
               onToggleEquipCosmetic={handleToggleEquipCosmetic}
               onResetPawnColor={handleResetPawnColor}
               onRequestPremium={handleOpenPremiumModal}
+              isCloudAuthenticated={Boolean(cloudUser)}
+              ownReferralCode={ownReferralCode}
+              initialReferralCode={pendingReferralCode}
+              referralCheckBusy={referralCheckBusy}
+              referralLinkBusy={referralLinkBusy}
+              referralStatusSummary={referralStatusSummary}
+              ownReferralLink={ownReferralLink}
+              onCheckReferrals={handleCheckFriendReferrals}
+              onRegisterReferralCode={handleRegisterFriendReferralCode}
+              onCopyReferralCode={handleCopyReferralCode}
+              onShareReferralCode={handleShareReferralCode}
+              onSignInGoogleForReferrals={handleSignInGoogle}
             />
           </div>
         )}
@@ -6615,6 +6946,18 @@ export default function App() {
         onToggleEquipCosmetic={handleToggleEquipCosmetic}
         onResetPawnColor={handleResetPawnColor}
         onRequestPremium={handleOpenPremiumModal}
+        isCloudAuthenticated={Boolean(cloudUser)}
+        ownReferralCode={ownReferralCode}
+        initialReferralCode={pendingReferralCode}
+        referralCheckBusy={referralCheckBusy}
+        referralLinkBusy={referralLinkBusy}
+        referralStatusSummary={referralStatusSummary}
+        ownReferralLink={ownReferralLink}
+        onCheckReferrals={handleCheckFriendReferrals}
+        onRegisterReferralCode={handleRegisterFriendReferralCode}
+        onCopyReferralCode={handleCopyReferralCode}
+        onShareReferralCode={handleShareReferralCode}
+        onSignInGoogleForReferrals={handleSignInGoogle}
       />
 
       {/* Editorial Free/Premium Info & Manual Activation Modal (zero checkout/billing) */}
