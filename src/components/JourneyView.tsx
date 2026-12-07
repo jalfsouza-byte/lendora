@@ -2449,7 +2449,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                               <span
                                                 className={`block text-[10px] font-bold ${
                                                   isUpcomingLocked
-                                                    ? 'text-[#6E5F51]'
+                                                    ? 'text-[#6E5F51] dark:text-[#C5BBA8]'
                                                     : 'text-[#554238] dark:text-[#C9C0AE]'
                                                 }`}
                                               >
@@ -2462,7 +2462,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                               <span
                                                 className={`block text-[10px] font-bold ${
                                                   isUpcomingLocked
-                                                    ? 'text-[#6E5F51]'
+                                                    ? 'text-[#6E5F51] dark:text-[#C5BBA8]'
                                                     : challengeInfo.visualState ===
                                                       'stamped'
                                                     ? 'text-[#d63628] dark:text-[#FF8A7A]'
@@ -2487,7 +2487,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
                                           <span
                                             className={`block text-[11px] font-bold leading-tight ${
                                               isUpcomingLocked
-                                                ? 'text-[#5C4F43]'
+                                                ? 'text-[#5C4F43] dark:text-[#EAE2D2]'
                                                 : 'text-[#231915] dark:text-[#F5EFE1]'
                                             }`}
                                           >
@@ -2505,17 +2505,19 @@ export const JourneyView: React.FC<JourneyViewProps> = ({
 
                         {/* Minimalist Challenge Chest nestled directly on the path between consecutive tiles (never counts as a tile) */}
                         {trailingChest && trailingChestEval && (
-                          <ChallengeChestConnector
-                            chest={trailingChest}
-                            evaluation={trailingChestEval}
-                            disabledByReadingMode={isReadingMode}
-                            territoryAccentHex={territory.headerBg}
-                            isTrailTraversed={isTrailingChestTraversed}
-                            onSelect={(chosen) => {
-                              soundFX.playCardDraw();
-                              setSelectedChallengeChestId(chosen.id);
-                            }}
-                          />
+                          <div className="relative z-10 w-full bg-transparent dark:bg-[#181F1B]">
+                            <ChallengeChestConnector
+                              chest={trailingChest}
+                              evaluation={trailingChestEval}
+                              disabledByReadingMode={isReadingMode}
+                              territoryAccentHex={territory.headerBg}
+                              isTrailTraversed={isTrailingChestTraversed}
+                              onSelect={(chosen) => {
+                                soundFX.playCardDraw();
+                                setSelectedChallengeChestId(chosen.id);
+                              }}
+                            />
+                          </div>
                         )}
                       </div>
                     );

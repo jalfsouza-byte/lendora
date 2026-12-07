@@ -286,7 +286,7 @@ export const ChallengeChestConnector: React.FC<ChallengeChestConnectorProps> = (
       data-testid={`challenge-chest-connector-${chest.id}`}
       data-chest-placement="between-tiles"
       data-chest-between-tiles={`${chest.afterTile}-${nextTileIndex}`}
-      className="relative w-full h-[76px] overflow-visible select-none"
+      className="relative w-full h-[76px] overflow-visible select-none bg-transparent dark:bg-[#181F1B]"
     >
       {/* Seamless continuation of the sinuous trail between Tile N and Tile N+1 */}
       <svg
