@@ -1502,7 +1502,7 @@ export default function App() {
 
   const handleMarkSocialReactionsSeen = useCallback(() => {
     const uid = cloudUser?.uid;
-    const seenMs = computeMarkAllReactionsSeenMs(ownSocialReactions);
+    const seenMs = Math.max(socialReactionsLastSeenMs, computeMarkAllReactionsSeenMs(ownSocialReactions));
     setSocialReactionsLastSeenMs(seenMs);
     setDismissedSocialReactionIds([]);
     if (uid && typeof window !== 'undefined') {
@@ -1518,7 +1518,7 @@ export default function App() {
         // Ignore storage errors
       }
     }
-  }, [cloudUser?.uid, ownSocialReactions]);
+  }, [cloudUser?.uid, ownSocialReactions, socialReactionsLastSeenMs]);
 
   const handleDismissSocialReaction = useCallback(
     (reactionId: string) => {
