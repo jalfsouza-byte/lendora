@@ -1610,7 +1610,7 @@ export default function App() {
         const pDis = sDis ? JSON.parse(sDis) : [];
         if (Array.isArray(pDis)) {
           const ids = pDis.filter((x) => typeof x === "string" && x.length > 0).slice(-120);
-          setDismissedSocialReactionIds((prev) => Array.from(new Set([...prev, ...ids])).slice(-120));
+          setDismissedSocialReactionIds(ids);
         }
       } catch {}
     } else if (!uid) {
@@ -1636,9 +1636,7 @@ export default function App() {
         );
         const parsed = storedSeen ? Number(storedSeen) : 0;
         if (Number.isFinite(parsed) && parsed > 0) { setSocialReactionsLastSeenMs((prev) => Math.max(prev, parsed)); }
-      } catch {
-        setSocialReactionsLastSeenMs(0);
-      }
+      } catch {}
       try {
         const storedDismissed = window.localStorage.getItem(
           `lendora_social_reactions_dismissed_v1:${uid}`
@@ -1651,9 +1649,7 @@ export default function App() {
                 .slice(-120)
             : []
         );
-      } catch {
-        setDismissedSocialReactionIds([]);
-      }
+      } catch {}
     }
 
     let cancelled = false;
