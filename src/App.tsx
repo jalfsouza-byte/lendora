@@ -1309,6 +1309,17 @@ export default function App() {
 
           // Reconcile any unsynced offline progress OR more recent local profile/mascot edit cached under this same UID
           const cachedUidSave = loadExistingLocalSave(nextUser.uid);
+
+          const localExtrasForUid = loadLibraryExtras(nextUser.uid);
+          void pullAndMergeLibraryExtrasFromCloud(nextUser.uid, localExtrasForUid)
+            .then(async (mergedExtras) => {
+              if (!active || authSessionEpochRef.current !== epoch) return;
+              const persistedExtras = saveLibraryExtras(mergedExtras);
+              libraryExtrasRef.current = persistedExtras;
+              setLibraryExtras(persistedExtras);
+              await flushPendingLibraryExtrasSync(nextUser.uid, persistedExtras).catch(() => {});
+            })
+            .catch(() => {});
           const hadPendingOffline = hasPendingCloudSyncFlag(nextUser.uid);
           const localProfileNewerThanCloud = Boolean(
             cachedUidSave &&
