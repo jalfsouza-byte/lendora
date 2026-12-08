@@ -249,19 +249,24 @@ export function createShelfCollection(
   if (!name) {
     return { ok: false, state, error: 'Dê um nome para a coleção.' };
   }
-  if (state.collections.length >= MAX_SHELF_COLLECTIONS) {
+  const safeCollections = Array.isArray(state?.collections) ? state.collections : [];
+  if (safeCollections.length >= MAX_SHELF_COLLECTIONS) {
     return {
       ok: false,
-      state,
+      state: { ...state, collections: safeCollections },
       error: `Limite de ${MAX_SHELF_COLLECTIONS} coleções personalizadas atingido.`,
     };
   }
   const lower = name.toLocaleLowerCase('pt-BR');
-  const duplicate = state.collections.find(
-    (col) => col.name.toLocaleLowerCase('pt-BR') === lower
+  const duplicate = safeCollections.find(
+    (col) => typeof col?.name === 'string' && col.name.toLocaleLowerCase('pt-BR') === lower
   );
   if (duplicate) {
-    return { ok: false, state, error: 'Já existe uma coleção com esse nome.' };
+    return {
+      ok: false,
+      state: { ...state, collections: safeCollections },
+      error: 'Já existe uma coleção com esse nome.',
+    };
   }
 
   const nowIso = options?.nowIso ?? new Date().toISOString();
@@ -279,7 +284,7 @@ export function createShelfCollection(
     collection: created,
     state: {
       ...state,
-      collections: [...state.collections, created],
+      collections: [...safeCollections, created],
       updatedAt: nowIso,
     },
   };
