@@ -1124,6 +1124,10 @@ service cloud.firestore {
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
           && request.resource.data.updatedAt == request.time
           && isValidPrivateCoinWalletDoc(request.resource.data, userId);
+        allow create: if isOwner(userId)
+          && docId == 'libraryExtras'
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateLibraryExtrasDoc(request.resource.data, userId);
         allow update: if isOwner(userId)
           && docId == 'libraryExtras'
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)

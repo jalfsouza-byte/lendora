@@ -1314,10 +1314,10 @@ export default function App() {
           void pullAndMergeLibraryExtrasFromCloud(nextUser.uid, localExtrasForUid)
             .then(async (mergedExtras) => {
               if (!active || authSessionEpochRef.current !== epoch) return;
-              const persistedExtras = saveLibraryExtras(mergedExtras);
-              libraryExtrasRef.current = persistedExtras;
-              setLibraryExtras(persistedExtras);
-              await flushPendingLibraryExtrasSync(nextUser.uid, persistedExtras).catch(() => {});
+              saveLibraryExtras(mergedExtras);
+              libraryExtrasRef.current = mergedExtras;
+              setLibraryExtras(mergedExtras);
+              await flushPendingLibraryExtrasSync(nextUser.uid, mergedExtras).catch(() => {});
             })
             .catch(() => {});
           const hadPendingOffline = hasPendingCloudSyncFlag(nextUser.uid);
