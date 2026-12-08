@@ -145,6 +145,7 @@ import {
   computeClubWeeklyChallenge,
 } from '@/src/components/club/clubChallengeHelpers';
 import {
+  auth,
   extractCloudDiagnostic,
   formatCloudErrorForUser,
 } from '@/src/firebase/firebase';
