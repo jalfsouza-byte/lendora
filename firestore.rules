@@ -1119,6 +1119,10 @@ service cloud.firestore {
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
           && request.resource.data.updatedAt == request.time
           && isValidPrivateSocialReactionsStateDoc(request.resource.data, userId);
+        allow create: if isOwner(userId)
+          && docId == 'coinWallet'
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateCoinWalletDoc(request.resource.data, userId);
         allow update: if isOwner(userId)
           && docId == 'coinWallet'
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
