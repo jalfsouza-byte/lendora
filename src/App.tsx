@@ -730,10 +730,18 @@ export default function App() {
   }, [activeLibraryExtrasKey]);
 
   const commitLibraryExtras = useCallback((next: LibraryPremiumExtrasState) => {
-    saveLibraryExtras(next);
-    libraryExtrasRef.current = next;
-    setLibraryExtras(next);
-    return next;
+    const authUid = auth.currentUser?.uid;
+    const normalizedNext =
+      authUid && auth.currentUser?.emailVerified
+        ? { ...next, accountId: authUid }
+        : next;
+    saveLibraryExtras(normalizedNext);
+    libraryExtrasRef.current = normalizedNext;
+    setLibraryExtras(normalizedNext);
+    if (authUid && auth.currentUser?.emailVerified) {
+      void pushLibraryExtrasToCloud(authUid, normalizedNext).catch(() => {});
+    }
+    return normalizedNext;
   }, []);
 
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('signed_out');
