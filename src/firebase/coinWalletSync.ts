@@ -3,6 +3,34 @@ import { auth, db } from './firebase';
 import type { CoinWalletState } from '@/src/types/coins';
 import { mergeCoinWallets, sanitizeCoinWallet } from '@/src/engine/coinEconomy';
 
+const PENDING_WALLET_SYNC_PREFIX = 'lendora_pending_coin_wallet_sync_v1:';
+
+function getPendingWalletSyncKey(uid: string): string {
+  return `${PENDING_WALLET_SYNC_PREFIX}${uid}`;
+}
+
+export function hasPendingCoinWalletCloudSync(uid: string): boolean {
+  if (!uid || uid === 'guest_local' || typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(getPendingWalletSyncKey(uid)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setPendingCoinWalletCloudSync(uid: string, pending: boolean): void {
+  if (!uid || uid === 'guest_local' || typeof window === 'undefined') return;
+  try {
+    if (pending) {
+      window.localStorage.setItem(getPendingWalletSyncKey(uid), '1');
+    } else {
+      window.localStorage.removeItem(getPendingWalletSyncKey(uid));
+    }
+  } catch {
+    // ignore storage restriction
+  }
+}
+
 function isVerifiedSignedInAs(uid: string): boolean {
   return (
     Boolean(uid) &&
@@ -42,18 +70,37 @@ export async function pullAndMergeCoinWalletFromCloud(
 export async function pushCoinWalletToCloud(
   uid: string,
   wallet: CoinWalletState
-): Promise<void> {
-  if (!isVerifiedSignedInAs(uid)) {
-    return;
-  }
+): Promise<boolean> {
   const sanitized = sanitizeCoinWallet(wallet, uid);
-  await setDoc(
-    getCoinWalletCloudDocRef(uid),
-    {
-      uid,
-      wallet: sanitized,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
+  if (!isVerifiedSignedInAs(uid)) {
+    if (uid && uid !== 'guest_local') {
+      setPendingCoinWalletCloudSync(uid, true);
+    }
+    return false;
+  }
+  try {
+    await setDoc(
+      getCoinWalletCloudDocRef(uid),
+      {
+        uid,
+        wallet: sanitized,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    setPendingCoinWalletCloudSync(uid, false);
+    return true;
+  } catch {
+    setPendingCoinWalletCloudSync(uid, true);
+    return false;
+  }
+}
+
+export async function flushPendingCoinWalletSync(
+  uid: string,
+  wallet: CoinWalletState
+): Promise<boolean> {
+  if (!isVerifiedSignedInAs(uid)) return false;
+  if (!hasPendingCoinWalletCloudSync(uid)) return true;
+  return pushCoinWalletToCloud(uid, wallet);
 }

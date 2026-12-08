@@ -435,9 +435,15 @@ function getNewlyEligiblePrompts(
 }
 
 import {
+  flushPendingCoinWalletSync,
   pullAndMergeCoinWalletFromCloud,
   pushCoinWalletToCloud,
 } from './firebase/coinWalletSync';
+import {
+  flushPendingLibraryExtrasSync,
+  pullAndMergeLibraryExtrasFromCloud,
+  pushLibraryExtrasToCloud,
+} from './firebase/libraryExtrasSync';
 
 export default function App() {
   const [saveData, setSaveData] = useState<GameSaveData>(() => loadGameSave());
@@ -1153,6 +1159,7 @@ export default function App() {
             setCloudRevision(cloudRevisionRef.current);
             lastConfirmedCloudKeyRef.current = remoteKey;
             applyLocalOnlySave(reconciled);
+            syncArchivedReadingSessions(reconciled, reconciled.profile.id);
             scheduleCloudSync(reconciled, { immediate: true });
             showToast('Alterações de outro dispositivo mescladas sem perdas.');
             return;

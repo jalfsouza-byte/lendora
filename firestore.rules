@@ -1032,6 +1032,18 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPrivateLibraryExtrasDoc(data, userId) {
+      return data.size() >= 2 && data.size() <= 3
+        && data.keys().hasAll(['extras', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'extras', 'updatedAt'])
+        && (!('uid' in data) || data.uid == userId)
+        && data.extras is map
+        && data.extras.accountId == userId
+        && data.extras.collections is list && data.extras.collections.size() <= 100
+        && data.extras.notesByBookId is map
+        && data.updatedAt is timestamp;
+    }
+
     function isValidPrivateCoinWalletDoc(data, userId) {
       return data.size() >= 3 && data.size() <= 4
         && data.keys().hasAll(['wallet', 'updatedAt'])
@@ -1075,7 +1087,7 @@ service cloud.firestore {
       allow update: if canUpdateUserDoc(userId);
 
       match /private/{docId} {
-        allow get: if isOwner(userId) && (docId == 'account' || docId == 'socialReactionsState' || docId == 'coinWallet');
+        allow get: if isOwner(userId) && (docId == 'account' || docId == 'socialReactionsState' || docId == 'coinWallet' || docId == 'libraryExtras');
         allow list: if false;
         allow delete: if false;
 
@@ -1112,6 +1124,11 @@ service cloud.firestore {
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
           && request.resource.data.updatedAt == request.time
           && isValidPrivateCoinWalletDoc(request.resource.data, userId);
+        allow update: if isOwner(userId)
+          && docId == 'libraryExtras'
+          && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateLibraryExtrasDoc(request.resource.data, userId);
       }
 
       // Manual Free / Premium plan entitlement (owner read-only; strictly platform-admin writable, blocks self-promotion)
