@@ -1032,6 +1032,25 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPrivateCoinWalletDoc(data, userId) {
+      return data.size() >= 3 && data.size() <= 4
+        && data.keys().hasAll(['wallet', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'wallet', 'updatedAt'])
+        && (!('uid' in data) || data.uid == userId)
+        && data.wallet is map
+        && data.wallet.playerId == userId
+        && data.wallet.balance is number && data.wallet.balance >= 0 && data.wallet.balance <= 1000000
+        && data.wallet.totalEarned is number && data.wallet.totalEarned >= 0 && data.wallet.totalEarned <= 1000000
+        && data.wallet.totalSpent is number && data.wallet.totalSpent >= 0 && data.wallet.totalSpent <= 1000000
+        && data.wallet.freezeStock is number && data.wallet.freezeStock >= 0 && data.wallet.freezeStock <= 10
+        && data.wallet.frozenDateKeys is list && data.wallet.frozenDateKeys.size() <= 366
+        && data.wallet.rescuedDateKeys is list && data.wallet.rescuedDateKeys.size() <= 366
+        && data.wallet.ownedCosmeticIds is list && data.wallet.ownedCosmeticIds.size() <= 100
+        && data.wallet.processedOperationIds is list && data.wallet.processedOperationIds.size() <= 5000
+        && data.wallet.ledger is list && data.wallet.ledger.size() <= 500
+        && data.updatedAt is timestamp;
+    }
+
     function isValidPrivateSocialReactionsStateDoc(data, userId) {
       return data.size() >= 3 && data.size() <= 4
         && data.keys().hasAll(['seenMs', 'dismissedIds', 'updatedAt'])
@@ -1056,7 +1075,7 @@ service cloud.firestore {
       allow update: if canUpdateUserDoc(userId);
 
       match /private/{docId} {
-        allow get: if isOwner(userId) && (docId == 'account' || docId == 'socialReactionsState');
+        allow get: if isOwner(userId) && (docId == 'account' || docId == 'socialReactionsState' || docId == 'coinWallet');
         allow list: if false;
         allow delete: if false;
 
@@ -1088,6 +1107,11 @@ service cloud.firestore {
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
           && request.resource.data.updatedAt == request.time
           && isValidPrivateSocialReactionsStateDoc(request.resource.data, userId);
+        allow update: if isOwner(userId)
+          && docId == 'coinWallet'
+          && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
+          && request.resource.data.updatedAt == request.time
+          && isValidPrivateCoinWalletDoc(request.resource.data, userId);
       }
 
       // Manual Free / Premium plan entitlement (owner read-only; strictly platform-admin writable, blocks self-promotion)

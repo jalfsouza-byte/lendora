@@ -434,6 +434,11 @@ function getNewlyEligiblePrompts(
     .map((c) => c.prompt);
 }
 
+import {
+  pullAndMergeCoinWalletFromCloud,
+  pushCoinWalletToCloud,
+} from './firebase/coinWalletSync';
+
 export default function App() {
   const [saveData, setSaveData] = useState<GameSaveData>(() => loadGameSave());
   const saveRef = useRef<GameSaveData>(saveData);
@@ -450,6 +455,10 @@ export default function App() {
     const persisted = saveCoinWallet(nextWallet, nextWallet.playerId);
     coinWalletRef.current = persisted;
     setCoinWallet(persisted);
+    const authUid = auth.currentUser?.uid;
+    if (authUid && auth.currentUser?.emailVerified && persisted.playerId === authUid) {
+      void pushCoinWalletToCloud(authUid, persisted).catch(() => {});
+    }
     return persisted;
   }, []);
 
@@ -1696,6 +1705,25 @@ export default function App() {
         } catch {}
       }
     }).catch(() => {});
+    const currentWalletSnapshot = saveCoinWallet(
+      coinWalletRef.current.playerId === uid
+        ? coinWalletRef.current
+        : loadCoinWallet(uid),
+      uid
+    );
+    pullAndMergeCoinWalletFromCloud(uid, currentWalletSnapshot)
+      .then((mergedWallet) => {
+        if (cancelled) return;
+        const persisted = saveCoinWallet(mergedWallet, uid);
+        coinWalletRef.current = persisted;
+        setCoinWallet(persisted);
+        const mergedKeys = new Set([...currentWalletSnapshot.frozenDateKeys, ...currentWalletSnapshot.rescuedDateKeys, ...persisted.frozenDateKeys, ...persisted.rescuedDateKeys]);
+        if (mergedKeys.size > 0 || persisted.balance !== currentWalletSnapshot.balance || persisted.ownedCosmeticIds.length !== currentWalletSnapshot.ownedCosmeticIds.length) {
+          void pushCoinWalletToCloud(uid, persisted).catch(() => {});
+        }
+        void mergeCoinWallets;
+      })
+      .catch(() => {});
     const unsubReqs = subscribeOwnFriendRequests(uid, (reqs) => {
       if (!cancelled) setFriendRequests(reqs);
     });
