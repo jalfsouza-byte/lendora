@@ -1738,14 +1738,25 @@ export default function App() {
         : loadCoinWallet(uid),
       uid
     );
-    pullAndMergeCoinWalletFromCloud(uid, currentWalletSnapshot)
+    void flushPendingCoinWalletSync(uid, currentWalletSnapshot)
+      .then(() => pullAndMergeCoinWalletFromCloud(uid, currentWalletSnapshot))
       .then((mergedWallet) => {
         if (cancelled) return;
         const persisted = saveCoinWallet(mergedWallet, uid);
         coinWalletRef.current = persisted;
         setCoinWallet(persisted);
         const mergedKeys = new Set([...currentWalletSnapshot.frozenDateKeys, ...currentWalletSnapshot.rescuedDateKeys, ...persisted.frozenDateKeys, ...persisted.rescuedDateKeys]);
-        if (mergedKeys.size > 0 || persisted.balance !== currentWalletSnapshot.balance || persisted.ownedCosmeticIds.length !== currentWalletSnapshot.ownedCosmeticIds.length) {
+        const cosmeticsChanged =
+          persisted.equippedAccessoryId !== currentWalletSnapshot.equippedAccessoryId ||
+          persisted.equippedFrameId !== currentWalletSnapshot.equippedFrameId ||
+          JSON.stringify(persisted.equippedPawnColors ?? {}) !==
+            JSON.stringify(currentWalletSnapshot.equippedPawnColors ?? {});
+        if (
+          mergedKeys.size > 0 ||
+          persisted.balance !== currentWalletSnapshot.balance ||
+          persisted.ownedCosmeticIds.length !== currentWalletSnapshot.ownedCosmeticIds.length ||
+          cosmeticsChanged
+        ) {
           void pushCoinWalletToCloud(uid, persisted).catch(() => {});
         }
         void mergeCoinWallets;
@@ -2813,7 +2824,25 @@ export default function App() {
 
   // Flush pending cloud writes when hiding tab, regaining connectivity, or syncing local tabs
   useEffect(() => {
+    const flushPrivateExtrasAndWallet = () => {
+      const user = cloudUserRef.current;
+      if (!user || !user.emailVerified || !user.uid || user.uid === 'guest_local') return;
+      const extrasSnapshot =
+        libraryExtrasRef.current && typeof libraryExtrasRef.current === 'object'
+          ? libraryExtrasRef.current
+          : loadLibraryExtras(user.uid);
+      const walletSnapshot =
+        coinWalletRef.current.playerId === user.uid
+          ? coinWalletRef.current
+          : loadCoinWallet(user.uid);
+      void flushPendingLibraryExtrasSync(user.uid, extrasSnapshot).catch(() => {});
+      void flushPendingCoinWalletSync(user.uid, walletSnapshot).catch(() => {});
+    };
+
     const handleVisibilityOrHide = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPrivateExtrasAndWallet();
+      }
       if (
         document.visibilityState === 'hidden' &&
         pendingWriteRef.current &&
@@ -2828,6 +2857,7 @@ export default function App() {
     };
 
     const handleOnline = () => {
+      flushPrivateExtrasAndWallet();
       const user = cloudUserRef.current;
       if (user && cloudReadyRef.current && pendingWriteRef.current) {
         void flushPendingCloudSync().then((ok) => {
